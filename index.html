@@ -1,0 +1,2599 @@
+<!doctype html>
+<html lang="ko" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이음 EUM</title>
+<meta name="claude:search" content="노인 방문요양 서비스 이음(EUM)을 소개하는 서비스 디자인 웹사이트. 주황 화면에 로고가 그려진 뒤 기기 화면으로 들어가는 첫 장면, 눌러 볼 수 있는 기기 화면(교감 모드에서 이음에게 말을 걸고 쓰다듬어 볼 수 있다), 마우스로 돌려 보는 탁상 기기 3D 모형, 손스케치 과정이 문제, 이음, 사람, 제품 탭으로 나뉘어 있다. 팀의 서비스 필름에서 잘라 온 짧은 영상 다섯 편(눌러야 재생되고, 소리와 함께 나오며 끌 수 있다), As-is는 필름 장면, To-be는 이음과 함께한 장면으로 나눈 비교 사진, 계약부터 종료까지 여덟 단계의 여정 지도와 불안·안심 곡선, 시기별로 누가 무엇을 하는지 보여 주는 서비스 청사진 표, 두 번의 스케치로 바뀐 여섯 가지와 기록을 다루는 원칙, 산책과 식사와 종이접기처럼 서로 다른 방문 날을 모은 사진도 담았다. 흰 바탕에 기기 화면과 같은 하늘색과 노을빛 그라디언트를 노이즈 결과 함께 은은하게 깔고, 버튼과 선택 표시는 주황으로 맞춘 포트폴리오 사이트다. 어두운 화면에서는 해가 진 뒤의 남색 밤하늘과 지평선의 마지막 노을빛으로 바뀌고, 사이트 안 기기 화면과 앱 화면도 밤 모드로 함께 바뀐다. 목걸이 영상만은 화면에 보이면 소리 없이 저절로 재생된다.">
+<meta name="description" content="사람이 바뀌어도, 돌봄은 이어지게. 요양보호사가 바뀌어도 어르신에 대한 기억이 끊기지 않게 하는 노인 방문요양 서비스 이음.">
+<meta name="theme-color" content="#EE7A1E">
+<link rel="icon" href="proto/kit/img/logo-e.png">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="image" href="proto/kit/img/logo-e.png" fetchpriority="high">
+<link rel="preload" as="image" href="proto/kit/img/logo-u1.png" fetchpriority="high">
+<link rel="preload" as="image" href="proto/kit/img/logo-u2.png" fetchpriority="high">
+<link rel="preload" as="image" href="proto/kit/img/logo-u3.png" fetchpriority="high">
+<link rel="preload" as="image" href="proto/kit/img/logo-m1.png" fetchpriority="high">
+<link rel="preload" as="image" href="proto/kit/img/logo-m2.png" fetchpriority="high">
+<link rel="preload" as="image" href="proto/kit/img/logo-m3.png" fetchpriority="high">
+<link rel="preload" as="image" href="img/home-front.webp">
+<script>try{var m=localStorage.getItem('ieum-mode');if(m==='dark'||m==='light')document.documentElement.dataset.mode=m}catch(e){}</script>
+<style>
+/*
+VOICE: tender and plain, one line where a paragraph used to be
+IDEA: a thread that breaks every time the teacher changes, tied again at home
+PICTURE: the device itself, the drawn logo, a model you turn by hand
+COLOUR and TYPE: white ground, warm ink, one orange accent; Pretendard only, tracking tightens as size grows
+LAYOUT: one idea per screen, picture first, words only where the picture can't speak
+MOTION: springs by damping and response, started from where things are, never locking input
+*/
+@property --cut{syntax:'<percentage>';inherits:true;initial-value:50%}
+/* colours are set per mode, never through light-dark(): the claude.ai viewer forces its own
+   color-scheme on the page, so anything that follows color-scheme would ignore our toggle */
+:root,html[data-mode="light"]{
+  color-scheme:light;
+  --bg:#FFFFFF;
+  --soft:#F5F4F2;
+  --ink:#1F1A17;
+  --sub:#5F5852;
+  --line:#ECE8E3;
+  --peach:#FFF1E6;
+  --brown:#8A3D10;
+  --h3a:#FFFFFF;
+  --h3b:#ECEBE8;
+}
+html[data-mode="dark"]{
+  color-scheme:dark;
+  --bg:#141110;
+  --soft:#1D1916;
+  --ink:#F3EDE4;
+  --sub:#B3A89D;
+  --line:#2F2822;
+  --peach:#2A1D14;
+  --brown:#F0A266;
+  --h3a:#2C2723;
+  --h3b:#171412;
+}
+:root{
+  --orange:#EE7A1E;
+  --asis:#5E6A72;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.77,0,.175,1);
+  --gut:clamp(20px,4vw,56px);
+  --max:1320px;
+  --hd:64px;
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  /* springs (damping 1 = no overshoot). JS swaps these for exact spring curves where linear() works */
+  --sp:cubic-bezier(.22,1,.36,1);--sp-d:.45s;
+  --sp-page:cubic-bezier(.22,1,.36,1);--sp-page-d:.6s;
+}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition{pointer-events:none}
+/* changing tabs: the page you leave slips back the way you came from, the new one arrives from
+   the side of the tab you pressed. The header stays put and its underline travels live. */
+html[data-vt="fwd"]{--vx:56px}html[data-vt="back"]{--vx:-56px}html[data-vt="fade"]{--vx:0px}
+html[data-vt]:not([data-vt="mode"]) .hd{view-transition-name:hd}
+html[data-vt]::view-transition-old(hd){display:none}
+html[data-vt]::view-transition-new(hd){animation:none}
+html[data-vt]:not([data-vt="mode"])::view-transition-old(root){animation:vtFade .18s linear both,vtOut var(--sp-page-d) var(--sp-page) both}
+html[data-vt]:not([data-vt="mode"])::view-transition-new(root){animation:vtIn var(--sp-page-d) var(--sp-page) both}
+html[data-vt="mode"]::view-transition-new(root){animation:vtIn .3s var(--ease) both}
+@keyframes vtFade{to{opacity:0}}
+@keyframes vtOut{to{transform:translateX(calc(var(--vx,0px)*-.5))}}
+@keyframes vtIn{from{opacity:0;transform:translateX(var(--vx,0px))}}
+html body{background:var(--bg)!important;color:var(--ink)!important}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hd) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.68 var(--font);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,iframe,canvas{display:block;max-width:100%}
+img{height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--brown);outline-offset:3px;border-radius:6px}
+::selection{background:var(--peach);color:var(--ink)}
+.wrap{width:100%;max-width:calc(var(--max) + var(--gut)*2);margin-inline:auto;padding-inline:var(--gut)}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:16px;top:-80px;z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700}
+.skip:focus{top:12px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* anything you press gives a little */
+.btn,.chip,.tab,.rbtn,.mode,.vw button,.nd,.pin,.thumbs button,.prc button{transition:scale .16s var(--ease),background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.btn:active,.chip:active,.tab:active,.rbtn:active:not(:disabled),.mode:active,.vw button:active,.nd:active,.pin:active,.thumbs button:active,.h3d-th button:active{scale:.97}
+.prc button:active,.ph:active{scale:.985}
+.ph,.h3d-th button,.brand{transition:scale .16s var(--ease)}
+.nav a:active,.brand:active,.hd-cta:active{scale:.96}
+
+/* header: a light material the page scrolls under, solid where transparency is unwelcome */
+.hd{position:fixed;inset:0 0 auto;z-index:50;height:var(--hd);background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);color:var(--ink);transition:background-color .3s var(--ease),color .3s var(--ease)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.hd{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.hd-in{height:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.brand{justify-self:start;display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.brand-mark{width:46px;height:34px;border-radius:9px;background:#FFFDF9;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(31,26,23,.08)}
+.brand-mark img{height:24px;width:auto}
+.nav{position:relative;display:flex;align-items:center}
+.nav a{position:relative;display:block;padding:10px 14px;font-size:16px;font-weight:700;color:var(--sub);transition:color .2s var(--ease),scale .16s var(--ease)}
+.nav a.on{color:var(--ink)}
+/* one underline that travels from the tab you left to the tab you chose */
+.nav .ind{position:absolute;left:0;bottom:3px;width:1px;height:2px;background:currentColor;transform-origin:0 50%;opacity:0;pointer-events:none;transition:transform var(--sp-d) var(--sp),opacity .2s var(--ease)}
+.hd-r{justify-self:end;display:flex;align-items:center;gap:6px}
+.mode{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.mode svg{grid-area:1/1;transition:opacity .25s var(--ease),rotate .4s var(--ease),filter .25s var(--ease)}
+.mode .mo{opacity:0;rotate:-70deg;filter:blur(3px)}
+:root[data-mode="dark"] .mode .su{opacity:0;rotate:70deg;filter:blur(3px)}
+:root[data-mode="dark"] .mode .mo{opacity:1;rotate:0deg;filter:none}
+.hd-cta{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid currentColor;font-size:15px;font-weight:700;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .16s var(--ease)}
+.hd-cta .ico{width:16px;height:16px}
+.hd-prog{position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--line);transition:opacity .3s}
+.hd.flat .hd-prog{opacity:0}
+.hd-prog i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.hd.on-orange{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#1F1A17}
+.hd.on-orange .nav a{color:#1F1A17}
+.hd.on-orange .hd-prog{opacity:0}
+@media (hover:hover) and (pointer:fine){
+  .nav a:hover{color:var(--ink)}
+  .hd.on-orange .nav a:hover{color:#1F1A17}
+  .mode:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+  .hd-cta:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .hd.on-orange .hd-cta:hover{background:#1F1A17;color:#EE7A1E;border-color:#1F1A17}
+}
+@media (max-width:759px){
+  .hd-in{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
+  .brand b,.hd-cta{display:none}
+  .nav{justify-self:center}
+  .nav a{padding:10px 9px;font-size:16px;white-space:nowrap}
+}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn-line{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent)}
+.btn .ico{transition:translate var(--sp-d) var(--sp)}
+@media (hover:hover) and (pointer:fine){
+  .btn-ink:hover{background:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+  .btn-line:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .btn:hover .ico{translate:3px 0}
+}
+
+/* logo, drawn the way the hand writes it */
+.lg{display:block;width:100%;height:auto;overflow:visible}
+.lg .w{fill:none;stroke:#fff;stroke-width:52;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.02}
+.lg.draw .w{animation:lgDraw var(--t) var(--d) var(--e,cubic-bezier(.45,0,.55,1)) forwards}
+.lg .e1{--t:.78s;--d:.2s}
+.lg.draw .e1{animation-name:lgE1}
+.lg .e2{--t:.608s;--d:.372s;--e:cubic-bezier(.2,.27,.3,1)}
+.lg .u1{--t:.2s;--d:1.02s}.lg .u2{--t:.4s;--d:1.22s}.lg .u3{--t:.16s;--d:1.62s}
+.lg .m1{--t:.17s;--d:1.82s}.lg .m2{--t:.42s;--d:1.99s}.lg .m3{--t:.38s;--d:2.41s;--e:cubic-bezier(.45,0,.3,1)}
+.lg .tag{font:700 62px/1 var(--font);fill:#2B1408;opacity:0}
+.lg.draw .tag{animation:tagIn .8s 2.8s var(--ease) forwards}
+.lg .ew{opacity:calc(1 - var(--eo,0))}
+.lg .eo{opacity:var(--eo,1)}
+.hero .lg{--eo:0}
+@keyframes lgDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes lgE1{0%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.5,0,.8,.6)}22%{stroke-dashoffset:.835;animation-timing-function:cubic-bezier(.2,.27,.3,1)}100%{stroke-dashoffset:0}}
+@keyframes tagIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* hero: the logo is drawn on orange, then shrinks into the device screen */
+.hero{position:relative;height:100svh}
+.js:not(.rm) .hero{height:250svh}
+.hero-pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.hero-photo{position:absolute;top:var(--hd);right:0;bottom:0;width:50%;background:#E3E2DF}
+.hero-photo img{width:100%;height:100%;object-fit:cover}
+.hero-copy{position:absolute;left:0;top:var(--hd);bottom:0;width:50%;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,4vw,64px) 24px max(var(--gut),calc((100vw - var(--max))/2));opacity:var(--in,1);transform:translateY(calc((1 - var(--in,1))*24px))}
+.hero h1{font-size:clamp(40px,5.2vw,84px);font-weight:800;line-height:1.16;letter-spacing:-.035em;text-wrap:balance}
+.hero h1 .dot{color:var(--orange)}
+.hero-copy p{margin-top:20px;font-size:clamp(17px,1.35vw,20px);color:var(--sub)}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+.hero-panel,.hero-logo,.hero-cue{display:none}
+.js:not(.rm) .hero-panel,.js:not(.rm) .hero-logo,.js:not(.rm) .hero-cue{display:block}
+.hero-panel{position:absolute;inset:0;z-index:3;background:#EE7A1E;pointer-events:none}
+.hero-logo{position:absolute;left:0;top:0;z-index:4;width:790px;transform-origin:0 0;pointer-events:none}
+.hero-cue{position:absolute;z-index:5;left:50%;bottom:clamp(20px,4vh,40px);transform:translateX(-50%);color:#1F1A17;font-size:14px;font-weight:700;text-align:center;pointer-events:none}
+.hero-cue i{display:block;width:1.5px;height:44px;margin:10px auto 0;background:rgba(31,26,23,.22);position:relative;overflow:hidden}
+.hero-cue i::after{content:"";position:absolute;inset:0;background:#1F1A17;animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+@media (max-width:759px){
+  .hero-photo{left:0;width:auto;bottom:auto;height:52svh}
+  .hero-copy{top:calc(var(--hd) + 52svh);width:auto;right:0;justify-content:flex-start;padding:26px var(--gut) 0}
+  .hero h1{font-size:clamp(32px,9vw,44px)}
+  .hero-copy p{margin-top:10px}
+  .hero-btns{margin-top:22px}
+}
+
+/* one page per tab: only the chosen view is in the document flow */
+.view[hidden]{display:none}
+.view.enter{animation:vtIn var(--sp-page-d) var(--sp-page) both}
+.view>.sec:first-child{padding-top:calc(var(--hd) + clamp(56px,7vw,104px))}
+.view h2:focus{outline:none}
+
+/* home: the four doors */
+.idx{padding-block:clamp(40px,9vw,128px) clamp(40px,5vw,72px)}
+.idx ul{border-top:1px solid var(--line)}
+.idx li{border-bottom:1px solid var(--line)}
+.idx a{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,3fr) auto;align-items:center;gap:clamp(16px,3vw,48px);padding:clamp(18px,2.2vw,28px) 0;transition:background-color .2s var(--ease)}
+.idx a::before{content:"";position:absolute;inset:0 calc(var(--gut)*-1);z-index:-1;background:var(--soft);opacity:0;transition:opacity .2s var(--ease)}
+.idx b{font-size:clamp(40px,6vw,84px);font-weight:800;letter-spacing:-.035em;line-height:1}
+.idx span{font-size:clamp(16px,1.4vw,19px);color:var(--sub);text-wrap:balance}
+.idx .th{display:flex;align-items:center;gap:clamp(14px,2vw,28px)}
+.idx .th img{width:clamp(88px,11vw,168px);aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--soft)}
+.idx .th .gray{filter:grayscale(.9) saturate(.5) contrast(.95)}
+.idx .ar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 20%,transparent);transition:background-color .2s var(--ease),color .2s var(--ease),translate var(--sp-d) var(--sp),box-shadow .2s var(--ease),scale .16s var(--ease)}
+.idx a:active .ar{scale:.94}
+.idx a:active::before{opacity:1;transition-duration:.06s}
+@media (hover:hover) and (pointer:fine){
+  .idx a:hover::before{opacity:1}
+  .idx a:hover .ar{background:var(--ink);color:var(--bg);box-shadow:none;translate:4px 0}
+}
+@media (max-width:759px){
+  .idx a{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+  .idx span{grid-column:1;grid-row:2}
+  .idx .th{grid-column:2;grid-row:1/3}
+  .idx .ar{display:none}
+}
+
+/* end of each tab: the next door */
+.nx{border-top:1px solid var(--line)}
+.nx a{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:clamp(36px,5vw,64px)}
+.nx small{display:block;font-size:15px;font-weight:700;color:var(--sub)}
+.nx b{display:block;margin-top:2px;font-size:clamp(36px,5vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.nx .ar{width:clamp(52px,6vw,72px);height:clamp(52px,6vw,72px);flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);transition:translate var(--sp-d) var(--sp),scale .16s var(--ease)}
+.nx .ar .ico{width:26px;height:26px}
+.nx a:active .ar{scale:.94}
+@media (hover:hover) and (pointer:fine){.nx a:hover .ar{translate:6px 0}}
+
+/* sections */
+.sec{padding-block:clamp(104px,12vw,168px)}
+.h2{font-size:clamp(32px,4.3vw,62px);font-weight:800;line-height:1.2;letter-spacing:-.03em;text-wrap:balance;max-width:16em}
+
+/* reveal: enhances an already-visible page */
+.js [data-reveal]{transition:opacity .8s var(--ease),transform .8s var(--ease),clip-path 1s var(--ease);transition-delay:var(--dl,0s)}
+.js [data-reveal]:not(.in){opacity:0;transform:translateY(16px)}
+.js [data-reveal="clip"]:not(.in){opacity:1;transform:none;clip-path:inset(12% 0 0 0 round 16px)}
+/* section headings come out of a soft focus as they rise, so they read differently from the body that follows */
+.js .h2[data-reveal],.js .film-t[data-reveal],.js .brk-t[data-reveal],.js .lows h3[data-reveal],.js .jieun h3[data-reveal]{transition:opacity 1s var(--ease),transform 1s var(--ease),filter 1s var(--ease);transition-delay:var(--dl,0s)}
+.js .h2[data-reveal]:not(.in),.js .film-t[data-reveal]:not(.in),.js .brk-t[data-reveal]:not(.in),.js .lows h3[data-reveal]:not(.in),.js .jieun h3[data-reveal]:not(.in){filter:blur(10px);transform:translateY(26px)}
+/* film clips settle from a slight zoom as they scroll into place (browsers with scroll timelines only) */
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  html:not(.rm) .clip video{animation:clipSettle linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  html:not(.rm) .echo>img,html:not(.rm) .kit-media img{animation:clipSettle linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+  @keyframes clipSettle{from{scale:1.14}to{scale:1}}
+} }
+
+/* problem: the same sentence, three teachers */
+.echo{position:relative;margin-top:clamp(40px,5vw,64px);border-radius:16px;overflow:hidden;aspect-ratio:16/8;background:#2A2F33;isolation:isolate}
+.echo>img{width:100%;height:100%;object-fit:cover;filter:grayscale(.9) saturate(.5) contrast(.95)}
+.echo::before{content:"";position:absolute;inset:0;background:var(--asis);opacity:.28;mix-blend-mode:multiply;z-index:1}
+.echo::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(to top,rgba(24,28,31,.78),rgba(24,28,31,0));z-index:1}
+.subs{position:absolute;z-index:2;left:0;right:0;bottom:clamp(20px,4vw,52px);display:grid;justify-items:center;gap:clamp(10px,1.4vw,18px);text-align:center;padding-inline:20px;color:#F1F3F4}
+.sub-line small{display:block;font-size:14px;font-weight:700;color:#B9C2C8}
+.sub-line q{display:block;margin-top:2px;font-size:clamp(18px,2.1vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.35}
+.js .sub-line{opacity:.14}
+.echo.play .sub-line{animation:echo 2s var(--ease) both}
+.echo.play .sub-line:nth-child(2){animation-delay:1.5s}
+.echo.play .sub-line:nth-child(3){animation-delay:3s;animation-name:echoLast}
+@keyframes echo{0%{opacity:.14;transform:translateY(8px)}30%{opacity:1;transform:none}100%{opacity:.42;transform:none}}
+@keyframes echoLast{0%{opacity:.14;transform:translateY(8px)}30%,100%{opacity:1;transform:none}}
+@media (max-width:759px){.echo{aspect-ratio:4/5}}
+
+/* a line drawn whole, then snapped in five places */
+.brk{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:clamp(48px,6vw,80px)}
+.brk li{position:relative;padding-top:24px;font-size:clamp(17px,1.45vw,21px);font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.brk li::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px;background:var(--ink);rotate:var(--r);translate:0 var(--y)}
+.brk li:nth-child(1){--r:-2deg;--y:3px}.brk li:nth-child(2){--r:3deg;--y:-4px}.brk li:nth-child(3){--r:-1.5deg;--y:5px}.brk li:nth-child(4){--r:2.5deg;--y:-2px}.brk li:nth-child(5){--r:-3.5deg;--y:6px}
+.js .brk::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px;background:var(--ink);transform-origin:0 50%;transition:transform 1s var(--ease-io),opacity .1s linear 1.05s}
+.js .brk:not(.in)::after{transform:scaleX(0)}
+.js .brk.in::after{opacity:0}
+.js .brk li::before{opacity:0;rotate:0deg;translate:0 0;transition:opacity .1s linear 1.05s,rotate .6s var(--ease) 1.05s,translate .6s var(--ease) 1.05s}
+.js .brk.in li::before{opacity:1;rotate:var(--r);translate:0 var(--y)}
+.js .brk li span{display:block;opacity:0;translate:0 6px;transition:opacity .5s var(--ease),translate .5s var(--ease);transition-delay:calc(1.25s + var(--k)*.06s)}
+.js .brk.in li span{opacity:1;translate:0 0}
+@media (max-width:759px){
+  .brk{grid-template-columns:1fr;gap:18px}
+  .brk li{padding:6px 0 6px 26px}
+  .brk li::before{left:0;right:auto;top:0;bottom:0;width:3px;height:auto;rotate:calc(var(--r)*-1);translate:var(--y) 0}
+  .js .brk::after{left:0;right:auto;top:0;bottom:0;width:3px;height:auto;transform-origin:50% 0}
+  .js .brk:not(.in)::after{transform:scaleY(0)}
+  .js .brk.in li::before{rotate:calc(var(--r)*-1);translate:var(--y) 0}
+}
+
+/* ieum: memory hops from one teacher, stays at home, hops to the next */
+.relay{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:start;gap:0 clamp(8px,1.6vw,24px);margin-top:clamp(40px,5vw,64px)}
+.rn{display:grid;justify-items:center;gap:12px;text-align:center;font-size:16px;font-weight:800;line-height:1.3}
+.rn img{width:clamp(60px,7.4vw,104px);aspect-ratio:1;border-radius:50%;object-fit:cover}
+.rn.home img{border-radius:clamp(16px,1.8vw,24px);background:#E3E2DF;object-position:50% 34%}
+.rn small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--sub)}
+.rt{position:relative;height:clamp(60px,7.4vw,104px);container-type:inline-size}
+.rt::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:var(--line)}
+.rt.out::before{background:color-mix(in srgb,var(--orange) 55%,var(--line))}
+.rt .m{--s:clamp(30px,3.4vw,46px);position:absolute;left:0;top:50%;width:var(--s);height:var(--s);margin-top:calc(var(--s)/-2);border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px var(--bg);opacity:0;animation:hop 7.2s linear infinite;animation-delay:calc(var(--k)*1.8s + var(--o,0s))}
+.rt.out .m{--o:.9s}
+.rt .m img{width:100%;height:100%;object-fit:cover}
+.relay:not(.on) .m{animation-play-state:paused}
+/* one keepsake per track at a time: rise, glide across, sink into the next node */
+@keyframes hop{
+  0%{opacity:0;transform:translateX(0) scale(.8);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  3%{opacity:1;transform:translateX(0) scale(1);animation-timing-function:cubic-bezier(.77,0,.175,1)}
+  19%{opacity:1;transform:translateX(calc(100cqw - var(--s))) scale(1);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  23%,100%{opacity:0;transform:translateX(calc(100cqw - var(--s))) scale(.8)}
+}
+@media (max-width:599px){.rn{font-size:14px}.rn small{font-size:12px}}
+
+/* ieum: live device */
+.dev{margin-top:clamp(40px,5vw,64px);background:var(--peach);border-radius:16px;padding:clamp(28px,5vw,72px) clamp(16px,4vw,64px) clamp(28px,3.4vw,44px);display:grid;justify-items:center}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--brown);margin-bottom:clamp(18px,2.4vw,28px)}
+.live i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 2.4s var(--ease) infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 40%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
+.shell{width:min(100%,1000px);padding:clamp(8px,1vw,14px);border-radius:clamp(28px,4.4vw,62px);background:#FBFBF9;box-shadow:0 24px 40px -32px rgba(31,26,23,.5)}
+/* the ratio sits on the picture itself, inside the bezel, so the 1024 x 600 UI meets the frame on every side */
+.screen{border-radius:clamp(22px,3.4vw,50px);overflow:hidden;border:clamp(6px,.8vw,12px) solid #1B1B19;background:#1B1B19}
+.screen iframe{width:100%;height:auto;aspect-ratio:1024/600;border:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.dev .chips{justify-content:center;margin-top:clamp(22px,2.6vw,32px)}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent);font-size:15px;font-weight:700;background:var(--bg)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+@media (hover:hover) and (pointer:fine){.chip:hover:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px var(--ink)}}
+
+/* people */
+.people{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:clamp(12px,1.6vw,24px);align-items:end;margin-top:clamp(40px,5vw,64px)}
+.ph{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--peach);text-align:left;cursor:pointer}
+.pp:first-child .ph{aspect-ratio:4/5}
+.ph:not(.crop)>img{width:100%;height:100%;object-fit:cover}
+.ph .ov{position:absolute;inset:auto 0 0;z-index:2;padding:56px 18px 18px;background:linear-gradient(to top,rgba(20,16,13,.8),rgba(20,16,13,0));color:#FFF8F0;font-size:clamp(16px,1.3vw,19px);font-weight:700;line-height:1.45;opacity:0;translate:0 10px;transition:opacity .22s var(--ease),translate .3s var(--ease);pointer-events:none}
+.ph .ov q,.ph .ov span{display:block}
+.ph .qm{position:absolute;right:10px;top:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:#FFFDF9;color:#1F1A17;display:grid;place-items:center;transition:opacity .2s var(--ease),scale .2s var(--ease)}
+.ph .qm svg{width:16px;height:16px;fill:currentColor}
+.ph.open .ov{opacity:1;translate:0 0}
+.ph.open .qm{opacity:0;scale:.8}
+@media (hover:hover) and (pointer:fine){.ph:hover .ov{opacity:1;translate:0 0}.ph:hover .qm{opacity:0;scale:.8}}
+.pp h3{margin-top:16px;font-size:clamp(21px,1.8vw,26px);font-weight:800;letter-spacing:-.02em}
+.pp h3 span{font-weight:400;color:var(--sub);margin-left:4px}
+.pp .role{font-size:15px;color:var(--sub)}
+@media (max-width:999px){.people{grid-template-columns:1fr 1fr;row-gap:32px;align-items:start}.pp:first-child{grid-column:1/-1}.pp:first-child .ph{aspect-ratio:16/11;--ar:.6875!important;--z:2.6!important;--fx:.8!important}}
+@media (max-width:479px){.people{column-gap:12px}.pp h3{font-size:19px}.pp .role{font-size:14px}.ph .ov{font-size:15px;padding:44px 12px 12px}}
+.crop{position:relative;overflow:hidden;container-type:inline-size}
+.crop>img{position:absolute;inset:auto;max-width:none;object-fit:fill;width:calc(var(--z)*100cqw);height:auto;left:calc(50cqw - var(--fx)*var(--z)*100cqw);top:calc(var(--ar)*50cqw - var(--fy)*var(--z)*var(--ia)*100cqw)}
+.sunja{--fx:.83;--fy:.3;--ia:1}
+
+/* products: 이음 홈 you can turn */
+.h3d-wrap{position:relative;margin-top:clamp(40px,5vw,64px)}
+.h3d{position:relative;height:clamp(560px,calc(100svh - var(--hd) - 48px),860px);border-radius:16px;overflow:hidden;background:radial-gradient(110% 85% at 50% 42%,var(--h3a) 0%,var(--h3b) 74%);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.h3d:focus-visible{outline-offset:-4px;border-radius:16px}
+.h3d.grab{cursor:grabbing}
+.h3d canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s var(--ease)}
+.h3d.ready canvas{opacity:1}
+.h3d .poster{position:absolute;left:50%;top:50%;height:80%;width:auto;max-width:none;translate:-50% -50%;border-radius:12px;transition:opacity .5s var(--ease)}
+.h3d.ready .poster{opacity:0}
+.h3d-t{position:absolute;left:clamp(20px,3vw,40px);top:clamp(20px,3vw,36px);z-index:3;pointer-events:none}
+.h3d-t .k{font-size:15px;font-weight:700;color:var(--sub)}
+.h3d-t h3{font-size:clamp(36px,4.4vw,62px);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-top:4px}
+.vw{position:absolute;right:clamp(16px,2.4vw,32px);top:clamp(20px,3vw,36px);z-index:3;display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--bg);box-shadow:0 1px 2px rgba(31,26,23,.1)}
+.vw button{min-height:40px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:700;color:var(--sub)}
+.vw button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.h3d-d{position:absolute;left:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.4vw,32px);z-index:3;width:min(360px,calc(100% - 32px));padding:16px 20px 18px;border-radius:12px;background:var(--bg);box-shadow:0 1px 2px rgba(31,26,23,.1)}
+.h3d-d .t{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.h3d-d .t i{width:24px;height:24px;flex:none;border-radius:50%;background:var(--orange);color:#1F1A17;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.h3d-d p{margin-top:6px;font-size:16px;line-height:1.6;color:var(--sub)}
+.h3d-d .t,.h3d-d p{transition:opacity .18s var(--ease),filter .18s var(--ease)}
+.h3d-d.swap .t,.h3d-d.swap p{opacity:0;filter:blur(3px)}
+.hint{position:absolute;right:clamp(20px,3vw,40px);bottom:clamp(22px,3vw,40px);z-index:3;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--sub);pointer-events:none;transition:opacity .3s var(--ease)}
+.hint.off{opacity:0}
+.pins{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;height:32px;padding:4px;border-radius:999px;margin:-16px 0 0 -16px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(31,26,23,.22);opacity:0;pointer-events:none;will-change:transform,opacity}
+.pin i{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;transition:background-color .2s,color .2s}
+.pin span{max-width:0;overflow:hidden;transition:max-width .25s var(--ease),padding .25s var(--ease)}
+.pin[aria-pressed="true"]{z-index:1}
+.pin[aria-pressed="true"] i{background:var(--orange);color:#1F1A17}
+.pin[aria-pressed="true"] span{max-width:12em;padding:0 8px}
+@media (hover:hover) and (pointer:fine){.pin:hover span{max-width:12em;padding:0 8px}}
+.h3d-th{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.thumbs button,.h3d-th button{display:block;width:76px;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft)}
+.h3d-th img{width:100%;height:100%;object-fit:cover}
+@media (hover:hover) and (pointer:fine){.h3d-th button:hover{box-shadow:0 0 0 2px var(--ink)}}
+.no3d .h3d canvas,.no3d .pins,.no3d .vw,.no3d .hint{display:none}
+.no3d .h3d{cursor:default}
+@media (max-width:759px){
+  .h3d{height:min(132vw,640px);min-height:0}
+  .h3d .poster{top:56%;height:64%}
+  .vw{top:auto;right:auto;left:50%;bottom:14px;translate:-50% 0}
+  .hint{display:none}
+  .h3d-d{position:static;width:auto;margin-top:12px;background:var(--soft);box-shadow:none}
+  .pin span{display:none}
+  .h3d-th{justify-content:flex-start}
+  .h3d-th button{width:64px}
+}
+
+/* products: stacked cards */
+.stack{display:grid;gap:24px;margin-top:24px}
+.sc{position:sticky;top:calc(var(--hd) + 20px + var(--i)*14px);height:min(720px,calc(100svh - var(--hd) - 48px));min-height:520px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(16px,2.4vw,40px);padding:clamp(12px,1.4vw,16px);border-radius:16px;background:var(--soft);transform-origin:50% 0;transform:scale(var(--s,1))}
+.sc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#0C0907;opacity:calc(var(--d,0)*.2);pointer-events:none}
+.sc-text{display:flex;flex-direction:column;padding:clamp(12px,2vw,28px) clamp(6px,1vw,12px);min-height:0}
+.sc .k{font-size:15px;font-weight:700;color:var(--sub)}
+.sc h3{font-size:clamp(36px,4.4vw,62px);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-top:4px}
+.sc .one{margin-top:14px;font-size:17px;color:var(--sub);max-width:24ch}
+.sc .bottom{margin-top:auto;padding-top:20px}
+.sc-media{border-radius:12px;background:var(--bg);overflow:hidden;position:relative;min-height:0}
+@media (max-width:959px){
+  .stack{gap:20px}
+  .sc{position:relative;top:auto;height:auto;min-height:0;display:flex;flex-direction:column;gap:0;padding:14px;transform:none}
+  .sc::after{display:none}
+  .sc-text{display:contents}
+  .sc .k{padding:6px 6px 0}
+  .sc h3,.sc .one,.sc .tabpanel{padding-inline:6px}
+  .sc .tabs{margin-left:6px}
+  .sc-media{order:1;margin-top:18px}
+  .sc .bottom{order:2;margin-top:14px;padding-top:0}
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;height:100%;padding:8px}
+.grid2>figure{position:relative;border-radius:10px;overflow:hidden;background:#FFFDF9;min-height:0}
+.grid2 img,.grid2 video{width:100%;height:100%;object-fit:cover}
+.grid2 .contain img{object-fit:contain}
+.grid2 canvas.key{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);max-width:none;object-fit:cover;opacity:0}
+.grid2 canvas.key.on{opacity:1}
+/* the green-screen video sits under its keyed copy; pulled in from the edges so no green shows through the rounded corner's soft edge */
+.grid2 video[data-key]{clip-path:inset(4px)}
+.grid2 figcaption{position:absolute;left:10px;bottom:10px;font-size:13px;font-weight:700;line-height:1.4;padding:6px 11px;border-radius:8px;color:#1F1A17;background:#FFFDF9}
+.n119 img{object-position:88% 50%}
+.kit-media img{width:100%;height:100%;object-fit:cover}
+@media (max-width:959px){.grid2{height:auto;grid-template-rows:none}.grid2>figure{aspect-ratio:1}.kit-media{aspect-ratio:1}}
+.tabs{display:inline-flex;padding:4px;border-radius:999px;background:var(--bg);margin-top:24px;gap:4px;align-self:flex-start}
+.tab{min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:700;color:var(--sub)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tabpanel .chips{margin-top:14px}
+.phone-wrap{height:100%;display:grid;place-items:center;padding:clamp(16px,2.4vw,32px);background:var(--peach)}
+.phone{height:100%;max-height:700px;aspect-ratio:402/874;border-radius:clamp(36px,3.4vw,50px);padding:9px;background:#1F1A17;box-shadow:0 24px 40px -30px rgba(31,26,23,.6)}
+.phone iframe{width:100%;height:100%;border:0;border-radius:clamp(28px,2.8vw,42px);background:#F7F3EC}
+@media (max-width:959px){.phone{height:auto;width:min(320px,76vw)}}
+
+/* story: one stage, five scenes, drag to compare */
+.thr{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:clamp(36px,4vw,56px)}
+.thr::before,.thr .fill{content:"";position:absolute;left:10%;width:80%;top:12px;height:3px;border-radius:3px;background:var(--line)}
+.thr .fill{background:var(--orange);transform-origin:0 50%;transform:scaleX(0);transition:transform var(--sp-d) var(--sp)}
+.nd{position:relative;display:grid;justify-items:center;align-content:start;gap:12px;min-height:44px;padding:0 6px 6px;text-align:center;font-size:clamp(14px,1.2vw,16px);font-weight:700;line-height:1.35;color:var(--sub);text-wrap:balance}
+.nd i{width:27px;height:27px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--line);transition:box-shadow .3s var(--ease),background-color .3s var(--ease)}
+.nd.done i{background:var(--orange);box-shadow:inset 0 0 0 3px var(--orange)}
+.nd[aria-selected="true"]{color:var(--ink)}
+.nd[aria-selected="true"] i{box-shadow:inset 0 0 0 3px var(--orange),0 0 0 6px color-mix(in srgb,var(--orange) 22%,transparent)}
+@media (hover:hover) and (pointer:fine){.nd:hover{color:var(--ink)}}
+.cmp-t{display:none}
+.cmp{--z:1;position:relative;margin-top:28px;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#2A2F33;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;isolation:isolate}
+.cmp.hinting{animation:cutHint 1.5s var(--ease-io) .2s 1}
+@keyframes cutHint{0%,100%{--cut:50%}38%{--cut:64%}72%{--cut:42%}}
+.cmp-in{position:absolute;inset:0;transition:opacity .2s var(--ease),filter .2s var(--ease)}
+.cmp.swap .cmp-in{opacity:.2;filter:blur(8px)}
+.cmp-l{position:absolute;inset:0;overflow:hidden}
+.cmp-l img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);transform-origin:var(--op,50% 50%);transform:scale(var(--z))}
+.cmp.c2 .tb{--z:1.14}
+.as img{filter:grayscale(.9) saturate(.5) contrast(.95)}
+.as::after{content:"";position:absolute;inset:0;background:var(--asis);opacity:.3;mix-blend-mode:multiply}
+.tb{clip-path:inset(0 0 0 var(--cut))}
+.cmp-l::before{content:"";position:absolute;inset:auto 0 0;height:56%;z-index:1;background:linear-gradient(to top,rgba(18,15,13,.72),rgba(18,15,13,0))}
+.cap{position:absolute;z-index:2;bottom:clamp(18px,2.6vw,36px);width:min(40%,460px);color:#FFF8F0}
+.as .cap{left:clamp(18px,2.6vw,36px)}
+.tb .cap{right:clamp(18px,2.6vw,36px);text-align:right}
+.cap b,.capb b{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.02em;padding:4px 10px;border-radius:7px;background:#FFFDF9;color:#1F1A17}
+.tb .cap b{background:var(--orange)}
+.cap p{margin-top:10px;font-size:clamp(17px,1.55vw,23px);font-weight:700;line-height:1.45;letter-spacing:-.02em;text-wrap:pretty}
+.cmp-h{position:absolute;top:0;bottom:0;left:var(--cut);z-index:4;width:44px;margin-left:-22px;display:grid;place-items:center;cursor:ew-resize}
+.cmp-h::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#FFFDF9}
+.cmp-h i{position:relative;width:46px;height:46px;border-radius:50%;background:#FFFDF9;color:#1F1A17;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.28);transition:scale .16s var(--ease)}
+.cmp.drag .cmp-h i{scale:.9}
+.cmp-h:focus-visible{outline:none}
+.cmp-h:focus-visible i{outline:2px solid var(--orange);outline-offset:3px}
+.sms{position:absolute;left:5%;top:9%;z-index:2;width:min(38%,330px);padding:14px 16px;border-radius:18px 18px 18px 6px;background:rgba(236,238,240,.96);color:#2A2F33;font-size:16px;line-height:1.5;display:none}
+.sms small{display:block;font-size:12px;color:#5E6A72;margin-bottom:4px;font-weight:700}
+.mini{position:absolute;z-index:2;right:6%;top:6%;height:60%;aspect-ratio:402/874;border-radius:28px;padding:6px;background:#1F1A17;box-shadow:0 20px 36px -20px rgba(0,0,0,.6);display:none}
+.mini iframe{width:100%;height:100%;border:0;border-radius:23px;background:#F7F3EC;pointer-events:none}
+.cmp.c4 .sms,.cmp.c4 .mini{display:block}
+.capb{display:none}
+@media (max-width:759px){
+  .thr .nd span{display:none}
+  .cmp-t{display:block;margin-top:24px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .cmp{aspect-ratio:4/5;margin-top:14px}
+  .cmp.c2 .tb{--z:2}
+  .cap{display:none}
+  .capb{display:grid;gap:14px;margin-top:18px}
+  .capb p{margin-top:6px;font-size:17px;line-height:1.55}
+  .capb .b p{font-weight:700}
+  /* on a tall crop the face sits high, so the message drops to the lower edge */
+  .sms{width:56%;top:auto;bottom:6%;font-size:14px}
+  .mini{height:50%;top:auto;bottom:5%;right:5%}
+}
+
+/* diary statement */
+.tiles{position:relative;min-height:clamp(620px,96vh,980px);display:grid;place-items:center;overflow:hidden;padding-block:120px}
+.tiles .st{position:relative;z-index:2;text-align:center;width:100%;padding-inline:var(--gut)}
+.tiles .st h2{max-width:12.5em;margin-inline:auto;font-size:clamp(34px,4.8vw,74px);font-weight:800;letter-spacing:-.035em;line-height:1.2;text-wrap:balance}
+.tile{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:var(--a,1);border-radius:10px;overflow:hidden;transform:translate3d(0,var(--ty,0px),0) rotate(var(--r,0deg));box-shadow:0 18px 36px -24px rgba(31,26,23,.45)}
+.tile img{width:100%;height:100%;object-fit:cover}
+@media (max-width:759px){
+  .tiles{min-height:760px}
+  .tile{--w:30vw!important}.tile.hm{display:none}
+  .t1{--x:4%!important;--y:3%!important}.t3{--x:58%!important;--y:5%!important}
+  .t4{--x:6%!important;--y:76%!important}.t6{--x:60%!important;--y:79%!important}
+}
+
+/* process */
+.slider{margin-top:clamp(40px,5vw,64px)}
+.rail{--pad:max(var(--gut),calc((100% - var(--max))/2));display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);padding:8px var(--pad) 10px;margin-top:-4px;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
+.rail::-webkit-scrollbar{display:none}
+.rail.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.rail.glide{scroll-snap-type:none}
+.rail.drag *{pointer-events:none}
+.rail>*{scroll-snap-align:start;flex:none}
+.prc{width:clamp(280px,40vw,620px)}
+.prc button{display:block;width:100%;text-align:left}
+.prc figure{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#FFFDF9;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s var(--ease)}
+.prc img{width:100%;height:100%;object-fit:cover}
+.prc .contain img{object-fit:contain;padding:12px}
+.prc h3{font-size:17px;font-weight:700;margin-top:12px}
+@media (hover:hover) and (pointer:fine){.prc button:hover figure{box-shadow:inset 0 0 0 2px var(--ink)}}
+.ctrl{display:flex;align-items:center;gap:20px;margin-top:24px}
+.ctrl .bar{flex:1;height:2px;background:var(--line);position:relative;border-radius:2px;overflow:hidden}
+.ctrl .bar i{position:absolute;inset:0 auto 0 0;width:20%;background:var(--ink);border-radius:2px}
+.rbtns{display:flex;gap:8px}
+.rbtn{width:52px;height:52px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 20%,transparent);display:grid;place-items:center}
+.rbtn:disabled{opacity:.3;cursor:default}
+@media (hover:hover) and (pointer:fine){.rbtn:hover:not(:disabled){background:var(--ink);color:var(--bg);box-shadow:none}}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(1200px,94vw);max-height:92vh;width:100%;color:#F3EDE4;opacity:0;scale:.97;transition:opacity .2s var(--ease),scale .2s var(--ease),overlay .2s allow-discrete,display .2s allow-discrete}
+dialog.lb[open]{opacity:1;scale:1}
+@starting-style{dialog.lb[open]{opacity:0;scale:.97}}
+dialog.lb::backdrop{background:rgba(13,10,8,0);transition:background-color .2s,overlay .2s allow-discrete,display .2s allow-discrete}
+dialog.lb[open]::backdrop{background:rgba(13,10,8,.86)}
+@starting-style{dialog.lb[open]::backdrop{background:rgba(13,10,8,0)}}
+dialog.lb img{width:100%;max-height:80vh;object-fit:contain;border-radius:12px;background:#FFFDF9}
+.lb-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px}
+.lb-bar p{font-size:16px}
+.x{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,253,249,.14);transition:background-color .2s}
+@media (hover:hover) and (pointer:fine){.x:hover{background:rgba(255,253,249,.26)}}
+
+/* ending */
+.end{margin-top:clamp(40px,6vw,80px);border-top:1px solid var(--line)}
+.film{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);align-items:end;padding-top:clamp(80px,9vw,128px)}
+.film h2{font-size:clamp(36px,4.4vw,62px);font-weight:800;letter-spacing:-.035em;line-height:1.12}
+.film-t p{margin-top:18px;font-size:clamp(17px,1.4vw,20px);line-height:1.65;color:var(--sub);max-width:28ch;text-wrap:pretty}
+@media (max-width:899px){.film{grid-template-columns:1fr}}
+.outro{padding-block:clamp(112px,14vw,200px) clamp(80px,9vw,120px);text-align:center;display:grid;justify-items:center}
+.end-logo{width:clamp(220px,26vw,360px)}
+.end .lg .tag{fill:var(--ink)}
+:root[data-mode="dark"] .end .lg .um{filter:url(#oC)}
+.outro h2{font-size:clamp(40px,6.2vw,90px);font-weight:800;letter-spacing:-.035em;line-height:1.14;margin-top:clamp(40px,5vw,64px);text-wrap:balance}
+.outro h2 .dot{color:var(--orange)}
+.outro .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:44px}
+.ft{border-top:1px solid var(--line);padding-block:28px 36px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;font-size:15px;color:var(--sub)}
+.ft nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+@media (hover:hover) and (pointer:fine){.ft a:hover{color:var(--ink)}}
+
+/* film clips from the service film: they wait on their first frame until someone presses play, then play once with sound */
+.clip{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#1F1A17;isolation:isolate;cursor:pointer}
+.clip video{width:100%;height:100%;object-fit:cover}
+/* the film opens on an old-film frame with black edges; a slight crop keeps it from reading as a box inside the box */
+.film .clip video{transform:scale(1.2)}
+.clip.as video{filter:grayscale(.9) saturate(.5) contrast(.95)}
+.clip.as::after{content:"";position:absolute;inset:0;z-index:1;background:var(--asis);opacity:.28;mix-blend-mode:multiply;pointer-events:none}
+.clip .tag{position:absolute;left:14px;top:14px;z-index:2;font-size:13px;font-weight:800;letter-spacing:.01em;padding:5px 11px;border-radius:7px;background:#FFFDF9;color:#1F1A17}
+.clip .tag.warm{background:var(--orange)}
+/* while it waits: a soft shade and one big play button in the middle */
+.clip::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 50%,rgba(20,16,13,.34),rgba(20,16,13,.12) 60%);transition:opacity .35s var(--ease);pointer-events:none}
+.clip:not(.paused)::before{opacity:0}
+.vbig{--s:clamp(60px,6vw,76px);position:absolute;left:50%;top:50%;z-index:3;width:var(--s);aspect-ratio:1;margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;display:grid;place-items:center;background:rgba(255,253,249,.92);color:#1F1A17;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);transition:opacity .3s var(--ease),scale .3s var(--ease),background-color .2s var(--ease)}
+.vbig .ico{width:38%;height:38%;fill:currentColor;stroke:none}
+.vbig .pl{translate:6% 0}.vbig .pa{display:none}
+/* the necklace tile: a smaller button in the corner, off the product, and it turns into pause for keyboard users while it plays */
+.vidf{cursor:pointer}
+.vbig.sm{--s:48px;left:auto;top:auto;right:10px;bottom:10px;margin:0;background:rgba(31,26,23,.78);color:#FFF8F0}
+.vidf:not(.paused) .vbig{opacity:0;scale:.86;pointer-events:none}
+.vidf:not(.paused) .vbig:focus-visible{opacity:1;scale:1}
+.vidf:not(.paused) .vbig .pl{display:none}.vidf:not(.paused) .vbig .pa{display:block}
+.vbig:active{scale:.94}
+.clip:not(.paused) .vbig{opacity:0;scale:.86;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.clip:hover .vbig{scale:1.06}.clip:hover .vbig:active{scale:.96}}
+/* while it plays: sound and pause, top right, over a soft scrim so they read on any frame */
+.vc{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:6px;transition:opacity .3s var(--ease)}
+.vp,.vs{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,13,.5);color:#FFF8F0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .2s var(--ease),scale .16s var(--ease)}
+.vp:active,.vs:active{scale:.92}
+.vp .ico,.vs .ico{width:18px;height:18px;fill:currentColor;stroke:none;grid-area:1/1;transition:opacity .15s var(--ease),scale .2s var(--ease)}
+.clip.paused .vp{display:none}
+.vs .mu{opacity:0;scale:.6}
+.clip:not(.loud) .vs .mu{opacity:1;scale:1}
+.clip:not(.loud) .vs .sp,.clip:not(.loud) .vs .eq{opacity:0;scale:.6}
+/* three small bars beside the speaker while sound is coming out */
+.vs .eq{position:absolute;left:27px;top:50%;display:flex;gap:2px;align-items:center;height:12px;translate:0 -50%;transition:opacity .2s var(--ease),scale .2s var(--ease)}
+.vs .eq i{width:2px;height:100%;border-radius:1px;background:currentColor;transform-origin:50% 50%;scale:1 .4}
+.vs .sp{translate:-4px 0}
+.clip.loud:not(.paused) .vs .eq i{animation:eq 1s var(--ease-io) infinite alternate}
+.vs .eq i:nth-child(2){animation-delay:-.35s!important}.vs .eq i:nth-child(3){animation-delay:-.7s!important}
+@keyframes eq{0%{scale:1 .35}50%{scale:1 1}100%{scale:1 .55}}
+@media (hover:hover) and (pointer:fine){.vp:hover,.vs:hover{background:rgba(20,16,13,.72)}}
+.rm .clip.loud .vs .eq i{animation:none;scale:1 .7}
+.clipf figcaption{margin-top:14px;font-size:15px;line-height:1.6;color:var(--sub);text-wrap:pretty}
+.clipf figcaption b{color:var(--ink);font-weight:700;margin-right:6px}
+
+/* a paragraph where a picture can't say it alone */
+.lede{margin-top:clamp(24px,3vw,36px);max-width:36em;font-size:clamp(18px,1.5vw,21px);line-height:1.75;color:var(--sub);text-wrap:pretty}
+.lede b{color:var(--ink);font-weight:700}
+
+/* problem: five people, one of them lit, then the sentence */
+.stat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px clamp(32px,5vw,88px);align-items:center;margin-top:clamp(72px,9vw,128px)}
+.stat p{font-size:clamp(24px,2.7vw,40px);font-weight:700;line-height:1.42;letter-spacing:-.025em;text-wrap:pretty;max-width:22em}
+.stat em{font-style:normal;color:var(--brown)}
+.stat small{display:block;margin-top:14px;font-size:13px;line-height:1.65;color:var(--sub)}
+.five{display:flex;gap:clamp(8px,1vw,14px)}
+.five i{position:relative;width:clamp(34px,4.4vw,64px);aspect-ratio:1/1.5;transition:opacity .5s var(--ease),translate .7s var(--ease);transition-delay:calc(var(--k,0)*.08s)}
+.five{--fig:color-mix(in srgb,var(--sub) 34%,var(--bg))}
+.five i::before,.five i::after{content:"";position:absolute;left:50%;translate:-50% 0;background:var(--fig);transition:background-color .6s var(--ease) .55s}
+.five i::before{top:0;width:46%;aspect-ratio:1;border-radius:50%}
+.five i::after{bottom:0;width:100%;height:52%;border-radius:999px 999px 10px 10px}
+.five i.one::before,.five i.one::after{background:var(--orange)}
+.five i:nth-child(2){--k:1}.five i:nth-child(3){--k:2}.five i:nth-child(4){--k:3}.five i:nth-child(5){--k:4}
+.js .five:not(.in) i{opacity:0;translate:0 14px}
+.js .five:not(.lit) i.one::before,.js .five:not(.lit) i.one::after{background:var(--fig)}
+.asisf{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);align-items:center;margin-top:clamp(72px,9vw,128px)}
+.lows h3{font-size:clamp(24px,2.4vw,34px);font-weight:800;letter-spacing:-.025em;line-height:1.28;text-wrap:balance}
+.low{position:relative;margin-top:22px;padding-top:20px}
+.low::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);transform-origin:0 50%;transition:transform .9s var(--ease-io) calc(var(--dl,0s) + .1s)}
+.js .low:not(.in)::before{transform:scaleX(0)}
+.low small{font-size:14px;font-weight:700;color:var(--sub)}
+.low q{display:block;margin-top:6px;font-size:clamp(20px,1.9vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1.42}
+.brk-t{margin-top:clamp(80px,10vw,136px);font-size:clamp(24px,2.4vw,34px);font-weight:800;letter-spacing:-.025em;line-height:1.28}
+.brk-t+.brk{margin-top:clamp(28px,3.4vw,44px)}
+@media (max-width:899px){.stat,.asisf{grid-template-columns:1fr}}
+/* ieum: eight stages, and how worry rises and falls through them */
+/* a sideways scroller clips top and bottom too, so it keeps room for the orange halos and the hover-grown points */
+.road-x{margin-top:calc(clamp(40px,5vw,64px) - 12px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:12px 0 10px}
+.road-x:focus-visible{outline-offset:4px}
+.road{min-width:920px}
+.rcs{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.rcs::before{content:"";position:absolute;left:12px;right:12px;top:7px;height:1px;background:var(--line)}
+.rc{position:relative;padding:0 12px 22px;border-radius:12px;transition:background-color .25s var(--ease)}
+.rc.key{background:linear-gradient(to bottom,transparent 0,var(--peach) 34%,transparent 100%)}
+.rc.hi{background:var(--soft)}
+.rc.key.hi{background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--peach) 70%,var(--orange) 14%) 34%,transparent 100%)}
+.rc .st{display:grid;gap:14px;font-size:clamp(17px,1.3vw,20px);font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.rc .st i{position:relative;width:15px;height:15px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--sub)}
+.rc.key .st{color:var(--brown)}
+.rc.key .st i{background:var(--orange);box-shadow:0 0 0 5px color-mix(in srgb,var(--orange) 20%,transparent)}
+.tp{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.tp+.tp{margin-top:14px}
+.tp b{display:block;font-size:16px;font-weight:800;line-height:1.4;letter-spacing:-.01em}
+/* the line draws across, each stage lights as it passes, its touchpoints settle under it */
+.rcs::after{content:"";position:absolute;left:12px;right:12px;top:7px;height:1.5px;background:var(--ink);transform-origin:0 50%;transition:transform 1.7s var(--ease-io)}
+.rc .st i{z-index:1;transition:scale .55s var(--ease),opacity .4s var(--ease);transition-delay:calc(var(--k,0)*.2s + .05s)}
+.rc .tp{transition:opacity .55s var(--ease),translate .55s var(--ease);transition-delay:calc(var(--k,0)*.2s + .2s)}
+.rc .tp+.tp{transition-delay:calc(var(--k,0)*.2s + .3s)}
+.js .road:not(.lit) .rcs::after{transform:scaleX(0)}
+.js .road:not(.lit) .rc .st i{scale:.2;opacity:0}
+.js .road:not(.lit) .rc .tp{opacity:0;translate:0 10px}
+.curve{margin-top:22px;padding:0 12px}
+.curve figcaption{position:sticky;left:12px;max-width:calc(100vw - 64px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:14px;color:var(--sub)}
+.curve figcaption b{font-size:15px;font-weight:800;color:var(--ink);margin-right:6px}
+.lk{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.lk i{width:24px;border-top:2px dashed #8F877F}
+.lk i.b{border-top:2px solid var(--line-b,var(--orange))}
+.plot{position:relative;height:150px;margin:14px -12px 0}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.plot line,.plot polyline{vector-effect:non-scaling-stroke;fill:none}
+.plot .cx{stroke:var(--sub);stroke-width:1;opacity:0;transition:opacity .2s var(--ease)}
+.plot.on .cx{opacity:.5}
+.plot .a{stroke:#8F877F;stroke-width:2;stroke-dasharray:5 5}
+.dl{position:absolute;left:calc(93.75% + 12px);translate:0 -50%;font-size:13px;font-weight:700;color:var(--sub);line-height:1;white-space:nowrap}
+.hit{position:absolute;top:0;bottom:0;width:12.5%}
+.plot .b{stroke:var(--line-b,var(--orange));stroke-width:2.5}
+html[data-mode="dark"] .curve{--line-b:#E5701A}
+.pt{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:0 0 0 2px var(--bg);transition:scale .2s var(--ease),opacity .4s var(--ease);transition-delay:0s,var(--d,0s)}
+.pt.a{background:#8F877F}
+.pt.b{background:var(--line-b,var(--orange))}
+.pt.hi{scale:1.5}
+.ax{position:absolute;left:12px;font-size:13px;font-weight:700;color:var(--sub);line-height:1}
+.ax.up{top:0}.ax.dn{bottom:0}
+.curve .note{margin-top:12px;font-size:13px;color:var(--sub)}
+.js .curve .plot svg{transition:clip-path 1.4s var(--ease-io) .1s}
+.js .curve:not(.drawn) .plot svg{clip-path:inset(-10px 100% -10px 0)}
+.js .curve:not(.drawn) .pt{opacity:0}
+.road-hint{display:none;margin-top:12px;font-size:14px;font-weight:700;color:var(--sub)}
+.ovf+.road-hint{display:flex;align-items:center;gap:8px}
+
+/* ieum: two scenes from the film */
+.films{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.4vw,32px);margin-top:clamp(40px,5vw,64px)}
+@media (max-width:759px){.films{grid-template-columns:1fr}}
+/* pointing at one clip lets it take the sound; the other steps back */
+.films .clipf{transition:opacity .45s var(--ease),filter .45s var(--ease)}
+@media (hover:hover) and (pointer:fine){.films:has(.clip:hover) .clipf:not(:has(.clip:hover)){opacity:.5;filter:saturate(.6)}}
+
+/* process: what changed between the two sketch rounds. The old answer is struck through as you arrive */
+.shift{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(24px,3vw,48px);margin-top:clamp(36px,4.4vw,56px)}
+.shift li{position:relative;padding:22px 0 24px;--dl:calc(var(--k,0)*.07s)}
+.shift li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);transform-origin:0 50%;transition:transform .8s var(--ease-io) var(--dl)}
+.js .shift li:not(.in)::before{transform:scaleX(0)}
+.shift small{display:block;font-size:14px;font-weight:700;color:var(--brown)}
+.shift b{display:block;margin-top:6px;font-size:clamp(19px,1.6vw,24px);font-weight:800;letter-spacing:-.02em;line-height:1.38;text-wrap:balance}
+.shift s{display:inline-block;margin-top:8px;font-size:15px;color:var(--sub);text-decoration:none;background:linear-gradient(currentColor,currentColor) no-repeat 1.7em 58%/calc(100% - 1.7em) 1px;transition:background-size .7s var(--ease-io) calc(var(--dl) + .45s)}
+.shift s::before{content:"전";display:inline-block;width:1.7em;font-weight:700}
+.js .shift li:not(.in) s{background-size:0 1px}
+@media (max-width:999px){.shift{grid-template-columns:1fr 1fr}}
+@media (max-width:759px){.shift{grid-template-columns:1fr}}
+
+/* ieum: promises about records. Each rule draws in from the left */
+.pm{margin-top:clamp(40px,5vw,64px)}
+.pm li{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px clamp(24px,4vw,64px);align-items:baseline;padding:clamp(20px,2.4vw,28px) 0}
+.pm li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);transform-origin:0 50%;transition:transform .9s var(--ease-io)}
+.js .pm li:not(.in)::before{transform:scaleX(0)}
+.pm b{font-size:clamp(20px,1.9vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1.35;transition:color .25s var(--ease),translate .35s var(--ease)}
+.pm p{font-size:clamp(16px,1.3vw,18px);line-height:1.7;color:var(--sub);text-wrap:pretty}
+@media (hover:hover) and (pointer:fine){.pm li:hover b{color:var(--brown);translate:6px 0}}
+@media (max-width:759px){.pm li{grid-template-columns:1fr}}
+
+/* people: the daughter's story, then who does what in each season */
+.jieun{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);align-items:center;margin-top:clamp(80px,10vw,136px)}
+.jieun h3{font-size:clamp(24px,2.4vw,34px);font-weight:800;letter-spacing:-.025em;line-height:1.28;text-wrap:balance}
+.jieun q{display:block;margin-top:18px;font-size:clamp(19px,1.7vw,24px);font-weight:700;line-height:1.5;letter-spacing:-.02em}
+.jieun .by{margin-top:10px;font-size:14px;font-weight:700;color:var(--sub)}
+@media (max-width:899px){.jieun{grid-template-columns:1fr}}
+.bp-x{margin-top:clamp(40px,5vw,64px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:10px}
+.bp{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.55}
+.bp th,.bp td{padding:16px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.bp thead th{padding-top:0;font-size:16px;font-weight:800;letter-spacing:-.01em;border-bottom-color:var(--ink)}
+.bp thead th.key{color:var(--brown)}
+.bp thead th:first-child{width:112px}
+.bp tbody th{position:sticky;left:0;z-index:1;background:var(--bg);font-size:16px;font-weight:800;padding-left:0}
+.bp td{color:var(--ink)}
+.bp td.key{background:color-mix(in srgb,var(--peach) 70%,transparent)}
+.bp .none{color:var(--sub)}
+/* rows settle in one after another; pointing at a cell lights its row and its season */
+.bp th,.bp td{transition:background-color .2s var(--ease),color .2s var(--ease)}
+.bp tbody tr{transition:opacity .6s var(--ease),translate .6s var(--ease)}
+.bp tbody tr:nth-child(2){transition-delay:.08s}.bp tbody tr:nth-child(3){transition-delay:.16s}.bp tbody tr:nth-child(4){transition-delay:.24s}
+.js .bp:not(.in) tbody tr{opacity:0;translate:0 12px}
+.bp .hc{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}
+.bp td.key.hc{background-color:color-mix(in srgb,var(--peach) 70%,var(--ink) 6%)}
+.bp thead th.hc,.bp tbody th.hr{color:var(--brown);background-color:transparent}
+.bp tbody th.hr{background-color:var(--bg)}
+
+/* products: one short list per card, its lines arriving in turn */
+.pts{margin-top:18px;display:grid;gap:8px;font-size:15px;line-height:1.55;color:var(--sub);max-width:30ch}
+.pts li{position:relative;padding-left:16px;transition:opacity .5s var(--ease),translate .5s var(--ease)}
+.pts li:nth-child(2){transition-delay:.08s}
+.pts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.js .pts:not(.in) li{opacity:0;translate:0 8px}
+.tabpanel .pts{margin-top:14px;font-size:14px;gap:6px}
+@media (max-width:959px){.sc .pts{padding-inline:6px;max-width:none}}
+
+/* process: the three colours */
+.prc .pc{display:block}
+.sw{display:grid;grid-template-rows:1.4fr 1fr 1fr}
+.sw span{display:flex;flex-direction:column;justify-content:flex-end;padding:14px 18px;font-size:14px;line-height:1.4;font-weight:700}
+.sw small{display:block;font-weight:500;opacity:.8}
+.sw .o{background:#EF7C1C;color:#270F01}
+.sw .b{background:#270F01;color:#F8F4F5}
+.sw .w{background:#F8F4F5;color:#270F01}
+
+/* sky and sunset, with grain
+   Learned from grainient's Spectral (Lights) set: the ground stays near white, and one or two soft masses of colour
+   bleed in from an edge or a corner (a glow, a horizon band, a wide ellipse). Each mass has a deeper core where it is
+   densest and opens into paler, neighbouring hues; a contrasting hue sits only at the far side. One fine monochrome
+   grain lies over everything. The hues are the 이음 home screen's own sky: clear blue and periwinkle on one side,
+   peach and apricot in the middle, coral and orange on the other. */
+:root,html[data-mode="light"]{--c-sky:138 203 250;--c-peri:173 191 245;--c-lilac:220 213 238;--c-peach:254 205 180;--c-apricot:255 195 145;--c-rose:250 177 188;--c-coral:250 154 106;--c-orange:246 125 26;--c-gold:255 210 122;--ga:1.3;--gr:.85}
+html[data-mode="dark"]{--gr:.38}
+.sec,.end{position:relative;isolation:isolate}
+.tiles,.dev{isolation:isolate}
+.dev{position:relative}
+.aura{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit;background:var(--ab,var(--bg));isolation:isolate}
+.aura::before{content:"";position:absolute;inset:-6%;background:var(--g);animation:auraDrift 30s var(--ease-io) infinite alternate}
+/* grain: greys around the middle, laid on with overlay, so it lifts and sinks the colour under it and leaves white white */
+.aura::after{content:"";position:absolute;inset:0;background:var(--grain,none) 0 0/var(--gs,160px) repeat;mix-blend-mode:overlay;opacity:var(--gr)}
+@keyframes auraDrift{to{transform:translate3d(2.4%,-1.6%,0) scale(1.05)}}
+.rm .aura::before{animation:none}
+/* the first screen: clear sky in the top corner, a low sun at the bottom, behind the words */
+.a-hero{inset:var(--hd) auto 0 0;width:50%;z-index:0;--g:
+  radial-gradient(64% 50% at 0% 0%,rgb(var(--c-sky)/calc(.4*var(--ga))),rgb(var(--c-peri)/calc(.24*var(--ga))) 42%,transparent 74%),
+  radial-gradient(74% 56% at 0% 100%,rgb(var(--c-apricot)/calc(.56*var(--ga))),rgb(var(--c-coral)/calc(.24*var(--ga))) 40%,transparent 72%),
+  radial-gradient(46% 36% at 80% 104%,rgb(var(--c-rose)/calc(.3*var(--ga))),transparent 70%)}
+@media (max-width:759px){.a-hero{inset:calc(var(--hd) + 52svh) 0 0 0;width:auto}}
+/* the top of each tab: a different sky for each */
+.a-top{inset:0 0 auto;height:min(980px,110vh);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.a-top.v-problem{--g:
+  radial-gradient(54% 62% at 100% 0%,rgb(var(--c-lilac)/calc(.72*var(--ga))),rgb(var(--c-peri)/calc(.22*var(--ga))) 46%,transparent 74%),
+  radial-gradient(38% 46% at 0% 4%,rgb(var(--c-peach)/calc(.44*var(--ga))),transparent 72%)}
+.a-top.v-ieum{--g:
+  radial-gradient(48% 58% at 0% 0%,rgb(var(--c-sky)/calc(.46*var(--ga))),rgb(var(--c-peri)/calc(.28*var(--ga))) 40%,transparent 72%),
+  radial-gradient(34% 34% at 46% 0%,rgb(var(--c-lilac)/calc(.42*var(--ga))),transparent 72%),
+  radial-gradient(50% 58% at 100% 0%,rgb(var(--c-apricot)/calc(.54*var(--ga))),rgb(var(--c-coral)/calc(.2*var(--ga))) 44%,transparent 74%)}
+.a-top.v-people{--g:
+  radial-gradient(56% 64% at 100% 4%,rgb(var(--c-rose)/calc(.46*var(--ga))),rgb(var(--c-peach)/calc(.36*var(--ga))) 42%,transparent 74%),
+  radial-gradient(36% 44% at 0% 0%,rgb(var(--c-gold)/calc(.34*var(--ga))),transparent 72%)}
+.a-top.v-products{--g:
+  radial-gradient(52% 62% at 4% 0%,rgb(var(--c-apricot)/calc(.62*var(--ga))),rgb(var(--c-orange)/calc(.16*var(--ga))) 44%,transparent 74%),
+  radial-gradient(44% 52% at 100% 12%,rgb(var(--c-peri)/calc(.3*var(--ga))),transparent 72%)}
+/* the device panel: a paler copy of the home screen's own sky, so the screen sits in its own light */
+.a-dev{--ab:var(--peach);--g:
+  radial-gradient(60% 70% at 0% 0%,rgb(var(--c-sky)/calc(.42*var(--ga))),rgb(var(--c-peri)/calc(.26*var(--ga))) 40%,transparent 72%),
+  radial-gradient(42% 42% at 76% 38%,rgb(var(--c-rose)/calc(.26*var(--ga))),transparent 72%),
+  radial-gradient(62% 72% at 100% 100%,rgb(var(--c-coral)/calc(.44*var(--ga))),rgb(var(--c-apricot)/calc(.3*var(--ga))) 40%,transparent 74%)}
+/* the diary line: one wide, warm dusk behind the words, the photos floating in it */
+.a-tiles{--g:
+  radial-gradient(40% 36% at 50% 52%,rgb(var(--c-peach)/calc(.58*var(--ga))),rgb(var(--c-rose)/calc(.22*var(--ga))) 50%,transparent 76%),
+  radial-gradient(30% 30% at 40% 60%,rgb(var(--c-apricot)/calc(.38*var(--ga))),transparent 72%),
+  radial-gradient(28% 28% at 63% 42%,rgb(var(--c-lilac)/calc(.44*var(--ga))),transparent 72%)}
+/* the last screen: a sunset on the horizon, the sky across from it already turning periwinkle */
+.a-end{inset:auto 0 0;height:80%;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%);--g:
+  radial-gradient(82% 64% at 50% 104%,rgb(var(--c-orange)/calc(.56*var(--ga))),rgb(var(--c-coral)/calc(.44*var(--ga))) 22%,rgb(var(--c-apricot)/calc(.34*var(--ga))) 42%,rgb(var(--c-gold)/calc(.16*var(--ga))) 60%,transparent 78%),
+  radial-gradient(44% 40% at 6% 102%,rgb(var(--c-rose)/calc(.4*var(--ga))),transparent 72%),
+  radial-gradient(44% 44% at 96% 100%,rgb(var(--c-peri)/calc(.36*var(--ga))),transparent 72%)}
+
+/* after sunset: the dark skies
+   Learned from grainient's Spectral (Darks) set: the dark is left wide and empty, and colour enters as light, not paint.
+   A glow leaks in from one edge or corner, falls off quickly, and is brightest at its core (a pale, almost white gold),
+   with a cool fringe beside the warm light (teal or violet next to amber). Layers add up like light (screen), and the
+   grain shows on the black too (soft light). The hues are the 이음 night screen's own: a navy night, indigo and
+   periwinkle, a line of cyan at the edge, and the last rose and amber of the sunset in a corner. */
+html[data-mode="dark"] .aura::before{background-blend-mode:screen}
+html[data-mode="dark"] .aura::after{mix-blend-mode:soft-light}
+/* first screen: the sun has just gone down behind the words; night is coming in from the top corner */
+html[data-mode="dark"] .a-hero{--g:
+  radial-gradient(70% 34% at 18% 104%,rgb(255 222 170/.3),rgb(238 122 30/.3) 26%,rgb(186 131 123/.16) 52%,transparent 74%),
+  radial-gradient(40% 40% at -4% 92%,rgb(16 153 200/.22),transparent 70%),
+  radial-gradient(60% 46% at 0% -6%,rgb(49 56 156/.3),rgb(20 31 83/.18) 46%,transparent 74%)}
+/* 문제: one cold, dim corner, nothing warm yet */
+html[data-mode="dark"] .a-top.v-problem{--g:
+  radial-gradient(46% 52% at 104% -4%,rgb(83 82 195/.26),rgb(49 56 156/.16) 40%,transparent 72%),
+  radial-gradient(30% 34% at 70% -8%,rgb(99 82 101/.28),transparent 72%)}
+/* 이음: the night screen itself, periwinkle in the corner and a line of cyan down the edge, an ember left on the other side */
+html[data-mode="dark"] .a-top.v-ieum{--g:
+  radial-gradient(44% 50% at 100% 0%,rgb(83 82 195/.5),rgb(49 56 156/.3) 36%,transparent 70%),
+  radial-gradient(22% 46% at 104% 22%,rgb(11 183 192/.3),rgb(16 153 200/.14) 44%,transparent 72%),
+  radial-gradient(44% 30% at 6% -4%,rgb(255 168 76/.36),rgb(186 131 123/.18) 46%,transparent 74%)}
+/* 사람: dusk along the top, amber turning to violet */
+html[data-mode="dark"] .a-top.v-people{--g:
+  radial-gradient(40% 30% at 30% -6%,rgb(255 222 170/.24),rgb(238 122 30/.3) 30%,transparent 70%),
+  radial-gradient(50% 40% at 78% -8%,rgb(159 138 242/.3),rgb(83 82 195/.18) 40%,transparent 72%),
+  radial-gradient(90% 46% at 50% -10%,rgb(186 131 123/.16),transparent 70%)}
+/* 제품: one long streak of light, warm with a cool edge */
+html[data-mode="dark"] .a-top.v-products{--g:
+  radial-gradient(52% 9% at 84% 13%,rgb(255 222 170/.34),rgb(238 122 30/.32) 34%,transparent 72%),
+  radial-gradient(74% 22% at 90% 12%,rgb(186 131 123/.2),rgb(16 153 200/.12) 52%,transparent 76%),
+  radial-gradient(40% 46% at -4% 0%,rgb(83 82 195/.3),rgb(49 56 156/.16) 40%,transparent 72%)}
+/* the device panel turns navy, like the screen's night mode, so the glowing face sits in its own night */
+html[data-mode="dark"] .a-dev{--ab:#0B0D1A;--g:
+  radial-gradient(56% 60% at 100% 0%,rgb(83 82 195/.48),rgb(49 56 156/.3) 36%,transparent 70%),
+  radial-gradient(26% 50% at 104% 30%,rgb(11 183 192/.34),transparent 70%),
+  radial-gradient(50% 40% at 0% 104%,rgb(186 131 123/.4),rgb(99 82 101/.22) 44%,transparent 74%),
+  radial-gradient(24% 20% at 4% 102%,rgb(255 168 76/.28),transparent 70%)}
+/* the diary line: one lamp left on, a ring of evening blue around it */
+html[data-mode="dark"] .a-tiles{--g:
+  radial-gradient(22% 20% at 50% 52%,rgb(255 168 76/.26),transparent 72%),
+  radial-gradient(38% 34% at 50% 52%,rgb(238 122 30/.22),rgb(186 131 123/.14) 46%,transparent 74%),
+  radial-gradient(52% 46% at 52% 50%,transparent 40%,rgb(83 82 195/.16) 62%,transparent 80%)}
+/* last screen: the sun just under the horizon, a band of blue hour above it */
+html[data-mode="dark"] .a-end{--g:
+  radial-gradient(34% 22% at 50% 101%,rgb(255 222 170/.56),rgb(255 168 76/.42) 34%,transparent 72%),
+  radial-gradient(70% 46% at 50% 104%,rgb(238 122 30/.44),rgb(214 96 70/.26) 36%,rgb(186 131 123/.12) 58%,transparent 76%),
+  radial-gradient(92% 78% at 50% 116%,transparent 50%,rgb(83 82 195/.22) 61%,rgb(49 56 156/.1) 71%,transparent 82%),
+  radial-gradient(30% 28% at 100% 100%,rgb(16 153 200/.18),transparent 72%)}
+/* orange as the point colour: what you press, what is chosen, where you are */
+.btn-ink{background:var(--orange);color:#1F1A17}
+.chip[aria-pressed="true"],.tab[aria-selected="true"],.vw button[aria-pressed="true"]{background:var(--orange);color:#1F1A17;box-shadow:none}
+.nav .ind{background:var(--orange)}
+.hd.on-orange .nav .ind{background:#1F1A17}
+.hd-prog i{background:var(--orange)}
+.nx .ar{background:var(--orange);color:#1F1A17}
+.vbig{background:var(--orange);color:#1F1A17}
+.vbig.sm{background:var(--orange);color:#1F1A17}
+.cmp-h i{background:var(--orange);color:#1F1A17}
+.skip{background:var(--orange);color:#1F1A17}
+@media (hover:hover) and (pointer:fine){
+  .btn-ink:hover{background:#F48A35}
+  .btn-line:hover{box-shadow:inset 0 0 0 1.5px var(--orange)}
+  .hd-cta:hover{background:var(--orange);color:#1F1A17;border-color:var(--orange)}
+  .idx a:hover .ar,.rbtn:hover:not(:disabled){background:var(--orange);color:#1F1A17;box-shadow:none}
+  .chip:hover:not([aria-pressed="true"]),.say:hover{box-shadow:inset 0 0 0 1.5px var(--orange)}
+}
+
+/* 교감 모드: talk to 이음 from here, since the prototype's own talk box sits outside the screen */
+.talk{display:grid;grid-template-rows:0fr;opacity:0;width:100%;transition:grid-template-rows .45s var(--ease),opacity .3s var(--ease)}
+.talk.on{grid-template-rows:1fr;opacity:1}
+.talk>div{min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.talk p{max-width:100%;margin-top:20px;font-size:15px;font-weight:700;color:var(--brown);text-align:center;text-wrap:balance;word-break:keep-all}
+.talk .says{max-width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.say{min-height:40px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:600;background:var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent);transition:scale .16s var(--ease),box-shadow .2s var(--ease)}
+.say:active{scale:.97}
+.talk form{display:flex;gap:6px;margin:12px 0 2px;width:min(100%,440px);max-width:100%;padding:5px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);transition:box-shadow .2s var(--ease)}
+.talk form:focus-within{box-shadow:inset 0 0 0 2px var(--orange)}
+.talk input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;padding:0 14px;color:var(--ink);outline:none}
+.talk input::placeholder{color:var(--sub)}
+.talk form button{min-height:40px;padding:0 18px;border-radius:999px;background:var(--orange);color:#1F1A17;font-size:15px;font-weight:700;transition:scale .16s var(--ease)}
+.talk form button:active{scale:.96}
+/* reduced motion: final states, no movement */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.rm *,.rm *::before,.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
+.rm [data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}
+.rm .five i,.rm .pts li,.rm .bp tbody tr,.rm .road .rc .tp,.rm .road .rc .st i{opacity:1!important;translate:none!important;scale:none!important}
+.rm .rcs::after,.rm .pm li::before,.rm .shift li::before,.rm .low::before{transform:none!important}
+.rm .shift s{background-size:calc(100% - 1.7em) 1px!important}
+.rm .five i.one::before,.rm .five i.one::after{background:var(--orange)!important}
+.rm .lg .w{stroke-dashoffset:0}
+.rm .lg .tag{opacity:1}
+.rm .sub-line{opacity:1!important;animation:none!important}
+.rm .live i,.rm .cmp{animation:none!important}
+.rm .rt .m{animation:none!important;opacity:0}
+.rm .rt .m:first-child{opacity:1;left:50%;transform:translateX(-50%)}
+.rm .h3d-d.swap .t,.rm .h3d-d.swap p{opacity:1;filter:none}
+/* reduced motion still gets gentle cross-fades where something appears */
+.rm dialog.lb,.rm dialog.lb::backdrop{scale:1;transition-property:opacity,background-color,overlay,display!important;transition-duration:.2s!important}
+.rm .view.enter{animation:vtFade .2s linear reverse both!important}
+.rm .curve .plot svg{clip-path:none!important}
+.rm .curve .pt{opacity:1!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M2.6 12h2.1M19.3 12h2.1M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.6A7.8 7.8 0 0 1 9.4 4.4a7.8 7.8 0 1 0 10.2 10.2z"/></symbol>
+  <symbol id="i-lr" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24"><path d="M3.5 12.5c0 2.6 3.8 4.7 8.5 4.7s8.5-2.1 8.5-4.7S16.7 7.8 12 7.8"/><path d="M14.6 5.2 12 7.8l2.6 2.6"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 18c-1-1.2-1.5-2.6-1.5-4.4 0-3.6 2.2-6.6 5.6-8.1l.8 1.4c-2 1.1-3.1 2.6-3.3 4.4.4-.1.8-.2 1.2-.2 1.8 0 3.1 1.3 3.1 3.2S9.5 18 7.6 18H5zm9.6 0c-1-1.2-1.5-2.6-1.5-4.4 0-3.6 2.2-6.6 5.6-8.1l.8 1.4c-2 1.1-3.1 2.6-3.3 4.4.4-.1.8-.2 1.2-.2 1.8 0 3.1 1.3 3.1 3.2S19.1 18 17.2 18h-2.6z"/></symbol>
+</svg>
+
+<header class="hd" id="hd">
+  <div class="wrap hd-in">
+    <a class="brand" href="#home" aria-label="이음 EUM 첫 화면으로"><span class="brand-mark"><img src="proto/kit/img/logo.png" alt="" width="646" height="509"></span><b>이음</b></a>
+    <nav class="nav" aria-label="페이지">
+      <a href="#problem">문제</a>
+      <a href="#ieum">이음</a>
+      <a href="#people">사람</a>
+      <a href="#products">제품</a>
+    </nav>
+    <div class="hd-r">
+      <button class="mode" id="mode" type="button" aria-pressed="false" aria-label="어두운 화면으로 보기"><svg class="ico su"><use href="#i-sun"/></svg><svg class="ico mo"><use href="#i-moon"/></svg></button>
+      <a class="hd-cta" href="https://claude.ai/artifact/WmmMV2kTEPsEFNKs4HZwNC" target="_blank" rel="noopener">프로토타입<svg class="ico"><use href="#i-out"/></svg></a>
+    </div>
+  </div>
+  <div class="hd-prog" aria-hidden="true"><i></i></div>
+</header>
+
+<main id="main">
+
+<div class="view" data-view="home">
+<section class="hero" id="top" aria-labelledby="h-top">
+  <div class="hero-pin" id="heroPin">
+    <div class="aura a-hero" aria-hidden="true"></div>
+    <div class="hero-photo" id="heroPhoto"><img src="img/home-front.webp" alt="화면에 이음 로고가 뜬 흰색 탁상 기기 이음 홈" width="788" height="1130" fetchpriority="high"></div>
+    <div class="hero-copy" id="heroCopy">
+      <h1 id="h-top">사람이 바뀌어도,<br>돌봄은 이어지게<span class="dot">.</span></h1>
+      <p>노인 방문요양 서비스 이음</p>
+      <div class="hero-btns">
+        <a class="btn btn-ink" href="#problem">문제부터 보기<svg class="ico"><use href="#i-right"/></svg></a>
+        <a class="btn btn-line" href="#products">기기 돌려 보기</a>
+      </div>
+    </div>
+    <div class="hero-panel" id="heroPanel" aria-hidden="true"></div>
+    <div class="hero-logo" id="heroLogo" aria-hidden="true"></div>
+    <div class="hero-cue" id="heroCue" aria-hidden="true">내려 보기<i></i></div>
+  </div>
+</section>
+
+<nav class="idx" aria-labelledby="h-idx">
+  <div class="wrap">
+    <h2 class="sr" id="h-idx">둘러보기</h2>
+    <ul>
+      <li data-reveal><a href="#problem"><b>문제</b><span>선생님이 바뀌면 이야기가 끊겨요.</span><span class="th"><img class="gray" src="proto/kit/img/app-walk.jpg" alt="" loading="lazy" style="object-position:50% 60%"><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></span></a></li>
+      <li data-reveal style="--dl:.06s"><a href="#ieum"><b>이음</b><span>기억은 집에 남아 다음 선생님에게 가요.</span><span class="th"><img src="img/home-front.webp" alt="" loading="lazy" style="object-position:50% 34%"><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></span></a></li>
+      <li data-reveal style="--dl:.12s"><a href="#people"><b>사람</b><span>어르신, 딸, 두 선생님</span><span class="th"><img src="proto/kit/img/youngsook.jpg" alt="" loading="lazy" style="object-position:50% 30%"><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></span></a></li>
+      <li data-reveal style="--dl:.18s"><a href="#products"><b>제품</b><span>탁상 기기, 시작 키트, 목걸이, 앱</span><span class="th"><img src="img/kit-box.webp" alt="" loading="lazy"><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></span></a></li>
+    </ul>
+  </div>
+</nav>
+<section class="end" id="end" aria-labelledby="h-film">
+  <div class="aura a-end" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="film">
+      <figure class="clipf" data-reveal="clip">
+        <div class="clip"><video src="film/walk.mp4" poster="film/walk.webp" playsinline preload="none" aria-label="서비스 필름 장면. 엄마가 아기의 첫걸음을 잡아 주고, 세월이 흘러 그 엄마가 새 선생님의 손을 잡고 복도를 걸어 나간다"></video></div>
+        <figcaption>서비스 필름 중에서</figcaption>
+      </figure>
+      <div class="film-t" data-reveal style="--dl:.08s">
+        <h2 id="h-film">두 번째 첫 산책</h2>
+        <p>딸의 첫걸음을 기억하는 엄마가, 새 선생님과 다시 첫 산책을 나선다.</p>
+      </div>
+    </div>
+    <div class="outro">
+      <div class="end-logo" id="endLogo" role="img" aria-label="이음 로고. Between Every Hand, EUM"><img src="proto/kit/img/logo.png" alt="" width="646" height="509"></div>
+      <h2 data-reveal>사람은 바뀌어도,<br>돌봄은 이어지게<span class="dot">.</span></h2>
+      <div class="btns" data-reveal style="--dl:.1s">
+        <a class="btn btn-ink" href="https://claude.ai/artifact/WmmMV2kTEPsEFNKs4HZwNC" target="_blank" rel="noopener">프로토타입 열어 보기<svg class="ico"><use href="#i-out"/></svg></a>
+        <a class="btn btn-line" href="#home">맨 위로<svg class="ico"><use href="#i-up"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="view" data-view="problem" data-title="문제" hidden>
+<section class="sec" aria-labelledby="h-problem">
+  <div class="aura a-top v-problem" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="h2" id="h-problem" tabindex="-1" data-reveal>선생님이 바뀌면 어르신의 이야기는 어디로 갈까요?</h2>
+    <figure class="echo" data-echo data-reveal="clip">
+      <img src="proto/kit/img/app-walk.jpg" alt="흑백에 가깝게 바랜 산책길. 어르신과 요양보호사의 뒷모습" width="960" height="723" loading="lazy">
+      <figcaption class="subs">
+        <p class="sub-line"><small>첫 번째 선생님에게</small><q>저 국숫집, 우리 영감이랑 자주 가던 데야.</q></p>
+        <p class="sub-line"><small>두 번째 선생님에게</small><q>저 국숫집, 우리 영감이랑 자주 가던 데야.</q></p>
+        <p class="sub-line"><small>세 번째 선생님에게</small><q>저 국숫집, 우리 영감이랑 자주 가던 데야.</q></p>
+      </figcaption>
+    </figure>
+
+    <div class="stat">
+      <div class="five" id="five" role="img" aria-label="다섯 명 중 한 명"><i></i><i></i><i></i><i></i><i class="one"></i></div>
+      <div>
+        <p data-reveal><em>80세 이상 다섯 명 중 한 명</em>이 방문요양을 받는다. 그리고 선생님은 계속 바뀐다.</p>
+        <small data-reveal style="--dl:.08s">보건복지부 2025 장기요양실태조사, 국가데이터처 2026 고령자 통계</small>
+      </div>
+    </div>
+
+    <div class="asisf">
+      <figure class="clipf" data-reveal="clip">
+        <div class="clip as"><video src="film/change.mp4" poster="film/change.webp" playsinline preload="none" aria-label="서비스 필름 장면. 어르신이 문을 열자 처음 보는 요양보호사가 서 있고, 요양보호사는 이미 말씀드린 줄 알았다며 당황한다"></video><span class="tag">As-is</span></div>
+        <figcaption>한 달 만에 마음을 연 선생님이, 예고 없이 바뀌었다.</figcaption>
+      </figure>
+      <div class="lows">
+        <h3 data-reveal>가장 힘든 두 순간</h3>
+        <div class="low" data-reveal style="--dl:.06s">
+          <small>첫 방문 전</small>
+          <q>나를 빼고 내 얘기를 한다.</q>
+        </div>
+        <div class="low" data-reveal style="--dl:.12s">
+          <small>담당 교체</small>
+          <q>내일부터 담당 선생님이 바뀝니다.</q>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="brk-t" id="h-brk" data-reveal>현장에서 본 다섯 가지 끊김</h3>
+    <ol class="brk" id="brk" aria-labelledby="h-brk">
+      <li style="--k:0"><span>첫 만남이 낯설다</span></li>
+      <li style="--k:1"><span>첫날이 일로 채워진다</span></li>
+      <li style="--k:2"><span>기록에는 시간만 남는다</span></li>
+      <li style="--k:3"><span>교체는 갑자기 온다</span></li>
+      <li style="--k:4"><span>기억이 끊긴다</span></li>
+    </ol>
+  </div>
+</section>
+<div class="wrap nx"><a href="#ieum"><span><small>다음</small><b>이음</b></span><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></a></div>
+</div>
+
+<div class="view" data-view="ieum" data-title="이음" hidden>
+<section class="sec" aria-labelledby="h-ieum">
+  <div class="aura a-top v-ieum" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="h2" id="h-ieum" tabindex="-1" data-reveal>기억은 집에 남고, 다음 선생님에게 넘어가요.</h2>
+    <div class="relay" id="relay" role="img" aria-label="이영숙 선생님과 남긴 사진과 기록이 이음 홈에 쌓이고, 다음 선생님 박세희에게 넘어가는 그림">
+      <div class="rn"><img src="proto/kit/img/youngsook-face.jpg" alt="" loading="lazy"><span>이영숙<small>이전 선생님</small></span></div>
+      <div class="rt" aria-hidden="true">
+        <span class="m" style="--k:0"><img src="proto/kit/img/app-walk.jpg" alt="" loading="lazy"></span>
+        <span class="m" style="--k:1"><img src="proto/kit/img/coloring.jpg" alt="" loading="lazy"></span>
+        <span class="m" style="--k:2"><img src="proto/kit/img/app-meal.jpg" alt="" loading="lazy"></span>
+        <span class="m" style="--k:3"><img src="proto/kit/img/app-tulip.jpg" alt="" loading="lazy"></span>
+      </div>
+      <div class="rn home"><img src="img/home-front.webp" alt="" loading="lazy"><span>이음 홈<small>어르신 댁</small></span></div>
+      <div class="rt out" aria-hidden="true">
+        <span class="m" style="--k:0"><img src="proto/kit/img/app-walk.jpg" alt="" loading="lazy"></span>
+        <span class="m" style="--k:1"><img src="proto/kit/img/coloring.jpg" alt="" loading="lazy"></span>
+        <span class="m" style="--k:2"><img src="proto/kit/img/app-meal.jpg" alt="" loading="lazy"></span>
+        <span class="m" style="--k:3"><img src="proto/kit/img/app-tulip.jpg" alt="" loading="lazy"></span>
+      </div>
+      <div class="rn"><img src="proto/kit/img/sehee-face.jpg" alt="" loading="lazy"><span>박세희<small>다음 선생님</small></span></div>
+    </div>
+    <div class="dev" data-reveal="clip">
+      <div class="aura a-dev" aria-hidden="true"></div>
+      <p class="live"><i></i>이음 홈 화면, 직접 눌러 보세요</p>
+      <div class="shell"><div class="screen"><iframe id="homeFrame" title="이음 홈 기기 화면 프로토타입" src="proto/home-embed.html#D-40" data-base="proto/home-embed.html" loading="lazy"></iframe></div></div>
+      <div class="chips" data-target="homeFrame" role="group" aria-label="이음 홈 장면 고르기">
+        <button class="chip" data-go="D-40" aria-pressed="true">교감 모드</button>
+        <button class="chip" data-go="D-21" aria-pressed="false">평소 화면</button>
+        <button class="chip" data-go="D-22" aria-pressed="false">다음 방문</button>
+        <button class="chip" data-go="D-33:기록 중" aria-pressed="false">색칠하는 동안</button>
+        <button class="chip" data-go="D-63:재생 중" aria-pressed="false">영상 편지</button>
+      </div>
+      <div class="talk on" id="homeTalk">
+        <div>
+          <p>이음에게 말을 걸어 보세요. 화면을 문지르면 쓰다듬어요.</p>
+          <div class="says" role="group" aria-label="이음에게 할 말 고르기">
+            <button type="button" class="say">오늘 좀 외로워</button>
+            <button type="button" class="say">무릎이 쑤셔</button>
+            <button type="button" class="say">이음아 고마워</button>
+            <button type="button" class="say">지은이 보고 싶다</button>
+            <button type="button" class="say">너무 웃기다 ㅋㅋ</button>
+            <button type="button" class="say">졸려</button>
+          </div>
+          <form autocomplete="off"><input name="t" maxlength="60" placeholder="직접 적어 보기" aria-label="이음에게 할 말" enterkeyhint="send"><button>보내기</button></form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="story" aria-labelledby="h-story" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="h2" id="h-story" data-reveal>하루는 이렇게 이어져요.</h2>
+    <div class="thr" role="tablist" aria-label="박순자 어르신의 다섯 장면">
+      <span class="fill" aria-hidden="true"></span>
+      <button class="nd" role="tab" type="button" aria-selected="true" aria-controls="cmpPanel"><i></i><span>이음 선물 패키지</span></button>
+      <button class="nd" role="tab" type="button" aria-selected="false" aria-controls="cmpPanel" tabindex="-1"><i></i><span>어르신이 고른 첫 활동</span></button>
+      <button class="nd" role="tab" type="button" aria-selected="false" aria-controls="cmpPanel" tabindex="-1"><i></i><span>일기처럼 쌓이는 하루</span></button>
+      <button class="nd" role="tab" type="button" aria-selected="false" aria-controls="cmpPanel" tabindex="-1"><i></i><span>2주 먼저 알리는 교체</span></button>
+      <button class="nd" role="tab" type="button" aria-selected="false" aria-controls="cmpPanel" tabindex="-1"><i></i><span>두 번째 첫 산책</span></button>
+    </div>
+    <div id="cmpPanel" role="tabpanel" aria-label="장면 비교">
+      <p class="cmp-t" id="cmpT" aria-hidden="true">이음 선물 패키지</p>
+      <div class="cmp c1" id="cmp">
+        <div class="cmp-in">
+          <div class="cmp-l as">
+            <img src="img/story-as-1.webp" alt="" draggable="false" loading="lazy" style="--op:45% 40%">
+            <p class="sms" aria-hidden="true"><small>센터</small>내일부터 담당 선생님이 바뀝니다.</p>
+            <div class="cap" aria-hidden="true"><b>As-is</b><p>첫 방문 전까지 어르신 댁에 남는 것은 없다.</p></div>
+          </div>
+          <div class="cmp-l tb">
+            <img src="img/kit-unboxing.webp" alt="" draggable="false" loading="lazy">
+            <div class="mini"><iframe title="가족 모드 담당 선생님 안내 화면" data-src="proto/app-embed.html#F-43" tabindex="-1"></iframe></div>
+            <div class="cap" aria-hidden="true"><b>To-be</b><p>첫 방문 1주 전, 센터가 선물 패키지형 방문요양 기기 세트를 보낸다.</p></div>
+          </div>
+        </div>
+        <div class="cmp-h" id="cmpH" role="slider" tabindex="0" aria-label="As-is와 To-be 나누는 선. 좌우로 끌어 보세요" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="반반"><i><svg class="ico"><use href="#i-lr"/></svg></i></div>
+      </div>
+      <div class="capb" aria-live="polite">
+        <div class="a"><b>As-is</b><p>첫 방문 전까지 어르신 댁에 남는 것은 없다.</p></div>
+        <div class="b"><b>To-be</b><p>첫 방문 1주 전, 센터가 선물 패키지형 방문요양 기기 세트를 보낸다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="road" aria-labelledby="h-road" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="h2" id="h-road" data-reveal>계약부터 마지막 방문까지, 여덟 번 곁에 있어요.</h2>
+    <p class="lede" data-reveal style="--dl:.06s">불안이 가장 큰 두 순간, <b>첫 방문</b>과 <b>교체</b>보다 먼저 움직인다.</p>
+    <div class="road-x" tabindex="0" role="region" aria-label="이음 서비스 여정 여덟 단계. 좌우로 밀어 보세요">
+      <div class="road" id="road8">
+        <ol class="rcs">
+          <li class="rc" style="--k:0"><p class="st"><i></i>계약</p>
+            <div class="tp"><b>이음 안내와 동의</b></div></li>
+          <li class="rc key" style="--k:1"><p class="st"><i></i>첫 방문 7일&nbsp;전</p>
+            <div class="tp"><b>선물 상자</b></div>
+            <div class="tp"><b>새 선생님 인사</b></div></li>
+          <li class="rc" style="--k:2"><p class="st"><i></i>첫 방문</p>
+            <div class="tp"><b>첫날은 산책</b></div></li>
+          <li class="rc" style="--k:3"><p class="st"><i></i>일상</p>
+            <div class="tp"><b>30초 방문 기록</b></div></li>
+          <li class="rc" style="--k:4"><p class="st"><i></i>외출</p>
+            <div class="tp"><b>메디컬&nbsp;ID</b></div></li>
+          <li class="rc" style="--k:5"><p class="st"><i></i>가족</p>
+            <div class="tp"><b>주간 이야기</b></div></li>
+          <li class="rc key" style="--k:6"><p class="st"><i></i>교체</p>
+            <div class="tp"><b>2주 전 안내</b></div>
+            <div class="tp"><b>영상 편지</b></div></li>
+          <li class="rc" style="--k:7"><p class="st"><i></i>중단·종료</p>
+            <div class="tp"><b>회수 상자</b></div></li>
+        </ol>
+        <figure class="curve" id="curve">
+          <figcaption><b>단계마다 느끼는 불안과 안심</b><span class="lk"><i></i>지금의 방문요양</span><span class="lk"><i class="b"></i>이음과 함께</span></figcaption>
+          <div class="plot" aria-hidden="true">
+            <svg viewBox="0 0 800 100" preserveAspectRatio="none">
+              <line class="cx" x1="0" x2="0" y1="0" y2="100"/>
+              <polyline class="a" points="50,50.48 150,39.05 250,27.62 350,61.9 450,55.24 550,49.52 650,6.67 750,27.62"/>
+              <polyline class="b" points="50,61.9 150,84.76 250,90.48 350,84.76 450,79.05 550,79.05 650,61.9 750,72.38"/>
+            </svg>
+            <span class="ax up">불안</span><span class="ax dn">안심</span>
+            <i class="pt a" style="left:6.25%;top:50.48%"></i><i class="pt a" style="left:18.75%;top:39.05%"></i><i class="pt a" style="left:31.25%;top:27.62%"></i><i class="pt a" style="left:43.75%;top:61.9%"></i><i class="pt a" style="left:56.25%;top:55.24%"></i><i class="pt a" style="left:68.75%;top:49.52%"></i><i class="pt a" style="left:81.25%;top:6.67%"></i><i class="pt a" style="left:93.75%;top:27.62%"></i>
+            <i class="pt b" style="left:6.25%;top:61.9%"></i><i class="pt b" style="left:18.75%;top:84.76%"></i><i class="pt b" style="left:31.25%;top:90.48%"></i><i class="pt b" style="left:43.75%;top:84.76%"></i><i class="pt b" style="left:56.25%;top:79.05%"></i><i class="pt b" style="left:68.75%;top:79.05%"></i><i class="pt b" style="left:81.25%;top:61.9%"></i><i class="pt b" style="left:93.75%;top:72.38%"></i>
+            <span class="dl" style="top:27.62%">지금</span><span class="dl" style="top:72.38%">이음</span>
+          </div>
+          <p class="sr">지금의 방문요양은 첫 방문과 교체 때 불안이 가장 크다. 이음과 함께하면 여덟 단계 모두 안심 쪽에 머문다.</p>
+          <p class="note">측정값이 아니라 팀이 그린 흐름이에요.</p>
+        </figure>
+      </div>
+    </div>
+    <p class="road-hint" aria-hidden="true"><svg class="ico"><use href="#i-lr"/></svg>옆으로 밀어서 보세요</p>
+  </div>
+</section>
+
+<section class="sec" id="films" aria-labelledby="h-films" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="h2" id="h-films" data-reveal>앞 선생님이 알던 것을, 다음 선생님이 이어받아요.</h2>
+    <div class="films">
+      <figure class="clipf" data-reveal="clip">
+        <div class="clip"><video src="film/day.mp4" poster="film/day.webp" playsinline preload="none" aria-label="서비스 필름 장면. 어르신과 이영숙 선생님이 함께 색칠을 하고, 시장에서 팔짱을 끼고 웃는다"></video><span class="tag warm">일상</span></div>
+        <figcaption><b>이영숙 선생님과의 하루</b>“우리 딸이 어릴 때 홍시를 그렇게 많이 먹었어.”</figcaption>
+      </figure>
+      <figure class="clipf" data-reveal="clip" style="--dl:.08s">
+        <div class="clip"><video src="film/letter.mp4" poster="film/letter.webp" playsinline preload="none" aria-label="서비스 필름 장면. 이영숙 선생님이 영상 편지로 인사하고, 박세희 선생님이 어르신 손을 잡고 산책을 나선다"></video><span class="tag warm">교체</span></div>
+        <figcaption><b>박세희 선생님의 첫날</b>“어머님 산책 가실까요?”</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="tiles" id="diary" aria-labelledby="h-diary">
+  <div class="aura a-tiles" aria-hidden="true"></div>
+  <figure class="tile t1" data-speed="1.1" style="--x:5%;--y:9%;--w:clamp(120px,15vw,230px);--a:4/3;--r:-4deg"><img src="proto/kit/img/app-walk.jpg" alt="" loading="lazy"></figure>
+  <figure class="tile t2 hm" data-speed=".6" style="--x:24%;--y:2%;--w:clamp(100px,10vw,160px);--r:3deg"><img src="proto/kit/img/app-tulip.jpg" alt="" loading="lazy"></figure>
+  <figure class="tile t3" data-speed="1.4" style="--x:76%;--y:7%;--w:clamp(120px,16vw,250px);--a:16/10;--r:4deg"><img src="proto/kit/img/app-meal.jpg" alt="" loading="lazy"></figure>
+  <figure class="tile t4" data-speed=".8" style="--x:3%;--y:66%;--w:clamp(120px,14vw,220px);--a:4/5;--r:3deg"><img src="img/coloring-together.webp" alt="" loading="lazy"></figure>
+  <figure class="tile t5 hm" data-speed="1.2" style="--x:63%;--y:74%;--w:clamp(100px,11vw,170px);--r:-3deg"><img src="proto/kit/img/app-fold.jpg" alt="" loading="lazy"></figure>
+  <figure class="tile t6" data-speed=".7" style="--x:81%;--y:58%;--w:clamp(120px,14vw,210px);--a:4/3;--r:-5deg"><img src="proto/kit/img/app-cut.jpg" alt="" loading="lazy"></figure>
+  <figure class="tile t7 hm" data-speed="1" style="--x:28%;--y:80%;--w:clamp(100px,10vw,150px);--a:4/3;--r:5deg"><img src="img/teacher-arrives.webp" alt="" loading="lazy"></figure>
+  <div class="st" data-reveal>
+    <h2 id="h-diary">그날의 방문은 시간표가 아니라 일기처럼 쌓인다<span style="color:var(--orange)">.</span></h2>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-pm">
+  <div class="wrap">
+    <h2 class="h2" id="h-pm" data-reveal>기록은 이렇게 다뤄요.</h2>
+    <ul class="pm">
+      <li data-reveal><b>필요한 사람에게만 가요</b><p>가족에겐 주간 이야기로, 다음 선생님에겐 인수인계로.</p></li>
+      <li data-reveal><b>전할지는 어르신이 골라요</b><p>동의 없이는 센터로도 가지 않는다.</p></li>
+      <li data-reveal><b>녹음은 선생님 손으로만</b><p>저절로 녹음되는 일은 없다.</p></li>
+      <li data-reveal><b>위급하면 센터가 먼저</b><p>오작동이 곧장 신고로 이어지지 않게.</p></li>
+      <li data-reveal><b>끝나면 지워요</b><p>기록은 종료 약 1년 뒤 삭제, 기기는 초기화.</p></li>
+    </ul>
+  </div>
+</section>
+<div class="wrap nx"><a href="#people"><span><small>다음</small><b>사람</b></span><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></a></div>
+</div>
+
+<div class="view" data-view="people" data-title="사람" hidden>
+<section class="sec" aria-labelledby="h-people">
+  <div class="aura a-top v-people" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="h2" id="h-people" tabindex="-1" data-reveal>한 어르신 곁에 가족과 선생님이 있어요.</h2>
+    <div class="people">
+      <article class="pp" data-reveal>
+        <button class="ph crop sunja" type="button" aria-expanded="false" style="--z:3.6;--ar:1.25"><img src="img/poster-family.webp" alt="박순자 어르신" width="2000" height="2000" loading="lazy"><span class="qm" aria-hidden="true"><svg><use href="#i-quote"/></svg></span><span class="ov"><q>나를 아는 사람이 계속 왔으면 좋겠어.</q></span></button>
+        <h3>박순자<span>84</span></h3>
+        <p class="role">어르신</p>
+      </article>
+      <article class="pp" data-reveal style="--dl:.06s">
+        <button class="ph" type="button" aria-expanded="false"><img src="proto/kit/img/jieun.jpg" alt="김지은" loading="lazy" style="object-position:48% 40%"><span class="qm" aria-hidden="true"><svg><use href="#i-quote"/></svg></span><span class="ov"><q>엄마가 요즘 어떤지, 문자 한 통 말고 제대로 알고 싶어요.</q></span></button>
+        <h3>김지은<span>52</span></h3>
+        <p class="role">딸</p>
+      </article>
+      <article class="pp" data-reveal style="--dl:.12s">
+        <button class="ph" type="button" aria-expanded="false"><img src="proto/kit/img/youngsook.jpg" alt="이영숙 선생님" loading="lazy" style="object-position:50% 40%"><span class="qm" aria-hidden="true"><svg><use href="#i-quote"/></svg></span><span class="ov"><q>앞사람이 알던 걸 그대로 넘겨받으면 좋겠어요.</q></span></button>
+        <h3>이영숙<span>61</span></h3>
+        <p class="role">요양보호사</p>
+      </article>
+      <article class="pp" data-reveal style="--dl:.18s">
+        <button class="ph" type="button" aria-expanded="false"><img src="proto/kit/img/sehee-face.jpg" alt="박세희 선생님" loading="lazy"><span class="qm" aria-hidden="true"><svg><use href="#i-quote"/></svg></span><span class="ov"><span>산책을 좋아하는 선생님이에요.</span></span></button>
+        <h3>박세희</h3>
+        <p class="role">새 요양보호사</p>
+      </article>
+    </div>
+
+    <div class="jieun">
+      <figure class="clipf" data-reveal="clip">
+        <div class="clip"><video src="film/jieun.mp4" poster="film/jieun.webp" playsinline preload="none" aria-label="서비스 필름 장면. 지팡이를 짚고 혼자 걷는 어르신, 인터뷰하는 딸, 벽에 걸린 달력"></video></div>
+      </figure>
+      <div>
+        <h3 data-reveal>딸이 방문요양을 시작한 이유</h3>
+        <q data-reveal style="--dl:.06s">혼자서 걸으시는 게 쉽지가 않았고, 혼자 걷는 것 때문에 외로우셨던 거 같아요.</q>
+        <p class="by" data-reveal style="--dl:.1s">필름 속 딸의 인터뷰</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-bp" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="h2" id="h-bp" data-reveal>시기마다 누가 무엇을 하는지 정했어요.</h2>
+    <div class="bp-x" tabindex="0" role="region" aria-label="서비스 청사진 표. 좌우로 밀어 보세요">
+      <table class="bp" id="bp">
+        <caption class="sr">시기별로 어르신, 가족, 요양보호사, 센터가 하는 일</caption>
+        <thead><tr><th scope="col"><span class="sr">누가</span></th><th scope="col" class="key">첫 방문 전 일주일</th><th scope="col">첫 방문</th><th scope="col">일상 돌봄</th><th scope="col" class="key">담당 교체</th><th scope="col">중단·종료</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">어르신</th><td class="key">새 선생님을 먼저 만난다</td><td>함께 산책한다</td><td>전할 말을 고른다</td><td class="key">영상 편지를 본다</td><td>기기를 반납한다</td></tr>
+          <tr><th scope="row">가족</th><td class="key">선물 상자를 연다</td><td class="none">없음</td><td>주간 이야기를 읽는다</td><td class="key">2주 전 안내받는다</td><td>돌봄 요약을 전한다</td></tr>
+          <tr><th scope="row">요양보호사</th><td class="key">음성 인사를 남긴다</td><td>태그 없이 방문 시작</td><td>30초 기록을 남긴다</td><td class="key">영상 편지를 남긴다</td><td>기기를 회수한다</td></tr>
+          <tr><th scope="row">센터</th><td class="key">패키지를 보낸다</td><td class="none">없음</td><td>신호를 먼저 받는다</td><td class="key">먼저 조율한다</td><td>기기를 초기화한다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="road-hint bp-hint" aria-hidden="true"><svg class="ico"><use href="#i-lr"/></svg>옆으로 밀어서 보세요</p>
+  </div>
+</section>
+<div class="wrap nx"><a href="#products"><span><small>다음</small><b>제품</b></span><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></a></div>
+</div>
+
+<div class="view" data-view="products" data-title="제품" hidden>
+<section class="sec" aria-labelledby="h-products">
+  <div class="aura a-top v-products" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="h2" id="h-products" tabindex="-1" data-reveal>어르신의 하루 곁에 네 가지를 놓았어요.</h2>
+
+    <div class="h3d-wrap" id="h3dWrap">
+      <div class="h3d" id="home3d" tabindex="0" role="group" aria-roledescription="3D 모형" aria-label="이음 홈 3D 모형. 끌거나 좌우 화살표로 돌려 보세요">
+        <img class="poster" src="img/home-front.webp" alt="" width="788" height="1130" loading="lazy" draggable="false">
+        <canvas aria-hidden="true"></canvas>
+        <div class="h3d-t"><p class="k">탁상 기기</p><h3>이음 홈</h3></div>
+        <div class="vw" role="group" aria-label="보는 방향">
+          <button type="button" data-yaw="0" aria-pressed="false">정면</button>
+          <button type="button" data-yaw="1.5708" aria-pressed="false">옆</button>
+          <button type="button" data-yaw="3.1416" aria-pressed="false">뒤</button>
+        </div>
+        <div class="pins">
+          <button class="pin" type="button" aria-pressed="true" data-face="0" data-t="카메라와 덮개" data-d="방문 중 활동 사진과 영상을 일기처럼 남긴다. 어르신이 지울 수 있다. 다음 버전에는 손으로 미는 덮개를 단다."><i>1</i><span>카메라와 덮개</span></button>
+          <button class="pin" type="button" aria-pressed="false" data-face="0" data-t="화면" data-d="시계, 다음 방문, 새 소식을 보여 준다. 글씨는 크게, 한 화면에 한 가지만 띄운다."><i>2</i><span>화면</span></button>
+          <button class="pin" type="button" aria-pressed="false" data-face="-1.1" data-t="손으로 돌리는 머리" data-d="머리는 손으로 돌린다. 모터로 스스로 돌면 감시처럼 느껴지기 때문이다."><i>3</i><span>손으로 돌리는 머리</span></button>
+          <button class="pin" type="button" aria-pressed="false" data-face="0" data-t="마이크와 스피커 띠" data-d="어르신이 털어놓은 말을 받아 두었다가 &quot;지은에게 보낼까요?&quot;라고 묻는다. 보낼지는 어르신이 고른다."><i>4</i><span>마이크와 스피커 띠</span></button>
+          <button class="pin" type="button" aria-pressed="false" data-face="1.25" data-t="몸통 버튼 3개" data-d="선생님 · 지은 · 센터. 누르고 말하면 바로 전달되고, 일정 변경도 버튼 하나로 알린다."><i>5</i><span>몸통 버튼 3개</span></button>
+          <button class="pin" type="button" aria-pressed="false" data-face="0.78" data-t="불빛" data-d="듣는 중, 기록 중임을 알린다. 녹음하거나 촬영 중이면 항상 보이게 표시한다."><i>6</i><span>불빛</span></button>
+        </div>
+        <p class="hint" id="h3dHint" aria-hidden="true"><svg class="ico"><use href="#i-turn"/></svg>끌어서 돌려 보세요</p>
+      </div>
+      <div class="h3d-d" id="h3dD" aria-live="polite">
+        <p class="t"><i>1</i><span>카메라와 덮개</span></p>
+        <p>방문 중 활동 사진과 영상을 일기처럼 남긴다. 어르신이 지울 수 있다. 다음 버전에는 손으로 미는 덮개를 단다.</p>
+      </div>
+      <div class="h3d-th">
+        <button type="button" data-lb="img/home-side-back.png" data-cap="이음 홈 옆과 뒤" aria-label="이음 홈 옆과 뒤 사진 크게 보기"><img src="img/home-side-back.png" alt="" loading="lazy" draggable="false"></button>
+        <button type="button" data-lb="img/home-base.png" data-cap="몸통 아래를 넓혀 누를 때 밀리지 않게 했다" aria-label="넓힌 아랫면 사진 크게 보기"><img src="img/home-base.png" alt="" loading="lazy" draggable="false"></button>
+        <button type="button" data-lb="img/home-speaker.webp" data-cap="목 둘레의 마이크와 스피커 띠" aria-label="목 둘레 띠 사진 크게 보기"><img src="img/home-speaker.webp" alt="" loading="lazy" draggable="false"></button>
+      </div>
+    </div>
+
+    <div class="stack" id="stack">
+      <article class="sc" style="--i:0" aria-labelledby="p-kit">
+        <div class="sc-text">
+          <p class="k">선물 패키지</p>
+          <h3 id="p-kit">시작 키트</h3>
+          <p class="one">첫 방문 1주 전에 도착하는 선물 상자예요.</p>
+          <ul class="pts">
+            <li>선생님보다 일주일 먼저 도착</li>
+            <li>끝나면 같은 상자로 돌려보내요</li>
+          </ul>
+        </div>
+        <div class="sc-media kit-media"><img src="img/kit-box.webp" alt="Between Every Hand, EUM이 적힌 상자 안에 담긴 이음 홈과 목걸이" loading="lazy"></div>
+      </article>
+
+      <article class="sc" style="--i:1" aria-labelledby="p-neck">
+        <div class="sc-text">
+          <p class="k">웨어러블</p>
+          <h3 id="p-neck">목걸이</h3>
+          <p class="one">산책길의 말을 기억해 두었다가 선생님 앱에 남겨요.</p>
+          <ul class="pts">
+            <li>녹음은 선생님이 켤 때만</li>
+            <li>쓰러지면 가족과 선생님에게 동시에</li>
+          </ul>
+        </div>
+        <div class="sc-media">
+          <div class="grid2">
+            <figure><video src="proto/kit/img/necklace-move.mp4" poster="proto/kit/img/necklace-front.png" muted loop playsinline preload="metadata" data-auto data-key aria-label="목걸이가 움직이는 모습"></video></figure>
+            <figure><img src="img/necklace-watch.webp" alt="주황 끈의 목걸이와 같은 모듈을 단 손목형" loading="lazy"><figcaption>손목에도</figcaption></figure>
+            <figure class="contain"><img src="img/necklace-parts.png" alt="목걸이 끈, 본체, 손목 밴드로 나뉜 부품" loading="lazy"><figcaption>끈과 본체를 나눴어요</figcaption></figure>
+            <figure class="n119"><img src="img/necklace-119.webp" alt="벤치에 기대 누운 어르신의 목걸이 옆에서 휴대폰에 의료 정보가 뜬 장면" loading="lazy"><figcaption>밖에서 쓰러졌을 때</figcaption></figure>
+          </div>
+        </div>
+      </article>
+
+      <article class="sc" style="--i:2" id="app" aria-labelledby="p-app">
+        <div class="sc-text">
+          <p class="k">모바일 앱</p>
+          <h3 id="p-app">이음 앱</h3>
+          <p class="one">하나의 앱, 두 모드. 눌러 보세요.</p>
+          <div class="tabs" role="tablist" aria-label="앱 모드">
+            <button class="tab" role="tab" id="t-fam" aria-controls="tp-fam" aria-selected="true">가족</button>
+            <button class="tab" role="tab" id="t-care" aria-controls="tp-care" aria-selected="false" tabindex="-1">요양보호사</button>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="tp-fam" aria-labelledby="t-fam">
+            <div class="chips" data-target="appFrame" role="group" aria-label="가족 모드 화면">
+              <button class="chip" data-go="F-43" aria-pressed="true">담당 교체 안내</button>
+              <button class="chip" data-go="F-44" aria-pressed="false">새 선생님 미리 보기</button>
+              <button class="chip" data-go="F-22" aria-pressed="false">어머님의 한 달</button>
+              <button class="chip" data-go="F-13" aria-pressed="false">가족 관계도</button>
+            </div>
+            <ul class="pts">
+              <li>일주일에 한 번, 주간 이야기</li>
+              <li>교체는 2주 전에 이유와 함께</li>
+            </ul>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="tp-care" aria-labelledby="t-care" hidden>
+            <div class="chips" data-target="appFrame" role="group" aria-label="요양보호사 모드 화면">
+              <button class="chip" data-go="C-31" aria-pressed="false">어르신 요약</button>
+              <button class="chip" data-go="C-41" aria-pressed="false">말로 기록하기</button>
+              <button class="chip" data-go="C-62" aria-pressed="false">인계 노트 쓰기</button>
+              <button class="chip" data-go="C-64" aria-pressed="false">영상 편지 찍기</button>
+            </div>
+            <ul class="pts">
+              <li>방문마다 30초 기록</li>
+              <li>인수인계엔 무엇을, 어떻게까지</li>
+            </ul>
+          </div>
+        </div>
+        <div class="sc-media phone-wrap">
+          <div class="phone"><iframe id="appFrame" title="이음 앱 프로토타입" src="proto/app-embed.html#F-43" data-base="proto/app-embed.html" loading="lazy"></iframe></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="process" aria-labelledby="h-process" style="padding-top:clamp(48px,6vw,88px)">
+  <div class="wrap">
+    <h2 class="h2" id="h-process" data-reveal>손으로 그리고, 다시 그렸어요.</h2>
+    <ul class="shift" aria-label="다시 그리며 바뀐 여섯 가지">
+      <li data-reveal style="--k:0"><small>시작</small><b>일주일 전 선물 상자</b><s>첫 방문 당일</s></li>
+      <li data-reveal style="--k:1"><small>이음의 역할</small><b>필요할 때만 끼어든다</b><s>계속 말을 거는 말동무</s></li>
+      <li data-reveal style="--k:2"><small>선생님 인식</small><b>다가오면 알아본다</b><s>도착할 때마다 태그</s></li>
+      <li data-reveal style="--k:3"><small>어르신의 목소리</small><b>동의할 때만 전한다</b><s>걱정할까 봐 숨김</s></li>
+      <li data-reveal style="--k:4"><small>인수인계</small><b>영상 편지와 돌봄 기억</b><s>업무만 적힌 종이</s></li>
+      <li data-reveal style="--k:5"><small>기기</small><b>빌려주고 회수한다</b><s>제품으로 판매</s></li>
+    </ul>
+  </div>
+  <div class="slider" data-slider>
+    <div class="rail" tabindex="0" role="region" aria-label="과정 기록. 좌우 화살표로 넘겨 보세요">
+      <article class="prc"><button data-lb="img/moodboard.webp" data-cap="무드보드"><figure><img src="img/moodboard.webp" alt="주황과 크림 톤의 사진, 질감, 색 조각을 모은 무드보드" loading="lazy" draggable="false" style="object-position:50% 30%"></figure><h3>무드보드</h3></button></article>
+      <article class="prc"><button data-lb="img/sketch-ux-02.webp" data-cap="UX 스케치"><figure class="contain"><img src="img/sketch-ux-02.webp" alt="화면 흐름을 그린 UX 손스케치" loading="lazy" draggable="false"></figure><h3>UX 스케치, 장면별 화면</h3></button></article>
+      <article class="prc"><button data-lb="img/sketch-ux-04.webp" data-cap="UX 스케치"><figure class="contain"><img src="img/sketch-ux-04.webp" alt="화면 흐름을 그린 UX 손스케치" loading="lazy" draggable="false"></figure><h3>UX 스케치, 화면 흐름</h3></button></article>
+      <article class="prc"><button data-lb="img/sketch-ux-05.webp" data-cap="UX 스케치"><figure class="contain"><img src="img/sketch-ux-05.webp" alt="화면 흐름을 그린 UX 손스케치" loading="lazy" draggable="false"></figure><h3>UX 스케치, 화면 흐름</h3></button></article>
+      <article class="prc"><button data-lb="img/sketch-hardware.webp" data-cap="이음 홈 하드웨어 스케치"><figure class="contain"><img src="img/sketch-hardware.webp" alt="여러 형태의 탁상 기기를 그린 하드웨어 스케치" loading="lazy" draggable="false"></figure><h3>이음 홈 스케치</h3></button></article>
+      <article class="prc"><button data-lb="img/sketch-necklace.webp" data-cap="목걸이 스케치"><figure class="contain"><img src="img/sketch-necklace.webp" alt="목걸이 형태를 탐색한 스케치" loading="lazy" draggable="false"></figure><h3>목걸이 스케치</h3></button></article>
+      <article class="prc"><div class="pc"><figure class="sw" role="img" aria-label="이음의 세 가지 색. 주황은 연결, 갈색은 믿음과 기록, 웜 화이트는 조용한 집"><span class="o">EUM Orange<small>연결</small></span><span class="b">EUM Brown<small>믿음과 기록</small></span><span class="w">Warm White<small>조용한 집</small></span></figure><h3>색, 세 가지만</h3></div></article>
+      <article class="prc"><button data-lb="img/logo-sheet.png" data-cap="이음 로고. Between Every Hand, EUM"><figure class="contain"><img src="img/logo-sheet.png" alt="크림 바탕과 주황 바탕에 놓인 이음 로고" loading="lazy" draggable="false"></figure><h3>로고</h3></button></article>
+    </div>
+    <div class="wrap ctrl">
+      <div class="bar" aria-hidden="true"><i></i></div>
+      <div class="rbtns"><button class="rbtn" data-prev aria-label="이전"><svg class="ico"><use href="#i-left"/></svg></button><button class="rbtn" data-next aria-label="다음"><svg class="ico"><use href="#i-right"/></svg></button></div>
+    </div>
+  </div>
+</section>
+<div class="wrap nx"><a href="#home"><span><small>처음으로</small><b>이음 EUM</b></span><i class="ar" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></i></a></div>
+</div>
+
+<footer class="wrap ft">
+  <p>이음 EUM · KIIID 서비스디자인 팀 프로젝트</p>
+  <nav aria-label="바닥글"><a href="#home">처음</a><a href="#problem">문제</a><a href="#ieum">이음</a><a href="#people">사람</a><a href="#products">제품</a></nav>
+  <p>인물과 장면 이미지는 팀이 만든 AI 이미지입니다. 영상은 팀의 서비스 필름에서 잘라 왔습니다.</p>
+</footer>
+</main>
+
+<dialog class="lb" id="lb" aria-label="크게 보기">
+  <img id="lbImg" src="data:," alt="">
+  <div class="lb-bar"><p id="lbCap"></p><button class="x" id="lbX" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
+</dialog>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* one fine grain for every sky, made here rather than downloaded: random greys around the middle (two draws
+     summed, so most sit near grey and few are extreme). Drawn a little larger than a device pixel, like film grain. */
+  try {
+    const n = 160, gc = document.createElement('canvas'); gc.width = gc.height = n;
+    const gx = gc.getContext('2d'), gi = gx.createImageData(n, n), gd = gi.data;
+    for (let i = 0; i < gd.length; i += 4) { const v = (Math.random() + Math.random()) * 127.5; gd[i] = gd[i + 1] = gd[i + 2] = v; gd[i + 3] = 255; }
+    gx.putImageData(gi, 0, 0);
+    root.style.setProperty('--grain', 'url(' + gc.toDataURL('image/png') + ')');
+    root.style.setProperty('--gs', (n / Math.min(1.5, devicePixelRatio || 1)).toFixed(1) + 'px');
+  } catch (e) {}
+  const inOut = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const TAU = Math.PI * 2;
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce = mq.matches;
+  const setRM = () => root.classList.toggle('rm', reduce);
+  setRM();
+  root.classList.add('js');
+  const desk = matchMedia('(min-width: 960px)');
+
+  /* springs, described the way Apple designs them: a damping ratio (1 settles without overshoot)
+     and a response (roughly the seconds it takes to get there). They always start from where the
+     thing is and how fast it is already moving, so any motion can be caught and redirected. */
+  const spring = (z, r) => ({ k: (TAU / r) ** 2, c: 4 * Math.PI * z / r });
+  function springTo(s, to, dt, sp) {
+    for (let n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; n--;) { s.v += (sp.k * (to - s.x) - sp.c * s.v) * h; s.x += s.v * h; }
+  }
+  const settled = (s, to, eps) => Math.abs(to - s.x) < eps && Math.abs(s.v) < eps * 10;
+  /* where a flick comes to rest, projected the way iOS projects a scroll */
+  const project = (v, rate = .998) => (v / 1000) * rate / (1 - rate);
+  /* soft edges: the further past the end, the less it follows */
+  const rubber = (o, d, c = .55) => (o * d * c) / (d + c * Math.abs(o));
+  /* the last tenth of a second of movement, so a release knows how fast the hand was going */
+  const tracker = () => {
+    let h = [];
+    return {
+      reset(x) { h = [{ x, t: performance.now() }]; },
+      add(x) { const t = performance.now(); h.push({ x, t }); while (h.length > 2 && t - h[0].t > 100) h.shift(); },
+      v() {
+        const a = h[0], b = h[h.length - 1];
+        if (h.length < 2 || performance.now() - b.t > 80 || b.t <= a.t) return 0;
+        return (b.x - a.x) / (b.t - a.t) * 1000;
+      }
+    };
+  };
+  /* the same springs as CSS curves, so transitions move like the JS-driven parts */
+  function springCSS(z, r) {
+    const sp = spring(z, r), s = { x: 0, v: 0 }, pts = [0], f = 1 / 60;
+    let t = 0;
+    while (t < 2) { springTo(s, 1, f, sp); t += f; pts.push(s.x); if (settled(s, 1, .002)) break; }
+    pts[pts.length - 1] = 1;
+    return { e: 'linear(' + pts.map((p) => +p.toFixed(4)).join(',') + ')', d: Math.round(t * 1000) };
+  }
+  const EASE = { ui: { e: 'cubic-bezier(.22,1,.36,1)', d: 450 }, page: { e: 'cubic-bezier(.22,1,.36,1)', d: 600 } };
+  if (window.CSS && CSS.supports('transition-timing-function', 'linear(0, 1)')) {
+    EASE.ui = springCSS(1, .38); EASE.page = springCSS(1, .5);
+    root.style.setProperty('--sp', EASE.ui.e); root.style.setProperty('--sp-d', EASE.ui.d + 'ms');
+    root.style.setProperty('--sp-page', EASE.page.e); root.style.setProperty('--sp-page-d', EASE.page.d + 'ms');
+  }
+
+  /* light by default; dark is one press away and remembered.
+     The viewer may force its own color-scheme on <html>, so ours goes inline with !important. */
+  const modeBtn = $('#mode');
+  const setMode = (m) => {
+    root.dataset.mode = m;
+    root.style.setProperty('color-scheme', m, 'important');
+    const d = m === 'dark';
+    modeBtn.setAttribute('aria-pressed', d);
+    modeBtn.setAttribute('aria-label', d ? '밝은 화면으로 보기' : '어두운 화면으로 보기');
+  };
+  setMode(root.dataset.mode === 'dark' ? 'dark' : 'light');
+  modeBtn.addEventListener('click', () => {
+    const next = root.dataset.mode === 'dark' ? 'light' : 'dark';
+    const apply = () => { setMode(next); try { localStorage.setItem('ieum-mode', next); } catch (e) {} };
+    if (!document.startViewTransition) { apply(); return; }
+    /* reduced motion: no sweeping circle, but no sudden flash of brightness either */
+    if (reduce) {
+      root.dataset.vt = 'mode';
+      const t = document.startViewTransition(apply);
+      t.ready.catch(() => {});
+      t.finished.finally(() => { if (root.dataset.vt === 'mode') delete root.dataset.vt; });
+      return;
+    }
+    const r = modeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 460, easing: 'cubic-bezier(.77,0,.175,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
+  });
+
+  /* logo: the same masks the prototype splash uses, so it is written stroke by stroke */
+  const LGP = {
+  e1: 'M101 291C103 291 110 290 114 289C119 289 123 289 127 289C131 289 135 289 139 289C144 289 149 289 153 289C158 290 162 290 166 290C171 289 175 289 180 289C185 289 190 289 194 289C198 289 203 289 207 289C211 288 215 287 218 284C220 281 219 275 219 271C219 266 218 262 218 258C217 254 217 250 216 245C215 241 215 237 214 232C212 228 211 224 209 220C207 216 206 213 203 209C201 205 198 201 195 198C193 195 190 192 186 190C183 187 180 185 176 182C173 180 169 178 165 176C161 174 157 173 153 171C149 170 144 169 140 168C135 167 130 167 126 167C122 167 118 167 114 167C110 167 106 168 102 169C98 170 94 171 90 172C86 174 83 175 79 177C76 179 72 181 69 184C65 186 62 188 59 191C56 194 53 197 51 200C48 203 45 206 43 209C41 212 39 216 37 219C35 223 33 227 31 230C30 234 29 238 27 242C26 246 25 250 24 254C24 258 23 262 22 266C22 270 21 274 21 278C21 282 21 286 21 290C21 294 21 298 21 302C21 306 22 310 23 314C23 318 24 322 25 326C26 330 27 334 28 338C29 342 31 346 32 349C34 353 36 357 38 360C40 364 43 367 45 371C48 374 50 377 53 380C56 383 59 386 62 388C66 391 69 393 73 395C76 398 80 400 83 401C87 403 91 405 95 406C99 407 103 408 107 409C111 410 115 411 119 412C123 412 128 413 132 413C136 413 140 413 144 413C148 413 152 413 156 412C160 412 164 411 168 410C173 410 177 409 181 408C185 407 189 406 193 404C197 403 202 401 206 399C209 397 212 394 215 391C217 388 221 383 222 381',
+  e2: 'M226 283C228 283 234 284 238 284C243 284 248 285 252 285C257 285 261 284 265 284C270 283 274 282 278 282C282 281 286 281 290 280C294 280 299 279 304 278C308 277 313 276 317 276C322 275 325 274 329 273C333 272 337 272 341 271C345 270 349 269 353 268C357 267 361 266 365 265C368 264 372 263 376 261C380 260 385 259 390 257C394 256 399 254 403 253C407 251 410 250 414 249C418 247 421 246 425 244C429 242 433 240 437 239C441 237 445 235 449 233C454 231 458 228 462 226C466 224 470 221 473 219C477 217 481 214 484 212C488 209 492 206 495 204C499 201 502 198 506 195C509 193 512 190 515 187C518 184 522 181 525 178C528 175 532 171 533 169C535 167 534 168 534 168',
+  u1: 'M110 86C112 86 119 87 123 86C127 86 131 86 135 86C140 86 144 85 148 84C152 83 156 82 160 81C164 80 169 79 173 78C178 76 182 75 186 73C191 72 195 70 199 68C203 66 208 65 212 63C216 61 221 59 224 57C228 56 232 54 235 52C239 50 242 49 246 46C250 44 254 42 258 39C261 36 264 34 267 30C270 27 276 19 278 17C280 14 279 16 279 16',
+  u2: 'M279 16C278 18 273 23 270 27C267 30 265 33 263 36C260 40 258 44 256 47C254 51 253 55 251 59C250 62 248 66 247 70C245 74 244 78 243 83C242 87 241 92 241 96C240 101 240 105 240 110C241 114 241 119 242 123C243 128 244 131 245 135C247 139 249 144 251 148C253 152 255 156 258 159C260 163 263 167 266 170C269 173 272 176 276 179C279 181 283 184 286 186C290 188 294 190 298 191C302 193 306 194 310 195C314 196 318 197 322 197C327 197 331 197 335 197C340 196 344 195 348 194C353 193 357 191 361 190C365 188 369 186 373 183C376 181 380 178 384 175C387 172 391 169 394 166C397 162 400 159 402 155C405 151 407 147 409 143C411 139 413 135 414 130C416 126 417 121 418 117C419 113 419 108 420 103C420 99 420 94 420 90C421 85 421 81 420 76C420 71 420 66 420 62C419 58 419 54 418 50C417 46 416 41 415 37C413 33 411 28 409 24C406 20 403 15 401 13C400 11 401 12 401 12',
+  u3: 'M401 12C402 14 405 19 407 23C409 26 411 30 414 33C416 37 419 40 422 43C425 46 428 48 431 51C434 54 438 58 441 61C444 64 448 67 451 70C455 74 458 77 461 80C465 83 468 86 471 89C475 92 478 95 481 97C484 100 487 102 490 105C493 107 497 110 498 111',
+  m1: 'M290 356C291 358 292 364 294 368C295 372 296 376 298 380C300 383 302 388 305 392C307 396 309 399 311 403C313 407 315 411 317 415C319 418 322 422 324 426C327 430 329 433 332 437C334 441 337 445 339 449C341 452 343 456 344 460C345 464 346 468 346 472C346 476 345 480 345 482',
+  m2: 'M345 482C346 480 347 474 348 469C349 465 350 461 351 457C352 453 353 449 354 445C354 441 355 436 356 432C356 427 357 423 357 419C358 414 358 410 359 406C360 402 361 397 363 393C364 389 366 384 367 380C369 376 371 373 373 369C375 365 377 361 380 357C382 354 385 350 388 347C391 343 393 341 397 338C400 335 403 332 406 329C409 327 413 324 417 322C421 319 424 317 428 315C432 313 436 311 440 310C444 308 448 306 453 305C457 304 462 303 466 303C470 302 475 302 479 303C483 303 487 304 491 305C495 307 499 308 503 310C507 312 510 315 513 318C517 320 519 324 522 328C524 331 526 335 528 340C530 344 531 349 532 353C533 358 534 362 534 367C534 371 534 376 534 380C534 384 533 389 533 393C532 397 531 401 530 406C528 410 527 414 525 418C523 422 521 427 519 431C516 435 514 439 511 442C508 446 505 449 502 453C498 456 495 459 491 462C487 464 483 467 480 469C476 471 472 473 468 476C464 478 460 480 456 482C452 484 449 487 444 489C440 492 432 496 429 497C426 499 428 498 428 498',
+  m3: 'M428 498C428 496 429 489 430 485C431 481 432 478 433 473C434 469 435 464 436 460C437 456 437 452 438 448C438 443 439 439 439 435C440 431 440 426 441 422C442 418 442 413 443 409C444 405 446 401 447 396C448 392 450 388 452 384C453 380 455 375 457 371C459 367 461 364 464 360C466 356 469 353 472 349C474 346 477 342 480 339C483 336 487 333 490 330C493 327 496 324 500 322C503 319 507 317 511 315C515 313 519 311 523 309C527 308 531 306 536 305C540 304 544 304 549 303C553 303 557 302 562 302C566 302 571 303 575 304C579 305 584 307 588 309C592 311 595 314 599 317C602 320 604 323 607 326C609 330 611 334 613 338C615 342 616 346 617 350C618 355 619 359 620 364C620 368 620 372 620 377C620 381 620 385 619 389C618 393 618 398 616 402C615 406 614 410 612 415C611 419 609 423 606 427C604 431 602 435 599 439C597 443 594 446 591 449C588 453 584 456 581 458C577 461 574 464 571 467C568 469 563 473 562 474'};
+  const LGB = ['u1', 'u2', 'u3', 'm1', 'm2', 'm3'], IMG = 'proto/kit/img/';
+  function logoSVG(id, o) {
+    const w = (k) => `<path class="w ${k}" pathLength="1" d="${LGP[k]}"/>`;
+    const m = (mid, ks) => `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="646" height="509">${ks.map(w).join('')}</mask>`;
+    const im = (f, mid, cls, flt) => `<image class="${cls}" href="${IMG}logo-${f}.png" width="646" height="509" mask="url(#${mid})"${flt ? ` filter="url(#${flt})"` : ''}/>`;
+    const fl = (fid, r, g, b) => `<filter id="${fid}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 1 0"/></filter>`;
+    let s = `<svg class="lg" viewBox="-72 0 790 630" aria-hidden="true" focusable="false"><defs>${m(id + 'E', ['e1', 'e2'])}${LGB.map((k) => m(id + k, [k])).join('')}${fl(id + 'W', 1, .973, .941)}${fl(id + 'C', .953, .929, .894)}${fl(id + 'B', .169, .082, .027)}${fl(id + 'O', .937, .486, .11)}</defs>`;
+    /* the brown pieces were cut from a white page, so their soft edges are pale; one flat brown keeps the edge without a light rim */
+    s += LGB.map((k) => im(k, id + k, 'um', id + 'B')).join('');
+    if (o.white) s += im('e', id + 'E', 'e ew', id + 'W');
+    s += im('e', id + 'E', 'e eo', id + 'O');
+    s += '<text class="tag" x="323" y="612" text-anchor="middle" textLength="784" lengthAdjust="spacing">Between Every Hand, EUM</text>';
+    return s + '</svg>';
+  }
+  const heroLogo = $('#heroLogo');
+  heroLogo.innerHTML = logoSVG('h', { white: true });
+  const heroSvg = $('svg', heroLogo);
+  const layers = ['e', ...LGB].map((f) => { const im = new Image(); im.src = IMG + 'logo-' + f + '.png'; return im.decode().catch(() => {}); });
+  Promise.race([Promise.all(layers), new Promise((r) => setTimeout(r, 2500))]).then(() => requestAnimationFrame(() => heroSvg.classList.add('draw')));
+  const endLogo = $('#endLogo');
+  endLogo.innerHTML = logoSVG('o', {});
+  const endSvg = $('svg', endLogo);
+
+  /* reveal */
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  $$('[data-reveal]').forEach((el) => io.observe(el));
+  /* reveals only ever add motion: if the page starts in a background tab, show everything as is */
+  if (document.visibilityState === 'hidden') $$('[data-reveal]').forEach((el) => el.classList.add('in'));
+  const once = (el, cls, th) => new IntersectionObserver((es, o) => es.forEach((e) => {
+    if (e.isIntersecting) { (typeof cls === 'function' ? cls() : el.classList.add(cls)); o.disconnect(); }
+  }), { threshold: th }).observe(el);
+  once(endLogo, () => endSvg.classList.add('draw'), .4);
+  once($('[data-echo]'), 'play', .45);
+  once($('#brk'), 'in', .9);
+
+  /* relay plays only while it is on screen */
+  const relay = $('#relay');
+  new IntersectionObserver((es) => relay.classList.toggle('on', es[0].isIntersecting)).observe(relay);
+
+  /* wheel scrolling glides to rest instead of jumping a notch at a time. Touch, keys and the
+     scrollbar stay native, and any press or key stops the glide on the spot. */
+  const glide = (() => {
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    let pos = 0, to = 0, on = false, raf = 0, last = 0, set = -1, tau = .1;
+    const max = () => root.scrollHeight - innerHeight;
+    const put = (y) => { set = y; scrollTo(0, y); };
+    function tick(t) {
+      raf = 0;
+      const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t;
+      pos += (to - pos) * (1 - Math.exp(-dt / tau));
+      if (Math.abs(to - pos) < .5) { pos = to; on = false; }
+      put(pos);
+      if (on) raf = requestAnimationFrame(tick); else last = 0;
+    }
+    const start = () => { on = true; if (!raf) raf = requestAnimationFrame(tick); };
+    const stop = () => { on = false; cancelAnimationFrame(raf); raf = 0; last = 0; };
+    /* a box that can still scroll this way keeps the wheel for itself */
+    const nested = (el, dy) => {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        if (el.scrollHeight <= el.clientHeight + 1 || !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) continue;
+        if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+      }
+      return false;
+    };
+    addEventListener('wheel', (e) => {
+      if (reduce || !fine.matches || e.ctrlKey || e.shiftKey || e.defaultPrevented || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (document.querySelector('dialog[open]') || nested(e.target, e.deltaY)) return;
+      e.preventDefault();
+      const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight * .9 : 1);
+      if (!on) pos = to = scrollY;
+      /* a wheel's notches get smoothed out; a trackpad's fine stream is followed almost at once */
+      tau = Math.abs(d) >= 50 ? .11 : .045;
+      to = clamp(to + d, 0, max());
+      start();
+    }, { passive: false });
+    addEventListener('scroll', () => { if (on && Math.abs(scrollY - set) > 2) stop(); }, { passive: true });
+    ['pointerdown', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, () => { if (on) stop(); }, { passive: true, capture: true }));
+    return {
+      to(y) { if (reduce) { this.jump(y); return; } if (!on) pos = scrollY; to = clamp(y, 0, max()); tau = .15; start(); },
+      jump(y) { stop(); pos = to = y; put(y); }
+    };
+  })();
+
+  /* one page per tab, picked by the hash (#problem #ieum #people #products); no hash is home */
+  const views = $$('.view'), navLinks = $$('.nav a'), baseTitle = document.title;
+  const ORDER = ['home', 'problem', 'ieum', 'people', 'products'];
+  const VIEW = new Set(views.map((v) => v.dataset.view));
+  let cur = null, vt = null;
+  const viewOf = (h) => (VIEW.has(h) ? h : (!h || h === 'top') ? 'home' : null);
+  const toTop = (smooth) => (smooth ? glide.to(0) : glide.jump(0));
+  /* the underline travels between tabs; it fades in place when there was none before */
+  const ind = document.createElement('i');
+  ind.className = 'ind'; ind.setAttribute('aria-hidden', 'true'); $('.nav').appendChild(ind);
+  function placeInd(still) {
+    const a = navLinks.find((x) => x.classList.contains('on'));
+    if (!a) { ind.style.opacity = '0'; return; }
+    const pad = parseFloat(getComputedStyle(a).paddingLeft) || 0;
+    const tf = `translateX(${(a.offsetLeft + pad).toFixed(1)}px) scaleX(${(a.offsetWidth - pad * 2).toFixed(1)})`;
+    if (still || ind.style.opacity !== '1') { ind.style.transition = 'none'; ind.style.transform = tf; void ind.offsetWidth; ind.style.transition = ''; }
+    else ind.style.transform = tf;
+    ind.style.opacity = '1';
+  }
+  addEventListener('resize', () => placeInd(true));
+  if (document.fonts) document.fonts.ready.then(() => placeInd(true));
+  function route(first) {
+    const name = viewOf(decodeURIComponent(location.hash.slice(1))) || (first ? 'home' : null);
+    if (!name) return;
+    if (name === cur) { toTop(true); return; }
+    const dir = cur ? Math.sign(ORDER.indexOf(name) - ORDER.indexOf(cur)) : 0;
+    const v = views.find((x) => x.dataset.view === name);
+    const swap = () => {
+      cur = name;
+      views.forEach((x) => { x.hidden = x !== v; x.classList.remove('enter'); });
+      navLinks.forEach((a) => {
+        const on = a.getAttribute('href') === '#' + name;
+        a.classList.toggle('on', on);
+        on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+      });
+      placeInd(first);
+      document.title = v.dataset.title ? v.dataset.title + ' · ' + baseTitle : baseTitle;
+      toTop(false);
+      if (!first) { const h = $('h2[tabindex]', v); if (h) h.focus({ preventScroll: true }); }
+      if (name !== 'home') hd.classList.remove('on-orange');
+      frame();
+    };
+    if (first) { swap(); return; }
+    if (vt) vt.skipTransition();
+    if (document.startViewTransition) {
+      root.dataset.vt = reduce || !dir ? 'fade' : dir > 0 ? 'fwd' : 'back';
+      const t = vt = document.startViewTransition(swap);
+      t.ready.catch(() => {});
+      t.finished.finally(() => { if (vt === t) { vt = null; delete root.dataset.vt; } });
+      /* a page that is not being painted never starts the transition: switch anyway */
+      setTimeout(() => { if (cur !== name && vt === t) t.skipTransition(); }, 350);
+    } else {
+      swap();
+      v.style.setProperty('--vx', reduce ? '0px' : dir * 56 + 'px');
+      v.classList.add('enter');
+      v.addEventListener('animationend', () => v.classList.remove('enter'), { once: true });
+    }
+  }
+  /* pressing the tab you are already on goes back to its top */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
+    const h = a.getAttribute('href').slice(1);
+    if (viewOf(h) === cur && '#' + h === location.hash) { e.preventDefault(); toTop(true); }
+  });
+
+  /* hero: logo on orange shrinks into the screen of the photographed device */
+  const hero = $('#top'), pin = $('#heroPin'), panel = $('#heroPanel'), hPhoto = $('#heroPhoto'), hCopy = $('#heroCopy'), cue = $('#heroCue'), hd = $('#hd');
+  const PH = { w: 788, h: 1130, scr: [119, 311, 651, 640], rad: 160, grp: [243.1, 365.9, 269.2] };
+  const ORG = [238, 122, 30], SCR = [241, 240, 236];
+  function heroFrame(vh) {
+    if (cur !== 'home') { hd.classList.remove('on-orange'); return; }
+    if (reduce) {
+      hd.classList.remove('on-orange');
+      hCopy.style.removeProperty('--in'); hCopy.style.visibility = '';
+      return;
+    }
+    const r = hero.getBoundingClientRect();
+    const span = r.height - vh;
+    const p = span > 0 ? clamp(-r.top / span) : 1;
+    const pr = pin.getBoundingClientRect(), b = hPhoto.getBoundingClientRect();
+    const W = pr.width, H = pr.height, hdH = hd.offsetHeight;
+    const s = Math.max(b.width / PH.w, b.height / PH.h);
+    const ox = b.left - pr.left + (b.width - PH.w * s) / 2, oy = b.top - pr.top + (b.height - PH.h * s) / 2;
+    const T = { l: ox + PH.scr[0] * s, t: oy + PH.scr[1] * s, r: W - (ox + PH.scr[2] * s), b: H - (oy + PH.scr[3] * s), rad: PH.rad * s };
+    const gw1 = PH.grp[2] * s, gx1 = ox + PH.grp[0] * s, gy1 = oy + PH.grp[1] * s;
+    const gw0 = Math.min(W * .7, (H - hdH) * .52 * 790 / 630, 620);
+    const gx0 = (W - gw0) / 2, gy0 = hdH + (H - hdH - gw0 * 630 / 790) * .42;
+    const m = inOut(clamp((p - .04) / .56));
+    const f = clamp((p - .62) / .1);
+    panel.style.clipPath = `inset(${(T.t * m).toFixed(1)}px ${(T.r * m).toFixed(1)}px ${(T.b * m).toFixed(1)}px ${(T.l * m).toFixed(1)}px round ${(T.rad * m).toFixed(1)}px)`;
+    const c = Math.pow(m, 2.2);
+    panel.style.backgroundColor = `rgb(${ORG.map((v, i) => Math.round(lerp(v, SCR[i], c))).join(',')})`;
+    const gw = lerp(gw0, gw1, m);
+    heroLogo.style.transform = `translate(${lerp(gx0, gx1, m).toFixed(1)}px,${lerp(gy0, gy1, m).toFixed(1)}px) scale(${(gw / 790).toFixed(4)})`;
+    heroSvg.style.setProperty('--eo', clamp((m - .55) / .35).toFixed(3));
+    const op = (1 - f).toFixed(3);
+    panel.style.opacity = op; heroLogo.style.opacity = op;
+    panel.style.visibility = heroLogo.style.visibility = f >= 1 ? 'hidden' : '';
+    cue.style.opacity = (1 - clamp(p / .04)).toFixed(3);
+    const inn = clamp((p - .64) / .18);
+    hCopy.style.setProperty('--in', inn.toFixed(3));
+    hCopy.style.visibility = inn < .02 ? 'hidden' : '';
+    hd.classList.toggle('on-orange', m < .1);
+  }
+
+  /* people: the photo holds their words; hover or tap to hear them */
+  $$('.ph').forEach((b) => b.addEventListener('click', () => {
+    const o = !b.classList.contains('open');
+    b.classList.toggle('open', o); b.setAttribute('aria-expanded', o);
+  }));
+
+  /* 이음 홈 in 3D */
+  const h3w = $('#h3dWrap'), h3 = $('#home3d'), hint = $('#h3dHint');
+  const PARTS = $$('.pin', h3).map((el) => ({ el, t: el.dataset.t, d: el.dataset.d, face: +el.dataset.face }));
+  const vwBtns = $$('.vw button', h3);
+  const h3D = $('#h3dD'), h3N = $('.t i', h3D), h3T = $('.t span', h3D), h3P = $('p:last-child', h3D);
+  let view3d = null, swapT = 0;
+  function pickPart(i, turn) {
+    PARTS.forEach((p, k) => p.el.setAttribute('aria-pressed', k === i));
+    const set = () => { h3N.textContent = i + 1; h3T.textContent = PARTS[i].t; h3P.textContent = PARTS[i].d; h3D.classList.remove('swap'); };
+    clearTimeout(swapT);
+    if (reduce) set(); else { h3D.classList.add('swap'); swapT = setTimeout(set, 170); }
+    if (turn && view3d) view3d.face(PARTS[i].face);
+  }
+  PARTS.forEach((p, k) => p.el.addEventListener('click', () => pickPart(k, true)));
+  vwBtns.forEach((b) => b.addEventListener('click', () => view3d && view3d.face(+b.dataset.yaw)));
+  let threeAsked = false;
+  function loadThree() {
+    if (threeAsked) return; threeAsked = true;
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    s.onload = () => { try { view3d = boot3D(); } catch (e) { h3w.classList.add('no3d'); } };
+    s.onerror = () => h3w.classList.add('no3d');
+    document.head.appendChild(s);
+  }
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { loadThree(); o.disconnect(); } }, { rootMargin: '900px 0px' }).observe(h3);
+
+  function boot3D() {
+    const T = window.THREE;
+    const cv = $('canvas', h3);
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    R.outputEncoding = T.sRGBEncoding;
+    R.toneMapping = T.ACESFilmicToneMapping;
+    R.toneMappingExposure = 1.12;
+    const S = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 80);
+    const col = (h) => new T.Color(h).convertSRGBToLinear();
+
+    /* a soft studio, baked once into reflections */
+    const E = new T.Scene();
+    const eg = new T.SphereGeometry(30, 48, 24), ep = eg.attributes.position, ecs = [];
+    for (let i = 0; i < ep.count; i++) { const y = ep.getY(i) / 30, v = .34 + .5 * Math.max(0, y); ecs.push(v, v * .99, v * .97); }
+    eg.setAttribute('color', new T.Float32BufferAttribute(ecs, 3));
+    E.add(new T.Mesh(eg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+    const box = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k * .99, k * .97), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 1.2, 0); E.add(m); };
+    box(12, 8, -9, 10, 9, 4.2);
+    box(8, 12, 12, 4, 4, 2);
+    box(14, 4, 0, 8, -12, 2.6);
+    const pm = new T.PMREMGenerator(R);
+    S.environment = pm.fromScene(E, .02).texture;
+    pm.dispose();
+    const key = new T.DirectionalLight(0xffffff, .35); key.position.set(-3, 6, 5); S.add(key);
+
+    const shell = new T.MeshStandardMaterial({ color: col('#F2F1EE'), roughness: .36, metalness: 0 });
+    const soft = new T.MeshStandardMaterial({ color: col('#DEDCD8'), roughness: .5, metalness: 0 });
+    const holes = new T.MeshStandardMaterial({ color: col('#7A7671'), roughness: .9, metalness: 0 });
+    const orange = new T.MeshStandardMaterial({ color: col('#EE7A1E'), roughness: .42, metalness: 0 });
+    const orangeD = new T.MeshStandardMaterial({ color: col('#C55E12'), roughness: .5, metalness: 0 });
+    const seamM = new T.MeshStandardMaterial({ color: col('#CBC8C3'), roughness: .7, metalness: 0 });
+
+    /* head: a superellipse outline, a nearly flat face and a deep dome behind */
+    const A = 1, B = .68, DF = .16, DB = .64, EF = .22, EB = .9, N = 3.2, E2 = 2 / N;
+    const sp = (w, m) => Math.sign(w) * Math.pow(Math.abs(w), m);
+    const rr = (x, y) => Math.pow(Math.pow(Math.abs(x) / A, N) + Math.pow(Math.abs(y) / B, N), 1 / N);
+    const zf = (x, y) => DF * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, rr(x, y)), 2 / EF)), EF / 2);
+    const zb = (x, y) => -DB * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, rr(x, y)), 2 / EB)), EB / 2);
+    const geo = (pos, idx, uv) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+    function headGeo(SU, SV) {
+      const pos = [], idx = [];
+      for (let i = 0; i <= SU; i++) {
+        const u = -Math.PI / 2 + Math.PI * i / SU, f = u > 0, e1 = f ? EF : EB, d = f ? DF : DB;
+        const cu = sp(Math.cos(u), e1), su = sp(Math.sin(u), e1);
+        for (let j = 0; j <= SV; j++) { const v = -Math.PI + TAU * j / SV; pos.push(A * cu * sp(Math.cos(v), E2), B * cu * sp(Math.sin(v), E2), d * su); }
+      }
+      for (let i = 0; i < SU; i++) for (let j = 0; j < SV; j++) { const a = i * (SV + 1) + j, b = a + SV + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      const g = geo(pos, idx), n = g.attributes.normal;
+      for (let i = 0; i <= SU; i++) {
+        const a = i * (SV + 1), b = a + SV;
+        if (i === 0 || i === SU) { for (let j = 0; j <= SV; j++) n.setXYZ(a + j, 0, 0, i ? 1 : -1); continue; }
+        const x = (n.getX(a) + n.getX(b)) / 2, y = (n.getY(a) + n.getY(b)) / 2, z = (n.getZ(a) + n.getZ(b)) / 2, l = Math.hypot(x, y, z) || 1;
+        n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l);
+      }
+      return g;
+    }
+    const SX = .905 * A, SY = .905 * B, BZ = .078, BY = .074;
+    function screenGeo(nx, ny) {
+      const pos = [], uv = [], idx = [];
+      for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+        const px = -1 + 2 * i / nx, py = -1 + 2 * j / ny, m = Math.max(Math.abs(px), Math.abs(py));
+        let x = 0, y = 0;
+        if (m > 0) { const t = m * Math.pow(Math.pow(Math.abs(px), N) + Math.pow(Math.abs(py), N), -1 / N); x = px * SX * t; y = py * SY * t; }
+        pos.push(x, y, zf(x, y) + .005); uv.push(x / (2 * SX) + .5, y / (2 * SY) + .5);
+      }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, c = a + nx + 1; idx.push(a, a + 1, c + 1, a, c + 1, c); }
+      return geo(pos, idx, uv);
+    }
+
+    /* the screen: bezel, display, camera dot, logo */
+    const tc = document.createElement('canvas'); tc.width = 1024; tc.height = Math.round(1024 * SY / SX);
+    const tx = tc.getContext('2d');
+    const tex = new T.CanvasTexture(tc); tex.encoding = T.sRGBEncoding; tex.anisotropy = R.capabilities.getMaxAnisotropy();
+    const se = (cx, cy, rx, ry) => { tx.beginPath(); for (let k = 0; k <= 240; k++) { const a = k / 240 * TAU, x = cx + rx * sp(Math.cos(a), 2 / N), y = cy + ry * sp(Math.sin(a), 2 / N); k ? tx.lineTo(x, y) : tx.moveTo(x, y); } tx.closePath(); };
+    const logo = new Image(); logo.src = IMG + 'logo.png';
+    function paint() {
+      const W = tc.width, H = tc.height, dx = (SX - BZ) / SX, dy = (SY - BY) / SY, dw = W * dx, dh = H * dy;
+      tx.fillStyle = '#111110'; tx.fillRect(0, 0, W, H);
+      se(W / 2, H / 2, dw / 2, dh / 2); tx.fillStyle = '#F5F4F0'; tx.fill();
+      const cy = H / 2 - H / 2 * (1 + dy) / 2;
+      tx.fillStyle = '#2C2C2B'; tx.beginPath(); tx.arc(W / 2, cy, 7, 0, TAU); tx.fill();
+      tx.fillStyle = '#4C525A'; tx.beginPath(); tx.arc(W / 2 - 2, cy - 2, 2.4, 0, TAU); tx.fill();
+      if (logo.naturalWidth) {
+        const lw = .449 * dw, lh = lw * logo.naturalHeight / logo.naturalWidth, top = H / 2 - .7 * dh / 2;
+        tx.drawImage(logo, (W - lw) / 2, top, lw, lh);
+        const str = 'Between Every Hand, EUM';
+        tx.font = '700 100px "Pretendard Variable", Pretendard, sans-serif';
+        const fs = 100 * .545 * dw / tx.measureText(str).width;
+        tx.font = `700 ${fs.toFixed(1)}px "Pretendard Variable", Pretendard, sans-serif`;
+        tx.fillStyle = '#2B1408'; tx.textAlign = 'center'; tx.textBaseline = 'alphabetic';
+        tx.fillText(str, W / 2, H / 2 + .593 * dh / 2);
+      }
+      tex.needsUpdate = true;
+    }
+    paint();
+
+    const model = new T.Group(); S.add(model);
+    const headG = new T.Group(); headG.position.set(0, 1.09, 0); headG.rotation.x = -.09; model.add(headG);
+    const head = new T.Group(); head.position.set(0, .65, .05); headG.add(head);
+    head.add(new T.Mesh(headGeo(120, 160), shell));
+    /* glass: the picture comes only from the emissive map, so its colours stay true; the studio still reflects on top */
+    head.add(new T.Mesh(screenGeo(80, 56), new T.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1, roughness: .12, metalness: 0, toneMapped: false })));
+
+    const dot = new T.CircleGeometry(.0075, 12), Z = new T.Vector3(0, 0, 1);
+    const inst = (pts) => { const im = new T.InstancedMesh(dot, holes, pts.length), m4 = new T.Matrix4(), q = new T.Quaternion(); pts.forEach(([p, n, s], k) => { q.setFromUnitVectors(Z, n); m4.compose(p, q, new T.Vector3(s, s, s)); im.setMatrixAt(k, m4); }); return im; };
+    const st = .024, hb = [];
+    let row = 0;
+    for (let y = -.15; y <= .15; y += st * .866, row++) for (let x = -.3 + (row % 2) * st / 2; x <= .3; x += st) {
+      const e = (x / .3) ** 2 + (y / .15) ** 2; if (e > 1) continue;
+      const X = x, Y = y - .26, h = .002;
+      const n = new T.Vector3((zb(X + h, Y) - zb(X - h, Y)) / (2 * h), (zb(X, Y + h) - zb(X, Y - h)) / (2 * h), -1).normalize();
+      hb.push([new T.Vector3(X, Y, zb(X, Y)).addScaledVector(n, .0012), n, .55 + .45 * Math.sqrt(1 - e)]);
+    }
+    head.add(inst(hb));
+
+    /* body, base, orange foot */
+    const V2 = (a) => a.map(([r, y]) => new T.Vector2(r, y));
+    const prof = new T.SplineCurve(V2([[.495, .215], [.492, .3], [.478, .42], [.452, .54], [.41, .66], [.355, .78], [.29, .89], [.225, .975], [.15, 1.035], [.07, 1.065], [0, 1.072]])).getPoints(64);
+    model.add(new T.Mesh(new T.LatheGeometry(prof, 112), shell));
+    const rAt = (y) => { for (let k = 1; k < prof.length; k++) if (prof[k].y >= y) { const a = prof[k - 1], b = prof[k], t = (y - a.y) / ((b.y - a.y) || 1); return a.x + (b.x - a.x) * t; } return 0; };
+    model.add(new T.Mesh(new T.LatheGeometry(new T.SplineCurve(V2([[.462, .03], [.488, .032], [.5, .046], [.505, .085], [.504, .15], [.5, .195], [.49, .213]])).getPoints(24), 112), shell));
+    const seam = new T.Mesh(new T.TorusGeometry(.492, .0045, 8, 112), seamM); seam.rotation.x = Math.PI / 2; seam.position.y = .214; model.add(seam);
+    model.add(new T.Mesh(new T.LatheGeometry(V2([[.4, 0], [.468, 0], [.486, .006], [.492, .017], [.488, .029], [.462, .031]]), 112), orange));
+
+    const bb = []; row = 0;
+    for (let t = -.1; t <= .1; t += st * .866, row++) for (let s = -.1 + (row % 2) * st / 2; s <= .1; s += st) {
+      const e = (s * s + t * t) / .01; if (e > 1) continue;
+      const y = .52 + t, r = rAt(y), th = Math.PI + s / r, d = (rAt(y + .004) - rAt(y - .004)) / .008;
+      const n = new T.Vector3(Math.sin(th), -d, Math.cos(th)).normalize();
+      bb.push([new T.Vector3(Math.sin(th) * r, y, Math.cos(th) * r).addScaledVector(n, .0012), n, .5 + .5 * Math.sqrt(1 - e)]);
+    }
+    model.add(inst(bb));
+
+    const pillG = new T.SphereGeometry(1, 32, 16);
+    const pillM = new T.MeshStandardMaterial({ color: col('#D3D0CB'), roughness: .55, metalness: 0 });
+    [-1, 1].forEach((s) => { const y = .6, p = new T.Mesh(pillG, pillM); p.scale.set(.008, .15, .052); p.position.set(s * (rAt(y) - .005), y, 0); p.rotation.z = s * .27; model.add(p); });
+    const led = new T.Mesh(pillG, new T.MeshStandardMaterial({ color: col('#FFFFFF'), emissive: col('#FFF3E4'), emissiveIntensity: .5, roughness: .3 }));
+    const la = .34, lh = .5; led.scale.set(.006, .022, .006); led.position.set(Math.sin(la) * rAt(lh), lh, Math.cos(la) * rAt(lh)); model.add(led);
+
+    const bt = -.78, bd = new T.Vector3(Math.sin(bt), 0, Math.cos(bt)), by = .118, Y = new T.Vector3(0, 1, 0);
+    const btn = new T.Mesh(new T.CylinderGeometry(.056, .058, .03, 48), orange);
+    btn.quaternion.setFromUnitVectors(Y, bd); btn.position.copy(bd).multiplyScalar(.497).setY(by); model.add(btn);
+    const glyph = new T.Group();
+    const arc = new T.Mesh(new T.TorusGeometry(.024, .0042, 8, 40, Math.PI * 1.55), orangeD); arc.rotation.z = Math.PI * .725; glyph.add(arc);
+    const bar = new T.Mesh(new T.BoxGeometry(.0084, .03, .006), orangeD); bar.position.y = .014; glyph.add(bar);
+    glyph.quaternion.setFromUnitVectors(Z, bd); glyph.position.copy(bd).multiplyScalar(.513).setY(by); model.add(glyph);
+
+    const ball = new T.Mesh(new T.SphereGeometry(.17, 48, 24), soft); ball.position.set(0, 1.075, -.02); model.add(ball);
+    const band = new T.Mesh(new T.TorusGeometry(.168, .014, 12, 72), seamM); band.rotation.x = Math.PI / 2; band.position.set(0, 1.075, -.02); model.add(band);
+
+    const cable = new T.CatmullRomCurve3([[0, .075, -.47], [0, .06, -.6], [-.05, .026, -.85], [-.35, .022, -1.15], [-.95, .022, -1.3], [-1.8, .022, -1.35]].map((p) => new T.Vector3(...p)));
+    model.add(new T.Mesh(new T.TubeGeometry(cable, 80, .02, 10), shell));
+
+    const sc = document.createElement('canvas'); sc.width = sc.height = 256;
+    const sx = sc.getContext('2d'), gr = sx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    [[0, .55], [.34, .46], [.42, .16], [.7, .05], [1, 0]].forEach(([o, a]) => gr.addColorStop(o, `rgba(0,0,0,${a})`));
+    sx.fillStyle = gr; sx.fillRect(0, 0, 256, 256);
+    const shadow = new T.Mesh(new T.PlaneGeometry(2.8, 2.8), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: .8 }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = .001; model.add(shadow);
+
+    /* where each numbered pin sits, and which way that part faces */
+    const anchors = [];
+    const anc = (par, p, n) => { const o = new T.Object3D(); o.position.set(...p); par.add(o); anchors.push({ o, n: new T.Vector3(...n).normalize(), on: null }); };
+    const cyB = SY - BY / 2;
+    anc(head, [0, cyB, zf(0, cyB) + .006], [0, 0, 1]);
+    anc(head, [.4, .06, zf(.4, .06) + .006], [0, 0, 1]);
+    anc(head, [A * .985, .1, -.12], [1, 0, -.1]);
+    anc(model, [0, 1.045, .16], [0, -.1, 1]);
+    anc(model, [-(rAt(.6) + .006), .6, 0], [-1, .27, 0]);
+    anc(model, [bd.x * .53, by, bd.z * .53], [bd.x, 0, bd.z]);
+
+    /* state: turned by hand. It keeps the hand's speed when let go, slows like a scroll,
+       tilts softly past its limits, and every turn is a spring that can be caught mid-way. */
+    const PMIN = -.03, PMAX = .5, PSOFT = .18, SP_TURN = spring(1, .55), SP_TILT = spring(1, .4), yTr = tracker();
+    let yaw = -.4, pitch = .12, praw = .12, vy = 0, vp = 0, tYaw = null, dragging = false, auto = !reduce, vis = false;
+    const tilt = (p) => p < PMIN ? PMIN + rubber(p - PMIN, PSOFT) : p > PMAX ? PMAX + rubber(p - PMAX, PSOFT) : p;
+    const untilt = (p) => {
+      const b = p < PMIN ? PMIN : p > PMAX ? PMAX : null;
+      if (b === null) return p;
+      const o = Math.min(Math.abs(p - b), PSOFT * .98), c = .55;
+      return b + Math.sign(p - b) * (o * PSOFT) / (c * (PSOFT - o));
+    };
+    let W = 1, H = 1, dist = 7, raf = 0, last = 0, ready = false;
+    const tgt = new T.Vector3(0, 1.2, 0), wp = new T.Vector3(), wn = new T.Vector3(), cp = new T.Vector3();
+    const wrap = (a) => a - TAU * Math.round(a / TAU);
+    function size() {
+      if (!h3.clientWidth || !h3.clientHeight) return;
+      W = h3.clientWidth; H = h3.clientHeight;
+      R.setSize(W, H, false); cam.aspect = W / H;
+      const t = Math.tan(cam.fov * Math.PI / 360);
+      dist = Math.max(1.78 / t, 1.42 / (t * cam.aspect));
+      tgt.y = cam.aspect < 1 ? 1.3 : 1.2;
+      cam.updateProjectionMatrix(); kick();
+    }
+    function step(dt) {
+      if (dragging) return;
+      if (tYaw !== null) {
+        const s = { x: yaw, v: vy };
+        springTo(s, tYaw, dt, SP_TURN); yaw = s.x; vy = s.v;
+        if (settled(s, tYaw, .0008)) { yaw = tYaw; vy = 0; tYaw = null; }
+      } else {
+        if (auto) vy = lerp(vy, .2, 1 - Math.exp(-dt * 2));
+        else { vy *= Math.pow(.9975, dt * 1000); if (Math.abs(vy) < .002) vy = 0; }
+        yaw += vy * dt;
+      }
+      const pc = clamp(pitch, PMIN, PMAX);
+      if (pc !== pitch) {
+        const s = { x: pitch, v: vp };
+        springTo(s, pc, dt, SP_TILT); pitch = s.x; vp = s.v;
+        if (settled(s, pc, .0008)) { pitch = pc; vp = 0; }
+      } else vp = 0;
+    }
+    let lastView = '';
+    function draw() {
+      cam.position.set(0, tgt.y + dist * Math.sin(pitch), dist * Math.cos(pitch)); cam.lookAt(tgt);
+      model.rotation.y = yaw;
+      S.updateMatrixWorld();
+      R.render(S, cam);
+      anchors.forEach((a, k) => {
+        a.o.getWorldPosition(wp);
+        wn.copy(a.n).transformDirection(a.o.matrixWorld);
+        const f = wn.dot(cp.copy(cam.position).sub(wp).normalize()), op = clamp((f - .1) / .28);
+        wp.project(cam);
+        const el = PARTS[k].el, on = op > .45;
+        el.style.transform = `translate3d(${((wp.x + 1) / 2 * W).toFixed(1)}px,${((1 - wp.y) / 2 * H).toFixed(1)}px,0)`;
+        el.style.opacity = op.toFixed(2);
+        if (a.on !== on) { a.on = on; el.style.pointerEvents = on ? 'auto' : 'none'; el.tabIndex = on ? 0 : -1; }
+      });
+      const y = ((yaw % TAU) + TAU) % TAU;
+      let v = '';
+      vwBtns.forEach((b) => { const d = Math.abs(wrap(y - +b.dataset.yaw)); if (d < .12) v = b.dataset.yaw; });
+      if (v !== lastView) { lastView = v; vwBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.yaw === v)); }
+      if (!ready) { ready = true; h3.classList.add('ready'); }
+    }
+    function loop(t) {
+      raf = 0;
+      const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t;
+      step(dt); draw();
+      const moving = dragging || auto || tYaw !== null || vy !== 0 || vp !== 0 || pitch < PMIN || pitch > PMAX;
+      if (moving && vis && !document.hidden) raf = requestAnimationFrame(loop); else last = 0;
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+    function stopAuto() { auto = false; hint.classList.add('off'); }
+
+    let lx = 0, ly = 0, pid = null;
+    h3.addEventListener('pointerdown', (e) => {
+      if (e.button || e.target.closest('.pin,.vw')) return;
+      /* catching it mid-spin stops it under the hand, from exactly where it is */
+      dragging = true; pid = e.pointerId; stopAuto(); tYaw = null; vy = vp = 0;
+      praw = untilt(pitch);
+      lx = e.clientX; ly = e.clientY; yTr.reset(yaw);
+      try { h3.setPointerCapture(pid); } catch (er) {}
+      h3.classList.add('grab'); kick();
+    });
+    h3.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pid) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      yaw += dx * 1.6 * Math.PI / Math.max(320, W);
+      praw += dy * .005; pitch = tilt(praw);
+      yTr.add(yaw);
+      kick();
+    });
+    const up = (e) => {
+      if (!dragging || e.pointerId !== pid) return;
+      dragging = false; pid = null; h3.classList.remove('grab');
+      vy = reduce ? 0 : clamp(yTr.v(), -9, 9); kick();
+    };
+    h3.addEventListener('pointerup', up); h3.addEventListener('pointercancel', up);
+    h3.addEventListener('keydown', (e) => {
+      if (e.target !== h3) return;
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); api.face((tYaw ?? yaw) + (k === 'ArrowRight' ? -1 : 1) * Math.PI / 4); }
+      if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); stopAuto(); pitch = clamp(pitch + (k === 'ArrowUp' ? .08 : -.08), PMIN, PMAX); kick(); }
+    });
+    const api = {
+      face(y) {
+        stopAuto();
+        const target = yaw + wrap(y - yaw);
+        if (reduce) { yaw = target; vy = 0; tYaw = null; } else tYaw = target;
+        kick();
+      }
+    };
+    new ResizeObserver(size).observe(h3);
+    new IntersectionObserver((es) => { vis = es[0].isIntersecting; if (vis) kick(); }).observe(h3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+    Promise.all([logo.decode().catch(() => {}), document.fonts ? document.fonts.load('700 36px "Pretendard Variable"', 'Between Every Hand, EUM').catch(() => {}) : 0]).then(() => { paint(); kick(); });
+    size();
+    return api;
+  }
+
+  /* stacked product cards */
+  const stack = $$('.sc');
+
+  /* live prototype frames */
+  /* the screens follow the page into the evening: in dark mode the home screen and the phone switch to their own night look */
+  const themeFrame = (f) => { if (f.dataset.ready && f.contentWindow) f.contentWindow.postMessage({ ieumTheme: root.dataset.mode === 'dark' ? 'dark' : 'light' }, '*'); };
+  $$('iframe[data-base]').forEach((f) => f.addEventListener('load', () => { f.dataset.ready = '1'; themeFrame(f); }));
+  new MutationObserver(() => $$('iframe[data-base]').forEach(themeFrame)).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+  function goFrame(f, id) {
+    if (f.dataset.ready && f.contentWindow) f.contentWindow.postMessage({ ieumGo: id }, '*');
+    else f.src = f.dataset.base + '#' + encodeURIComponent(id);
+  }
+  $$('[data-target]').forEach((g) => {
+    const f = document.getElementById(g.dataset.target);
+    $$('[data-go]', g).forEach((b) => b.addEventListener('click', () => {
+      $$('[data-target="' + g.dataset.target + '"] [data-go]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      goFrame(f, b.dataset.go);
+    }));
+  });
+  /* 교감 모드: the talk row shows only while the home screen is in 교감 모드. The screen reports where it is,
+     so the row and the scene buttons follow taps made inside the screen too (a tap on the face goes home). */
+  const hf = $('#homeFrame'), talk = $('#homeTalk');
+  if (hf && talk) {
+    const setTalk = (on) => { talk.classList.toggle('on', on); talk.inert = !on; };
+    const say = (t) => { t = (t || '').trim(); if (t && hf.dataset.ready && hf.contentWindow) hf.contentWindow.postMessage({ ieumSay: t }, '*'); };
+    $$('.say', talk).forEach((b) => b.addEventListener('click', () => say(b.textContent)));
+    $('form', talk).addEventListener('submit', (e) => { e.preventDefault(); const i = e.target.elements.t; say(i.value); i.value = ''; });
+    addEventListener('message', (e) => {
+      if (e.source !== hf.contentWindow || !e.data || typeof e.data.ieumAt !== 'string') return;
+      const id = e.data.ieumAt.split(':')[0];
+      setTalk(id === 'D-40');
+      $$('[data-target="homeFrame"] [data-go]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.go.split(':')[0] === id));
+    });
+  }
+
+  /* app tabs */
+  const tabs = $$('.tab');
+  function selectTab(t, focus) {
+    tabs.forEach((x) => {
+      const on = x === t;
+      x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) t.focus();
+    const first = $('[data-go]', document.getElementById(t.getAttribute('aria-controls')));
+    if (first) first.click();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { if (t.getAttribute('aria-selected') !== 'true') selectTab(t); });
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length], true); }
+    });
+  });
+
+  /* videos play only when visible and motion is allowed */
+  const vids = $$('video[data-auto]');
+  const vio = new IntersectionObserver((es) => es.forEach((e) => { e.target._vis = e.isIntersecting; playIf(e.target); }), { threshold: .25 });
+  /* the necklace loop is the one video that starts by itself: muted, only while it is on screen, and not when motion
+     is reduced (then it waits for a tap). Its button still pauses it, and a pause made by hand holds until the next tap. */
+  function playIf(v) {
+    if (v._vis && !v._held && (v._go || !reduce)) { v.preload = 'auto'; v.play().catch(() => {}); }
+    else { if (!v._vis) v._go = false; v.pause(); }
+  }
+  vids.forEach((v) => {
+    vio.observe(v);
+    const fig = v.closest('figure'); if (!fig) return;
+    fig.classList.add('vidf', 'paused');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vbig sm';
+    b.innerHTML = '<svg class="ico pl" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico pa" aria-hidden="true"><use href="#i-pause"/></svg>';
+    fig.append(b);
+    const sync = () => { fig.classList.toggle('paused', v.paused); b.setAttribute('aria-label', v.paused ? '목걸이 영상 재생' : '목걸이 영상 일시정지'); };
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    fig.addEventListener('click', () => { if (v.paused) { v._held = false; v._go = v._vis = true; playIf(v); } else { v._held = true; v._go = false; v.pause(); } });
+  });
+
+  /* film clips: nothing plays until someone presses play. Pressing play is the tap browsers ask for,
+     so the clip can start with its sound straight away. One clip plays at a time, and a clip that
+     scrolls away stops. Sound is on unless it was turned off here before. */
+  const clips = $$('.clip video');
+  const SND = { on: (() => { try { return localStorage.getItem('eum-sound') !== 'off'; } catch (e) { return true; } })() };
+  function ramp(v, to) {
+    clearInterval(v._rmp);
+    if (to > 0 && v.muted) { v.volume = 0; v.muted = false; }
+    const from = v.volume, t0 = performance.now(), dur = to > 0 ? 500 : 300;
+    v._rmp = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      v.volume = Math.max(0, Math.min(1, from + (to - from) * (1 - (1 - k) ** 3)));
+      if (k >= 1) { clearInterval(v._rmp); if (to === 0) v.muted = true; }
+    }, 30);
+  }
+  const sndUI = () => clips.forEach((v) => {
+    v.parentElement.classList.toggle('loud', SND.on);
+    const b = v.parentElement.querySelector('.vs');
+    if (b) { b.setAttribute('aria-label', SND.on ? '소리 끄기' : '소리 켜기'); b.setAttribute('aria-pressed', String(!SND.on)); }
+  });
+  function start(v) {
+    clips.forEach((o) => { if (o !== v && !o.paused) o.pause(); });
+    v.preload = 'auto';
+    if (v.ended) v.currentTime = 0;
+    if (SND.on) { v.muted = false; v.volume = 0; } else v.muted = true;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+    if (SND.on) ramp(v, 1);
+  }
+  const gone = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting && !e.target.paused) e.target.pause(); }), { threshold: .15 });
+  clips.forEach((v) => {
+    const box = v.parentElement, label = (v.getAttribute('aria-label') || '').replace(/^서비스 필름 장면\.\s*/, '');
+    v.muted = !SND.on; v.removeAttribute('loop');
+    const big = document.createElement('button'); big.type = 'button'; big.className = 'vbig';
+    big.setAttribute('aria-label', '영상 재생' + (label ? ': ' + label : ''));
+    big.innerHTML = '<svg class="ico pl" aria-hidden="true"><use href="#i-play"/></svg>';
+    const vc = document.createElement('div'); vc.className = 'vc';
+    vc.innerHTML = '<button type="button" class="vs"><svg class="ico sp" aria-hidden="true"><use href="#i-spk"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ico mu" aria-hidden="true"><use href="#i-mute"/></svg></button>'
+      + '<button type="button" class="vp" aria-label="영상 일시정지"><svg class="ico pa" aria-hidden="true"><use href="#i-pause"/></svg></button>';
+    box.append(big, vc);
+    const bp = $('.vp', vc), bs = $('.vs', vc);
+    const sync = () => box.classList.toggle('paused', v.paused);
+    ['play', 'pause', 'ended'].forEach((t) => v.addEventListener(t, sync)); sync();
+    big.addEventListener('click', (e) => { e.stopPropagation(); start(v); });
+    bp.addEventListener('click', (e) => { e.stopPropagation(); v.pause(); big.focus({ preventScroll: true }); });
+    bs.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SND.on = !SND.on;
+      try { localStorage.setItem('eum-sound', SND.on ? 'on' : 'off'); } catch (er) {}
+      clips.forEach((o) => { if (!o.paused) ramp(o, SND.on ? 1 : 0); else o.muted = !SND.on; });
+      sndUI();
+    });
+    /* the picture itself also plays and pauses */
+    box.addEventListener('click', () => { if (v.paused) start(v); else v.pause(); });
+    gone.observe(v);
+  });
+  sndUI();
+  /* wide tables say they scroll only when they actually do */
+  const sro = new ResizeObserver((es) => es.forEach((e) => e.target.classList.toggle('ovf', e.target.scrollWidth > e.target.clientWidth + 2)));
+  $$('.road-x,.bp-x').forEach((el) => sro.observe(el));
+
+  /* roadmap: pointing at a stage lights its column and both points on the curve */
+  const road = $('#road8');
+  if (road) {
+    const cols = $$('.rc', road), plot = $('.plot', road), cx = $('.cx', plot);
+    const pa = $$('.pt.a', plot), pb = $$('.pt.b', plot);
+    for (let i = 0; i < 8; i++) { const h = document.createElement('i'); h.className = 'hit'; h.style.left = i * 12.5 + '%'; h.dataset.i = i; plot.append(h); }
+    const hits = $$('.hit', plot);
+    pa.forEach((p, i) => { p.style.setProperty('--d', .15 + i * .15 + 's'); pb[i].style.setProperty('--d', .15 + i * .15 + 's'); });
+    let cur = -1;
+    const lit = (i) => {
+      if (i === cur) return;
+      if (cur > -1) { cols[cur].classList.remove('hi'); pa[cur].classList.remove('hi'); pb[cur].classList.remove('hi'); }
+      cur = i; plot.classList.toggle('on', i > -1);
+      if (i < 0) return;
+      cols[i].classList.add('hi'); pa[i].classList.add('hi'); pb[i].classList.add('hi');
+      const x = (i + .5) * 100; cx.setAttribute('x1', x); cx.setAttribute('x2', x);
+    };
+    [...cols, ...hits].forEach((el, k) => el.addEventListener('pointerenter', () => lit(k % 8)));
+    road.addEventListener('pointerleave', () => lit(-1));
+    const curve = $('#curve');
+    once(curve, 'drawn', .35);
+    once(road, 'lit', .2);
+    if (document.visibilityState === 'hidden') { curve.classList.add('drawn'); road.classList.add('lit'); }
+  }
+
+  /* five people step in, then one of them lights up */
+  const five = $('#five');
+  if (five) {
+    once(five, () => { five.classList.add('in'); setTimeout(() => five.classList.add('lit'), reduce ? 0 : 650); }, .6);
+    if (document.visibilityState === 'hidden') five.classList.add('in', 'lit');
+  }
+
+  /* short lists and the blueprint rows arrive when they come into view */
+  $$('.pts').forEach((el) => once(el, 'in', .2));
+  const bp = $('#bp');
+  if (bp) {
+    once(bp, 'in', .15);
+    /* pointing at a cell lights its row header and its whole season column */
+    const rows = $$('tr', bp);
+    let lastC = -1, lastR = null;
+    const clear = () => { $$('.hc,.hr', bp).forEach((x) => x.classList.remove('hc', 'hr')); lastC = -1; lastR = null; };
+    bp.addEventListener('pointerover', (e) => {
+      const cell = e.target.closest('td,th'); if (!cell || !bp.contains(cell)) return;
+      const c = cell.cellIndex, r = cell.parentElement;
+      if (c === lastC && r === lastR) return;
+      clear();
+      if (c > 0) rows.forEach((tr) => tr.cells[c] && tr.cells[c].classList.add('hc'));
+      if (r.parentElement.tagName === 'TBODY') r.cells[0].classList.add('hr');
+      lastC = c; lastR = r;
+    });
+    bp.addEventListener('pointerleave', clear);
+  }
+  if (document.visibilityState === 'hidden') $$('.pts,#bp').forEach((el) => el.classList.add('in'));
+
+  /* the necklace clip was shot on green: key it out frame by frame onto the card colour */
+  $$('video[data-key]').forEach((v) => {
+    const cv = document.createElement('canvas'); cv.className = 'key'; cv.setAttribute('aria-hidden', 'true');
+    v.after(cv);
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    const BG = [255, 253, 249];
+    let shown = false, pending = false, dead = false, sized = false;
+    function paint() {
+      if (dead || !v.videoWidth) return;
+      if (!sized) { sized = true; const s = Math.min(1, 520 / v.videoWidth); cv.width = Math.round(v.videoWidth * s); cv.height = Math.round(v.videoHeight * s); }
+      x.drawImage(v, 0, 0, cv.width, cv.height);
+      let im;
+      try { im = x.getImageData(0, 0, cv.width, cv.height); } catch (e) {
+        dead = true; cv.remove(); v.pause(); v.removeAttribute('data-auto'); v.removeAttribute('src'); v.load(); return;
+      }
+      const d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2], m = r > b ? r : b, k = g - m;
+        if (k <= 8) continue;
+        const a = k >= 78 ? 0 : 1 - (k - 8) / 70, ia = 1 - a;
+        d[i] = r * a + BG[0] * ia; d[i + 1] = m * a + BG[1] * ia; d[i + 2] = b * a + BG[2] * ia;
+      }
+      x.putImageData(im, 0, 0);
+      if (!shown) { shown = true; cv.classList.add('on'); }
+    }
+    const tick = () => { pending = false; paint(); if (!v.paused && !dead) loopK(); };
+    const loopK = () => { if (pending) return; pending = true; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); };
+    v.addEventListener('play', loopK);
+    v.addEventListener('loadeddata', paint);
+  });
+
+  /* story: pick a scene on the thread, drag the line to compare */
+  const CH = [
+    /* as: the same moment as it happens today, a still from the team's film (shown desaturated). img: the same moment with EUM */
+    { t: '이음 선물 패키지', as: 'img/story-as-1.webp', oa: '45% 40%', img: 'img/kit-unboxing.webp', op: '50% 45%', a:'첫 방문 전까지 어르신 댁에 남는 것은 없다.', b: '첫 방문 1주 전, 센터가 선물 패키지형 방문요양 기기 세트를 보낸다.' },
+    { t: '어르신이 고른 첫 활동', as: 'img/story-as-2.webp', oa: '50% 40%', img: 'img/first-walk.webp', op: '50% 100%', a: '첫 방문 날, 선생님은 인사를 마치자마자 설거지와 청소부터 시작한다.', b: '첫날 현관에서 선생님이 건네는 첫마디는 "어머님, 시장 쪽으로 걸어 볼까요?"' },
+    { t: '일기처럼 쌓이는 하루', as: 'img/story-as-3.webp', oa: '50% 55%', img: 'img/coloring-together.webp', op: '50% 55%', a: '그렇게 남은 기록에는 몇 시에 와서 몇 시에 갔는지만 적혀 있다.', b: '어르신과 선생님이 마주 앉아 색칠을 하는 동안, 이음 홈은 웃는 얼굴과 완성한 그림을 사진으로 남긴다.' },
+    { t: '2주 먼저 알리는 교체', as: 'img/story-as-4.webp', oa: '40% 40%', img: 'proto/kit/img/jieun.jpg', op: '63% 50%', a: '문자 한 통이 오고, 다음 날 처음 보는 선생님이 문 앞에 선다.', b: '교체 2주 전, 이음 앱에 담당 선생님 안내가 도착한다.' },
+    { t: '두 번째 첫 산책', as: 'img/story-as-5.webp', oa: '32% 50%', img: 'img/story-tb-5.webp', op: '50% 50%', a: '"저 국숫집, 우리 영감이랑 자주 가던 데야."', b: '"어머님, 그 국숫집 아직 있어요? 저랑도 가 보실래요?"', ta: '첫 번째 산책', tb: '두 번째 첫 산책' }
+  ];
+  const cmp = $('#cmp'), cmpH = $('#cmpH'), nds = $$('.nd'), thrFill = $('.thr .fill'), cmpT = $('#cmpT'), mini = $('.mini iframe', cmp);
+  const cImgs = $$('.cmp-l img', cmp), cTags = $$('.cap b', cmp), cTxt = $$('.cap p', cmp), bTags = $$('.capb b'), bTxt = $$('.capb p');
+  let ci = 0, token = 0;
+  function selCh(i, focus) {
+    if (i === ci) return;
+    ci = i;
+    nds.forEach((n, k) => { n.setAttribute('aria-selected', k === i); n.tabIndex = k === i ? 0 : -1; n.classList.toggle('done', k < i); });
+    thrFill.style.transform = `scaleX(${i / (nds.length - 1)})`;
+    if (focus) nds[i].focus();
+    const c = CH[i], my = ++token;
+    const swap = () => {
+      if (my !== token) return;
+      cImgs[0].src = c.as; cImgs[0].style.setProperty('--op', c.oa);
+      cImgs[1].src = c.img; cImgs[1].style.setProperty('--op', c.op);
+      [cTags, bTags].forEach((g) => { g[0].textContent = c.ta || 'As-is'; g[1].textContent = c.tb || 'To-be'; });
+      [cTxt, bTxt].forEach((g) => { g[0].textContent = c.a; g[1].textContent = c.b; });
+      cmp.className = 'cmp c' + (i + 1);
+      cmpT.textContent = c.t;
+      if (i === 3 && !mini.src) mini.src = mini.dataset.src;
+    };
+    if (reduce) { swap(); return; }
+    cmp.classList.add('swap');
+    const pre = [c.as, c.img].map((u) => { const p = new Image(); p.src = u; return p.decode().catch(() => {}); });
+    Promise.all([...pre, new Promise((r) => setTimeout(r, 200))]).then(swap);
+  }
+  nds.forEach((n, k) => {
+    n.addEventListener('click', () => selCh(k));
+    n.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); selCh((k + (e.key === 'ArrowRight' ? 1 : -1) + nds.length) % nds.length, true); }
+    });
+  });
+  /* the line: grabbed, it stays exactly under the hand (wherever on the handle you took it);
+     pressed elsewhere, it springs over to the finger and then follows 1:1; let go mid-flick,
+     it carries on and settles where the flick was heading; pulled past an edge, it resists. */
+  let cut = 50;
+  const setCut = (v) => {
+    cut = v;
+    cmp.style.setProperty('--cut', v.toFixed(2) + '%');
+    const c = clamp(v, 0, 100);
+    cmpH.setAttribute('aria-valuenow', Math.round(c));
+    cmpH.setAttribute('aria-valuetext', c < 15 ? 'To-be가 거의 다 보임' : c > 85 ? 'As-is가 거의 다 보임' : 'As-is ' + Math.round(c) + '퍼센트');
+  };
+  const atX = (x) => { const r = cmp.getBoundingClientRect(); return (x - r.left) / r.width * 100; };
+  const edge = (v) => v < 0 ? rubber(v, 7) : v > 100 ? 100 + rubber(v - 100, 7) : v;
+  const SP_CUT = spring(1, .3), cs = { x: 50, v: 0 }, cTr = tracker();
+  let cTo = 50, cRaf = 0, cLast = 0, cDown = false, cDrag = false, cSeek = false, cOff = 0, csx = 0, cPid = null;
+  function cTick(t) {
+    cRaf = 0;
+    const dt = cLast ? Math.min(.05, (t - cLast) / 1000) : 1 / 60; cLast = t;
+    springTo(cs, cTo, dt, SP_CUT);
+    if (cSeek && Math.abs(cTo - cs.x) < .5) { cSeek = false; cs.x = cTo; cs.v = 0; cTr.reset(cs.x); }
+    if (!cDrag && settled(cs, cTo, .02)) { cs.x = cTo; cs.v = 0; }
+    setCut(cs.x);
+    if (cSeek || (!cDrag && (cs.x !== cTo || cs.v))) cRaf = requestAnimationFrame(cTick); else cLast = 0;
+  }
+  const cRun = () => { if (!cRaf) cRaf = requestAnimationFrame(cTick); };
+  const cHalt = () => { cancelAnimationFrame(cRaf); cRaf = 0; cLast = 0; };
+  function cBegin(x, onHandle) {
+    cDrag = true; cmp.classList.remove('hinting'); cmp.classList.add('drag');
+    cs.x = cut; cOff = onHandle ? atX(x) - cut : 0;
+    if (onHandle || reduce) {
+      cSeek = false; cHalt(); cs.v = 0;
+      if (!onHandle) setCut(cs.x = clamp(atX(x), 0, 100));
+      cTr.reset(cs.x);
+    } else { cSeek = true; cTo = clamp(atX(x), 0, 100); cRun(); }
+  }
+  function cMove(x) {
+    const p = edge(atX(x) - cOff);
+    if (cSeek) { cTo = p; cRun(); return; }
+    cs.x = p; cs.v = 0; setCut(p); cTr.add(p);
+  }
+  function cEnd(e) {
+    if (!cDown || (e && e.pointerId !== cPid)) return;
+    cDown = false;
+    if (!cDrag) return;
+    cDrag = false; cmp.classList.remove('drag');
+    /* still on its way to where you pressed: let it arrive there */
+    if (cSeek) { cSeek = false; cTo = clamp(cTo, 0, 100); cRun(); return; }
+    const v = cTr.v();
+    if (reduce) { cHalt(); setCut(clamp(cut, 0, 100)); return; }
+    cs.x = cut; cs.v = v;
+    cTo = clamp(cut + project(v, .99), 0, 100);
+    cRun();
+  }
+  cmp.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    cDown = true; csx = e.clientX; cPid = e.pointerId;
+    try { cmp.setPointerCapture(e.pointerId); } catch (er) {}
+    const onH = !!e.target.closest('.cmp-h');
+    if (e.pointerType === 'mouse' || onH) cBegin(e.clientX, onH);
+  });
+  cmp.addEventListener('pointermove', (e) => {
+    if (!cDown || e.pointerId !== cPid) return;
+    if (!cDrag) { if (Math.abs(e.clientX - csx) < 7) return; cBegin(e.clientX, false); }
+    cMove(e.clientX);
+  });
+  cmp.addEventListener('pointerup', cEnd); cmp.addEventListener('pointercancel', cEnd);
+  const cKey = (v) => { cHalt(); cmp.classList.remove('hinting'); setCut(cs.x = cTo = clamp(v, 0, 100)); cs.v = 0; };
+  cmpH.addEventListener('keydown', (e) => {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); cKey(cut + (k === 'ArrowRight' ? 5 : -5)); }
+    if (k === 'Home') { e.preventDefault(); cKey(0); }
+    if (k === 'End') { e.preventDefault(); cKey(100); }
+  });
+  once(cmp, () => { if (!reduce && !cDrag) { cmp.classList.add('hinting'); cmp.addEventListener('animationend', () => cmp.classList.remove('hinting'), { once: true }); } }, .6);
+  $$('.cmp-l img', cmp).forEach((im) => { im.loading = 'eager'; });
+
+  /* rails */
+  $$('[data-slider]').forEach((s) => {
+    const rail = $('.rail', s), prev = $('[data-prev]', s), next = $('[data-next]', s), bar = $('.bar i', s);
+    /* the rail moves on a spring of its own: buttons, keys and mouse flicks all steer the same
+       motion, so pressing again mid-glide just retargets it instead of starting over */
+    const SP_RAIL = spring(1, .42), rs = { x: 0, v: 0 }, rTr = tracker();
+    let rTo = 0, rRaf = 0, rLast = 0, ro = 0;
+    const rMax = () => rail.scrollWidth - rail.clientWidth;
+    const snaps = () => {
+      const m = rMax(), r0 = rail.getBoundingClientRect().left, pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
+      const s = [...rail.children].map((c) => clamp(Math.round(rail.scrollLeft + c.getBoundingClientRect().left - r0 - pad), 0, m));
+      return [...new Set([...s, m])].sort((a, b) => a - b);
+    };
+    const nearest = (s, x) => s.reduce((b, p, i) => (Math.abs(p - x) < Math.abs(s[b] - x) ? i : b), 0);
+    const here = () => rail.scrollLeft + ro;
+    /* past either end the rail itself gives a little, like a page pulled at its edge */
+    function railAt(x) {
+      const m = rMax(), sl = clamp(x, 0, m);
+      ro = x - sl;
+      rail.scrollLeft = sl;
+      rail.style.transform = Math.abs(ro) > .1 ? `translateX(${(-ro).toFixed(1)}px)` : '';
+    }
+    function rTick(t) {
+      rRaf = 0;
+      const dt = rLast ? Math.min(.05, (t - rLast) / 1000) : 1 / 60; rLast = t;
+      springTo(rs, rTo, dt, SP_RAIL);
+      if (settled(rs, rTo, .3)) { rs.x = rTo; rs.v = 0; }
+      railAt(rs.x);
+      if (rs.x !== rTo || rs.v) rRaf = requestAnimationFrame(rTick);
+      else { rLast = 0; rail.classList.remove('glide'); }
+    }
+    const rHalt = () => { cancelAnimationFrame(rRaf); rRaf = 0; rLast = 0; };
+    function glideTo(x, v) {
+      if (reduce) { rHalt(); railAt(x); rail.classList.remove('glide'); return; }
+      rs.x = here(); rs.v = v; rTo = x;
+      rail.classList.add('glide');
+      if (!rRaf) rRaf = requestAnimationFrame(rTick);
+    }
+    const go = (d) => {
+      const s = snaps(), base = rRaf ? rTo : here();
+      glideTo(s[clamp(nearest(s, base) + d, 0, s.length - 1)], rRaf ? rs.v : 0);
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    const upd = () => {
+      const max = rail.scrollWidth - rail.clientWidth, vis = rail.clientWidth / rail.scrollWidth, p = max > 0 ? rail.scrollLeft / max : 0;
+      bar.style.width = (vis * 100).toFixed(2) + '%';
+      bar.style.transform = `translateX(${(p * (1 - vis) / vis * 100).toFixed(2)}%)`;
+      prev.disabled = rail.scrollLeft < 4;
+      next.disabled = rail.scrollLeft > max - 4;
+    };
+    rail.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    upd();
+    rail.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+    let down = false, moved = false, caught = false, sx = 0, sl = 0;
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      /* a gliding rail is caught where it is */
+      caught = !!rRaf; rHalt(); down = true; moved = false; sx = e.clientX; sl = here(); rTr.reset(sl);
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 5) { moved = true; rail.classList.add('drag'); }
+      if (!moved) return;
+      const raw = sl - dx, m = rMax();
+      railAt(raw < 0 ? rubber(raw, rail.clientWidth) : raw > m ? m + rubber(raw - m, rail.clientWidth) : raw);
+      rTr.add(raw);
+    });
+    const rUp = () => {
+      if (!down) return; down = false;
+      if (!moved) {
+        /* a press that only caught the glide settles it on a card and opens nothing */
+        if (caught || ro) { const s = snaps(); glideTo(s[nearest(s, here())], 0); }
+        if (caught) { moved = true; setTimeout(() => { moved = false; }, 0); }
+        return;
+      }
+      /* thrown: land on the card the flick was heading for, at the hand's own speed */
+      const v = clamp(rTr.v(), -6000, 6000), s = snaps();
+      glideTo(s[nearest(s, here() + project(v))], v);
+      rail.classList.remove('drag');
+      setTimeout(() => { moved = false; }, 0);
+    };
+    addEventListener('pointerup', rUp); addEventListener('pointercancel', rUp);
+    rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+  });
+
+  /* lightbox: the picture grows out of the card you pressed and goes back into it */
+  const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+  let lbFrom = null, lbAnim = null;
+  const lbPath = () => {
+    const r = lbFrom && lbFrom.getBoundingClientRect(), w = lb.offsetWidth, h = lb.offsetHeight;
+    if (!r || !r.width || !w) return null;
+    return { s: clamp(r.width / w, .15, 1), x: r.left + r.width / 2 - (lb.offsetLeft + w / 2), y: r.top + r.height / 2 - (lb.offsetTop + h / 2) };
+  };
+  $$('[data-lb]').forEach((b) => b.addEventListener('click', () => {
+    lbImg.src = b.dataset.lb; lbImg.alt = b.dataset.cap; lbCap.textContent = b.dataset.cap;
+    lbFrom = $('img', b) || b;
+    /* wait for the picture so it opens at its real size, but never longer than a blink */
+    Promise.race([lbImg.decode().catch(() => {}), new Promise((r) => setTimeout(r, 150))]).then(() => {
+      if (lb.open) return;
+      if (lbAnim) lbAnim.cancel();
+      if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+      const p = !reduce && lb.animate && lbPath();
+      if (p) lbAnim = lb.animate({ translate: [`${p.x}px ${p.y}px`, '0px 0px'], scale: [p.s, 1] }, { duration: EASE.page.d, easing: EASE.page.e });
+    });
+  }));
+  function closeLb() {
+    if (!lb.open) return;
+    const p = !reduce && lb.animate && lbPath(), c = getComputedStyle(lb);
+    const t0 = c.translate && c.translate !== 'none' ? c.translate : '0px 0px', s0 = c.scale && c.scale !== 'none' ? c.scale : 1;
+    if (lbAnim) lbAnim.cancel();
+    lb.close();
+    if (p) lbAnim = lb.animate({ translate: [t0, `${p.x}px ${p.y}px`], scale: [s0, p.s] }, { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+  $('#lbX').addEventListener('click', closeLb);
+  lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+  lb.addEventListener('cancel', (e) => { e.preventDefault(); closeLb(); });
+
+  /* one scroll loop for everything tied to position */
+  const prog = $('.hd-prog i'), tiles = $$('.tile'), tilesSec = $('#diary');
+  let ticking = false;
+  function frame() {
+    ticking = false;
+    const vh = innerHeight, y = scrollY, docH = root.scrollHeight - vh;
+    prog.style.transform = 'scaleX(' + (docH > 0 ? y / docH : 0).toFixed(4) + ')';
+    hd.classList.toggle('flat', y < 4);
+    heroFrame(vh);
+    if (desk.matches && !reduce) {
+      stack.forEach((c, i) => {
+        const n = stack[i + 1];
+        if (!n) { c.style.setProperty('--s', 1); c.style.setProperty('--d', 0); return; }
+        const rc = c.getBoundingClientRect(), rn = n.getBoundingClientRect();
+        const p = clamp(1 - (rn.top - rc.top) / rc.height);
+        c.style.setProperty('--s', (1 - p * .05).toFixed(4));
+        c.style.setProperty('--d', p.toFixed(3));
+      });
+    } else stack.forEach((c) => { c.style.removeProperty('--s'); c.style.removeProperty('--d'); });
+    if (!reduce) {
+      const tr = tilesSec.getBoundingClientRect();
+      if (tr.bottom > -200 && tr.top < vh + 200) {
+        const p = (tr.top + tr.height / 2 - vh / 2) / vh;
+        tiles.forEach((t) => t.style.setProperty('--ty', (p * parseFloat(t.dataset.speed) * -110).toFixed(1) + 'px'));
+      }
+    } else tiles.forEach((t) => t.style.removeProperty('--ty'));
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  mq.addEventListener && mq.addEventListener('change', (e) => { reduce = e.matches; setRM(); vids.forEach(playIf); req(); });
+  $('img', hPhoto).decode().catch(() => {}).then(req);
+  route(true);
+  addEventListener('hashchange', () => route(false));
+  frame();
+})();
+</script>
+</body>
+</html>

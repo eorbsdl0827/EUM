@@ -1,0 +1,10 @@
+# 사이트가 쓰지 않는 예전 프로토타입 페이지 (사이트 안 기기·앱 화면은 *-embed.html을 씀)
+proto/app.html
+proto/ieum-home.html
+proto/index.html
+proto/system.html
+
+# 운영체제가 만드는 파일
+Thumbs.db
+desktop.ini
+.DS_Store

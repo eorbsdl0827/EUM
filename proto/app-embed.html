@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko" class="embed embed-app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이음 앱 하이파이</title>
+<!-- 앱 글꼴: Pretendard (가변 · 쓰는 글자만 받는 버전) -->
+<link rel="stylesheet" href="kit/fonts/fonts.css">
+<link rel="stylesheet" href="kit/app.css">
+<link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<div class="proto">
+<aside class="side">
+  <div class="brandt">이음 앱 · 가족 · 요양보호사<span>iPhone 17 402 × 874 · v8 이음 홈과 같은 유리 · 그라데이션 · 큰 제목 온고딕 · 본문 Pretendard</span></div>
+  <a class="syslink" href="ieum-home.html">이음 홈(기기) 프로토타입 →</a>
+  <a class="syslink" href="system.html" style="margin-top:6px">디자인 시스템 보기 →</a>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;cursor:pointer"><input type="checkbox" id="hintTog"> 누를 수 있는 곳 보기</label>
+  <label class="tog"><input type="checkbox" id="darkTog"> 다크 모드 (저녁 · 밤)</label>
+  <h3>흐름</h3><div id="flows"></div>
+  <h3>화면</h3><div id="list"></div>
+  <p style="margin-top:20px;font-size:12px;color:#666;line-height:1.6">화면 오른쪽 위 주황 표시는 사용자 여정 지도의 어떤 UI 항목을 맡는지예요. ‘새 화면’은 IA에 없어서 이번에 더한 화면이에요.</p>
+</aside>
+<main class="stage-wrap" id="wrap"><div class="stage" id="stage">
+  <div class="ph" id="ph"><div class="bgl" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div><div class="sb" aria-hidden="true"><span>9:41</span><span class="bt"><svg viewBox="0 0 18 12" width="18" height="12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12" width="17" height="12" fill="currentColor"><path d="M8.5 2.6c2.3 0 4.4.9 6 2.4l1.3-1.4C13.8 1.7 11.3.6 8.5.6S3.2 1.7 1.2 3.6L2.5 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.3-1.4C12 5 10.3 4.2 8.5 4.2S5 5 3.8 6.1l1.3 1.4c.9-.8 2.1-1.3 3.4-1.3zm0 3.4c-.5 0-1 .2-1.4.6L8.5 12l1.4-1.8c-.4-.4-.9-.6-1.4-.6z"/></svg><svg viewBox="0 0 27 13" width="27" height="13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" fill="currentColor" opacity=".4"/></svg></span></div><div id="scr"></div></div>
+  <div class="meta"><div class="who"></div><div class="lbl"></div><div class="jmw"></div><p class="note"></p><div class="states"></div><button class="back" data-back>← 뒤로</button></div>
+</div></main>
+</div>
+
+<script src="kit/sign-icons.js"></script>
+<script src="kit/ieum-art.js"></script>
+<script>
+// ───────── 조각 ─────────
+const nl = s => s.replace(/\n/g, '<br>');
+const ic = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const IMG = 'kit/img/';
+// 사람: 이영숙 · 김지은 · 박세희는 사진, 그 밖(어르신 · 아들 · 손녀 · 이음)은 빛 구슬 (이음 홈과 같은 규칙)
+const PHOTO = {t: IMG + 'youngsook-face.jpg', j: IMG + 'jieun-face.jpg', s: IMG + 'sehee-face.jpg'};
+const av = (p, s = 48, cls = '') => PHOTO[p] ? `<span class="av ph ${cls}" style="--s:${s}px"><img src="${PHOTO[p]}" alt=""></span>` : `<span class="av ${cls}" style="--s:${s}px">${GLOBE[p]}</span>`;
+const ib = (n, t = 'orange', s = 44) => `<span class="ib" data-tone="${t}" style="--s:${s}px">${ic(n)}</span>`;
+const nav = (title, back, right = '') => `<header class="nav"><button class="nb" data-go="${back}" data-dir="back" aria-label="뒤로">${ic('left')}</button><b>${title}</b>${right || '<span></span>'}</header>`;
+const step = (n, t = 5) => `<span class="step">${n} / ${t}</span>`;
+const lt = (title, bell = 1) => `<header class="lt"><h1>${title}</h1>${bell ? `<button class="nb" aria-label="알림">${ic('bell')}<i class="dot"></i></button>` : ''}</header>`;
+const ct = (h, cls = '') => `<main class="ct ${cls}">${h}</main>`;
+const foot = (...b) => `<footer class="foot">${b.join('')}</footer>`;
+const btn = (label, o = {}) => `<button class="btn b-${o.k || 'brand'} ${o.cls || ''}" ${o.go ? `data-go="${o.go}"` : ''} ${o.attr || ''}>${o.ic && !o.end ? ic(o.ic) : ''}<span>${label}</span>${o.ic && o.end ? ic(o.ic) : ''}</button>`;
+const need = (go, wait, cls = '') => btn(wait, {go, cls: 'need ' + cls, attr: `data-need data-wait="${wait}"`});
+const H = t => `<h1 class="h1">${nl(t)}</h1>`;
+const H2 = t => `<h2 class="h2">${nl(t)}</h2>`;
+const P = t => `<p class="p">${nl(t)}</p>`;
+const C = t => `<p class="cap">${nl(t)}</p>`;
+const EB = (t, n = 'bell') => `<p class="eb">${ic(n)}${t}</p>`;
+const sect = (t, more = '', go = '') => `<div class="sect">${H2(t)}${more ? `<button ${go ? `data-go="${go}"` : ''}>${more}${ic('right')}</button>` : ''}</div>`;
+const card = (h, o = {}) => `<div class="card ${o.go ? 'tap' : ''} ${o.cls || ''}" ${o.go ? `data-go="${o.go}"` : ''} ${o.style ? `style="${o.style}"` : ''}>${h}</div>`;
+const row = (lead, title, sub = '', o = {}) => `<${o.go ? 'button' : 'div'} class="row" ${o.go ? `data-go="${o.go}"` : ''}>${lead}<span class="tx"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span>${o.end || (o.go ? ic('right', 'go') : '')}</${o.go ? 'button' : 'div'}>`;
+const list = (...rows) => `<div class="list">${rows.join('')}</div>`;
+const badge = (t, k = '', n = '') => `<span class="badge ${k}">${n ? ic(n) : ''}${t}</span>`;
+const chips = (arr, on = [], group = '') => `<div class="chips" ${group ? `data-group` : ''}>${arr.map(([t, n]) => `<button class="chip ${on.includes(t) ? 'on' : ''}" ${group ? `data-pick ${on.includes(t) ? 'data-def' : ''}` : 'data-tog'}>${n ? ic(n) : ''}${t}</button>`).join('')}</div>`;
+const opt = (o) => `<button class="opt ${o.on ? 'on' : ''}" data-pick ${o.on ? 'data-def' : ''} ${o.then ? `data-then="${o.then}" data-to="${o.go}"` : ''}>${o.lead || ''}<span class="tx"><b>${o.t}</b>${o.s ? `<span>${o.s}</span>` : ''}</span><span class="rd"></span></button>`;
+const sel = (...o) => `<div class="sel" data-group>${o.map(opt).join('')}</div>`;
+const seg = (arr, on = 0) => `<div class="seg">${arr.map((t, i) => `<button class="${i === on ? 'on' : ''}" data-seg>${t}</button>`).join('')}</div>`;
+const field = (label, value, o = {}) => `<div class="field"><label>${label}</label><div class="box ${o.focus ? 'focus' : ''} ${o.area ? 'area' : ''}">${o.ic ? ic(o.ic) : ''}<span>${nl(value)}${o.focus ? '<i class="caret"></i>' : ''}</span></div>${o.hint ? `<span class="hint">${o.hint}</span>` : ''}</div>`;
+const swRow = (n, t, title, sub, on) => `<button class="row sw-row ${on ? 'on' : ''}" data-tog role="switch" aria-checked="${on ? 'true' : 'false'}">${ib(n, t)}<span class="tx"><b>${title}</b><span>${sub}</span></span><span class="swt"></span></button>`;
+const prog = (n, t) => `<div class="prog">${[...Array(t)].map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+const quote = t => `<p class="quote">${nl(t)}</p>`;
+const bars = (n = 32, done = 12) => `<div class="bars">${[...Array(n)].map((_, i) => `<i class="${i < done ? 'on' : ''}" style="--h:${[10, 18, 26, 14, 30, 22, 12, 28, 34, 16, 24, 20][i % 12]}px"></i>`).join('')}</div>`;
+const player = (tm = '0:12', done = 12) => `<div class="player"><button class="play" data-listen aria-label="듣기">${ic('play')}</button>${bars(28, done)}<span class="tm">${tm}</span></div>`;
+// 그림 자리: 그라데이션 squircle + 흰 아이콘 (홈 hero) · 이음 로고 (주황 e + um 조각, 다크에서는 um만 밝게)
+const hero = (n, tone = 'orange', s = 120) => `<span class="hero" data-tone="${tone}" style="--s:${s}px">${ic(n)}</span>`;
+const LOGO = `<span class="applogo" role="img" aria-label="이음">${['e', 'u1', 'u2', 'u3', 'm1', 'm2', 'm3'].map(k => `<img src="${IMG}logo-${k}.png" alt=""${k === 'e' ? '' : ' class="logo-um"'}>`).join('')}</span>`;
+// 사진 · 작품: 방문 중 이음 홈이 찍은 사진과 어르신 작품 (Higgsfield로 만든 자리 사진, 어르신 얼굴은 나오지 않게)
+const PICS = {walk: 'app-walk.jpg', color: 'shot-4.jpg', cut: 'app-cut.jpg', tulip: 'app-tulip.jpg', meal: 'app-meal.jpg', fold: 'app-fold.jpg'};
+const th = (k, lock, cls = '') => `<div class="th ${cls}"><img src="${IMG}${PICS[k]}" alt="">${lock ? `<span class="lk">${ic('lock')}</span>` : ''}</div>`;
+const VISTA = `<img src="${IMG}app-walk.jpg" alt="">`;
+// 가족 관계도: 노드 [사람, x(가운데), y(위), 이름, 관계, 배지, cls]
+const tree = (nodes, h = 424, lines = '') => `<div class="tree" style="--h:${h}px"><svg class="ln" viewBox="0 0 362 ${h}" fill="none" stroke="#b0b3ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${lines}"/></svg>${nodes.map(([p, x, y, n, r, b, cls, go]) => `<${go ? 'button' : 'div'} class="nd ${cls || ''}" style="left:${x}px;top:${y}px" ${go ? `data-go="${go}"` : ''}>${p === '+' ? `<span class="av" style="--s:56px">${ic('plus')}</span>` : av(p, 56)}<b>${n}</b>${r ? `<small>${r}</small>` : ''}${b || ''}</${go ? 'button' : 'div'}>`).join('')}</div>`;
+const LINES = 'M181 126V140M70 140H292M70 140V156M181 140V156M292 140V156M181 290V304';
+const famTree = (edit) => tree([
+  ['o', 181, 20, '박순자', '어머님'],
+  ['m', 70, 156, '아들', '', edit ? badge('초대했어요', 'warn') : badge('명절 방문')],
+  ['j', 181, 156, '김지은', '딸 · 나', edit ? badge('연락 담당', 'brand') : badge('연락 담당', 'brand'), 'me'],
+  edit ? ['+', 292, 156, '가족 더하기', '', '', 'add', 'F-13:가족 더하기'] : null,
+  ['h', 181, 304, '손녀', '', edit ? '' : badge('사진만 봐요')],
+].filter(Boolean), 424, edit ? LINES : 'M181 126V140M70 140H181M70 140V156M181 140V156M181 290V304');
+const TABS = {F: [['홈', 'home', 'F-21'], ['한 줄', 'chat', 'F-32'], ['일정', 'calendar', 'F-41'], ['설정', 'gear', 'F-51']],
+  C: [['오늘', 'clock', 'C-21'], ['어르신', 'person', 'C-31'], ['기록', 'notepen', 'C-41'], ['소통', 'chat', 'C-51'], ['내 정보', 'me', 'C-81']]};
+const tabs = (m, on) => `<nav class="tabs">${TABS[m].map(([t, n, go]) => `<button class="${go === on ? 'on' : ''}" data-go="${go}" data-dir="same">${ic(n)}${t}</button>`).join('')}</nav>`;
+
+// ───────── 화면 ─────────
+// 문구: 해요체 · 버튼에 결과 · 다음에 일어날 일을 미리 · 강요 대신 권유 (ux_writing_guidelines.md)
+const SC = [];
+const S = (id, st, html, note, jm = '', cls = '') => SC.push({id, st, html, note, jm, cls});
+
+// 공통
+S('A-04', null, ct(`<div style="padding:56px 0 8px">${LOGO}</div>` + H('이음에서 어떤 분이세요?') + P('고른 뒤에는 바꿀 수 없으니 확인해 주세요.') +
+  sel({lead: av('j', 56), t: '어르신의 가족이에요', s: '소식을 받고, 한 줄로 마음을 전해요', then: '가족으로 시작하기', go: 'F-11'},
+      {lead: av('t', 56), t: '요양보호사예요', s: '방문하고, 말로 기록해요', then: '요양보호사로 시작하기', go: 'C-21'}), 'pad-top') +
+  foot(need('F-11', '하나를 골라 주세요')), '역할은 나중에 바꿀 수 없어서 처음에 한 번만 물어요. 고르면 버튼 글자가 결과로 바뀌어요');
+
+// ── 가족: 처음 연결 ──
+S('F-11', null, nav('이음 홈 연결', 'A-04', step(1)) + `<div class="cam" data-go="F-12"><div class="frame"></div></div>` + ct(H2('어머님 이음 홈 화면의 그림을\n네모 안에 맞춰 주세요') + C('맞추면 저절로 이어져요.'), 'pad-top') ,
+  '기기 D-12의 그림을 찍어요. 프로토에서는 네모를 누르면 넘어가요', '', 'dark');
+S('F-12', null, nav('어머님 정보', 'F-11', step(2)) + ct(H('어머님에 대해\n알려 주세요') + field('이름', '박순자') + field('태어난 해', '1944년') + `<div class="field"><label>장기요양 등급</label>${seg(['3등급', '4등급', '5등급', '인지지원'], 1)}</div>` +
+  field('다니시는 방문요양센터', '해솔 방문요양센터', {ic: 'search', hint: '센터를 고르면 담당 선생님과 이어져요.'})) + foot(btn('가족 관계도 그리기', {go: 'F-13:그리는 중', ic: 'right', end: 1})),
+  '선생님 배정과 기록에 쓰는 기본 정보만 물어요');
+S('F-13', '그리는 중', nav('가족 관계도', 'F-12', step(3)) + ct(H('어머님의 가족을\n그려 주세요') + P('선생님이 첫 방문 전에 미리 알 수 있어요. 어머님이 허락한 가족만 보여 드려요.') + famTree(1)) +
+  foot(btn('역할 정하기', {go: 'F-14', ic: 'right', end: 1})),
+  '새 화면. 가족이 직접 그리는 관계도. 그린 그대로 요양보호사 앱 C-32로 이어져요. ‘가족 더하기’를 눌러 보세요', '앱 내 가족관계도');
+S('F-13', '가족 더하기', nav('가족 관계도', 'F-12', step(3)) + ct(H('어머님의 가족을\n그려 주세요') + P('선생님이 첫 방문 전에 미리 알 수 있어요. 어머님이 허락한 가족만 보여 드려요.') + famTree(1)) +
+  `<div class="scrim" data-go="F-13:그리는 중"></div><div class="sheet">${H2('가족 더하기')}<div class="field"><label>어머님과의 관계</label>${chips([['아들'], ['딸'], ['며느리'], ['사위'], ['손주'], ['그 밖에']], ['며느리'], 1)}</div>${field('이름', '', {focus: 1, hint: '어머님이 부르시는 이름도 괜찮아요.'})}<div style="display:flex;gap:12px">${btn('이름만 넣기', {k: 'weak', go: 'F-13:그리는 중'})}${btn('카톡으로 초대하기', {go: 'F-13:그리는 중'})}</div></div>`,
+  '관계와 이름을 고르고, 카톡으로 초대하거나 이름만 넣어요(손주처럼 앱을 안 쓰는 가족)', '앱 내 가족관계도');
+S('F-14', null, nav('역할과 소식', 'F-13:그리는 중', step(4)) + ct(H('누가 무엇을\n맡을까요?') +
+  card(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${av('j', 44)}<b>김지은 · 나</b></div>${chips([['연락 담당'], ['병원 동행'], ['명절 방문']], ['연락 담당', '병원 동행'])}`) +
+  card(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${av('m', 44)}<b>아들</b></div>${chips([['연락 담당'], ['병원 동행'], ['명절 방문']], ['명절 방문'])}`) +
+  sect('어머님 소식은 얼마나 자주 받을까요?') + seg(['급할 때만', '한 달에 한 번', '매주'], 1) + C('병원이나 일정이 바뀌는 급한 일은 언제든 바로 알려 드려요.')) +
+  foot(btn('선생님께 남길 말 쓰기', {go: 'F-15', ic: 'right', end: 1})), '역할은 여러 개 고를 수 있어요. 소식 빈도는 F-22 월간 브리핑에 이어져요', '가족 역할 등록');
+S('F-15', null, nav('선생님께 남길 말', 'F-14', step(5)) + ct(H('선생님이 알면\n좋은 것이 있나요?') + P('어머님과 처음 이야기할 때 도움이 돼요. 나중에 써도 괜찮아요.') +
+  chips([['좋아하시는 것', 'heart'], ['피하면 좋은 말', 'alert'], ['건강', 'pill']], ['피하면 좋은 말']) +
+  field('남길 말', '‘요양’이라는 말을 싫어하세요.\n‘산책 친구’라고 불러 주세요.\n왼쪽 무릎이 아프셔서 계단은 천천히요.', {area: 1, focus: 1, hint: '이영숙 선생님과 센터만 볼 수 있어요.'})) +
+  `<footer class="foot">${btn('나중에 쓸게요', {k: 'weak', go: 'F-16', cls: 'narrow'})}${btn('다 썼어요', {go: 'F-16', ic: 'check'})}</footer>`, '선택 입력. 요양보호사 앱 C-33 대화 주의사항으로 가요', '대화 주의사항 메모');
+S('F-16', null, ct(`<div style="height:72px"></div>` + av('e', 112, 'ring') + H('이제 어머님 차례예요') + P('어머님이 이음 홈에서 보낼 것과\n선생님과 처음 할 활동을 고르실 거예요.\n다 고르시면 바로 알려 드릴게요.'), 'pad-top') +
+  foot(btn('홈으로 가기', {go: 'F-21', ic: 'home'})), '가족 연결 끝. 이음 홈 D-15로 넘어가요', '');
+
+// ── 가족: 홈 · 소식 ──
+// 가족 홈: 색면 카드 격자 (레퍼런스: 애플 · 머티리얼 카드). 카드마다 큰 제목 두 줄(둘째 줄은 옅게) + 아래 한 줄
+const bx = (cls, go, h) => `<button class="bx ${cls}" data-go="${go}">${h}</button>`;
+const fhome = () => lt('어머님') + ct(`<div class="bento">` +
+  bx('lilac wide', 'F-25', `<span class="bx-k">${ic('speaker')}새 목소리</span><b class="bx-t">엄마가<br><span>목소리를 보냈어요</span></b><span class="bx-f">${av('o', 32)}어제 저녁 8시 · 6초<span class="go">${ic('play')}</span></span>`) +
+  bx('butter', 'F-41', `<span class="bx-k">${ic('calendar')}다음 방문</span><b class="bx-t">내일 오전<br>${num('10:30')}</b><span class="bx-f">${av('t', 32)}산책</span>`) +
+  bx('sky', 'F-27', `<span class="bx-k">${ic('pill')}오늘 약</span><b class="bx-t">3번 중<br><span>2번 드셨어요</span></b><span class="bx-f"><span class="dots"><i class="ok"></i><i class="ok"></i><i></i></span>저녁 7시</span>`) +
+  bx('white wide', 'F-22', `<span class="bx-k">${ic('book')}11월 이야기가 왔어요</span><b class="bx-t">산책을 일주일에<br><span>3번 하셨어요</span></b><p class="cap">10월보다 일주일에 한 번 더 걸으셨어요</p><div class="strip">${th('walk')}${th('color')}${th('meal')}</div>`) +
+  `</div>`) + tabs('F', 'F-21');
+S('F-21', '평소', fhome(0), '어머님 소식을 한 화면에. 새 목소리 → 다음 방문 → 이번 달 이야기 → 오늘 약 순서', '일상 기록 월간 브리핑 · 한눈에 보는 복약');
+S('F-22', null, nav('11월 이야기', 'F-21:평소') + ct(`<div class="vista">${VISTA}</div>` + H('어머님의 11월') + C('이영숙 선생님과 이음 홈이 기록한 것 중\n어머님이 ‘전해 줘’ 하신 것만 담았어요.') +
+  card(`${EB('10월보다 이렇게 달라졌어요', 'ai')}<div class="vs">${[['산책', '주 2번', '주 3번', '늘었어요', 'ok'], ['밤에 깨신 날', '9일', '5일', '줄었어요', 'ok'], ['식사를 다 드신 날', '20일', '16일', '지켜볼게요', 'warn']].map(([k, a, b, t, tone]) => `<div class="vr"><span class="k">${k}</span><span class="v"><s>${a}</s>${ic('right')}<b>${b}</b></span>${badge(t, tone)}</div>`).join('')}</div>${C('식사는 선생님이 반찬을 바꿔 보고 다음 달에 알려 드릴게요.')}`) +
+  card(`<div class="hd">${EB('어머님이 전한 말', 'quote')}${badge('전해 줘', 'brand')}</div>${quote('선생님이랑 걷는 게\n요즘 제일 좋아')}`) +
+  sect('사진 · 작품', '모두 보기', 'F-24') + `<div class="strip">${th('color')}${th('cut')}${th('tulip')}</div>` +
+  sect('한 줄 남기기') + `<div class="trio">${btn('고마워요', {k: 'white', ic: 'heart', go: 'F-31', cls: 'sm'})}${btn('궁금해요', {k: 'white', ic: 'ask', go: 'F-31', cls: 'sm'})}${btn('부탁해요', {k: 'white', ic: 'hand', go: 'F-31', cls: 'sm'})}</div>`),
+  '지난달과 견준 변화 셋을 맨 위에(좋아진 것 → 지켜볼 것). 어머님이 ‘전해 줘’ 한 말만 들어가요', '변화 요약 리포트 · 일상 기록 월간 브리핑');
+S('F-24', null, nav('사진 · 작품', 'F-22') + ct(seg(['모두', '작품', '사진'], 0) + C('어머님이 보내도 된다고 하신 것만 보여요.') + `<p class="h2" style="font-size:16px">11월</p><div class="thumbs">${['color', 'walk', 'cut', 'tulip', 'meal', 'fold', 'walk', 'color', 'cut'].map(k => th(k)).join('')}</div>`),
+  '이음 홈이 방문 중 찍은 사진과 어르신 작품 모음', '사진·영상 등 기록 서비스 · 어르신 작품 갤러리');
+S('F-25', null, nav('엄마 목소리', 'F-21:평소') + ct(`<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 0 8px">${av('o', 120, 'ring')}${C('11월 25일 저녁 8시')}</div>` +
+  card(quote('이번 주말에 지은이 얼굴\n한번 보고 싶다') + `<div style="margin-top:16px">${player('0:06', 9)}</div>`)) +
+  `<footer class="foot">${btn('글로 답장', {k: 'weak', go: 'F-21:평소', cls: 'narrow'})}${btn('목소리로 답장하기', {ic: 'mic', go: 'F-21:평소'})}</footer>`, '이음 홈 D-43에서 어머님이 지은에게 보낸 말. 답장은 이음 홈 D-24로 가요', '');
+const doses = (edit) => `<div class="doses">${[['아침', '8:10에 드셨어요', 'done'], ['점심', '12:40에 드셨어요', 'done'], ['저녁', edit ? '지금 드릴 차례' : '저녁 7시', edit ? 'now' : '']].map(([t, s, k]) => `<div class="dose ${k}"><b>${t}</b><span class="mk">${k === 'done' ? ic('check') : ic('pill')}</span><span>${s}</span></div>`).join('')}</div>`;
+const week = `<div class="week"><span></span>${['월', '화', '수', '목', '금', '토', '일'].map(d => `<span class="ch">${d}</span>`).join('')}${[['아침', 'yyyyyyy'], ['점심', 'yyyxyyl'], ['저녁', 'yyyyyyn']].map(([r, s]) => `<span class="rh">${r}</span>` + [...s].map(c => `<i class="${{y: '', x: 'miss', n: 'later', l: 'later'}[c]}"></i>`).join('')).join('')}</div>`;
+const meds = list(row(ib('pill', 'orange'), '혈압약', '아침 · 하루 한 번'), row(ib('pill', 'ochre'), '관절약', '아침 · 저녁'), row(ib('pill', 'wine'), '위장약', '점심 · 밥 먹고 바로'));
+const fmed = dup => nav('어머님 약', 'F-21:평소') + ct((dup ? card(`<div class="hd">${badge('겹치는 약', 'warn', 'alert')}</div><b class="lead-t">감기약과 관절약에 같은 진통 성분이 있어요</b>${C('내과와 정형외과에서 따로 받으셨어요. 이영숙 선생님이 내일 약국에 물어보고 알려 드릴게요.')}`, {cls: 'warn-card'}) : '') + sect('오늘') + doses(0) + sect('이번 주') + card(week + `<div class="legend"><span><i style="background:var(--green-700)"></i>드셨어요</span><span><i style="box-shadow:inset 0 0 0 2px var(--red-700)"></i>못 드셨어요</span><span><i style="box-shadow:inset 0 0 0 2px var(--mark)"></i>아직이에요</span></div>`) + sect('드시는 약') + meds + C('선생님이 방문할 때 확인하고, 나머지 시간은 이음 홈이 약 드실 시간을 알려 드려요.'));
+S('F-27', '평소', fmed(0), '새 화면. 가족은 보기만 해요. 고치는 건 요양보호사 앱 C-37에서', '한눈에 보는 복약');
+S('F-27', '겹치는 약', fmed(1), '선생님이 처방전을 찍어(C-38) 겹치는 성분이 나오면 가족에게도 바로 알려요. 무엇이 겹치는지 + 누가 어떻게 하는지', 'HMW: 처방전 기반 중복 복약 체크');
+
+// ── 가족: 한 줄 ──
+S('F-31', null, nav('한 줄 남기기', 'F-22') + ct(H('어떤 마음을\n전할까요?') + chips([['고마워요', 'heart'], ['궁금해요', 'ask'], ['부탁해요', 'hand']], ['고마워요'], 1) +
+  field('한 줄', '산책 사진 보고 엄마가 많이 웃으셔서\n정말 좋았어요. 고맙습니다!', {area: 1, focus: 1}) +
+  C('이영숙 선생님이 읽어요. ‘부탁해요’는 센터를 거쳐 전해져요.')) + foot(btn('선생님께 보내기', {go: 'F-32', ic: 'send'})),
+  '고마워요 · 궁금해요 · 부탁해요 중 하나를 고르고 한 줄. 고른 마음이 배지로 붙어요', '고마워요·궁금해요 등');
+S('F-32', null, lt('한 줄', 0) + ct(btn('한 줄 쓰기', {k: 'weak', ic: 'pencil', go: 'F-31'}) +
+  card(`<div class="hd">${badge('고마워요', 'brand', 'heart')}${badge('선생님이 읽었어요', 'ok', 'check')}</div><p>산책 사진 보고 엄마가 많이 웃으셔서 정말 좋았어요. 고맙습니다!</p>${C('11월 26일 · 선생님께')}<div class="card flat" style="margin-top:12px;display:flex;gap:12px">${av('t', 40)}<div><b style="font-size:14px">이영숙 선생님</b><p style="font-size:16px">어머님이 꽃 이름을 다 아셔서 제가 배워요. 다음 주엔 공원 쪽으로 걸어 볼게요.</p></div></div>`) +
+  card(`<div class="hd">${badge('부탁해요', 'warn', 'hand')}${badge('센터에서 보고 있어요')}</div><p>병원 가는 날 같이 가 주실 수 있을까요?</p>${C('11월 20일 · 센터를 거쳐 선생님께')}`)) + tabs('F', 'F-32'),
+  '보낸 한 줄과 답장(F-33)을 한 곳에. 상태를 배지로', '고마워요·궁금해요 등');
+
+// ── 가족: 일정 · 교체 ──
+const days = (() => { const v = [2, 4, 9, 11, 16, 18, 23, 25, 30], out = []; for (let i = 0; i < 6; i++) out.push(`<span class="mute">${25 + i}</span>`);
+  for (let d = 1; d <= 31; d++) { let k = v.includes(d) ? 'v' : ''; if (d === 1) k = 'gap'; if (d === 2) k = 'new'; if (d === 26) k = 'alt'; if (d === 12) k += ' today';
+    out.push(`<span class="${k}">${d}${/v|alt|gap|new/.test(k) ? '<i></i>' : ''}</span>`); } return out.join(''); })();
+S('F-41', null, lt('일정', 0) + ct(`<div style="display:flex;align-items:center;justify-content:space-between">${H2('2026년 12월')}<span style="display:flex;gap:4px">${btn('', {k: 'white', ic: 'left', cls: 'sm'})}${btn('', {k: 'white', ic: 'right', cls: 'sm'})}</span></div>` +
+  `<div class="cal"><div class="wk">${['일', '월', '화', '수', '목', '금', '토'].map(d => `<span>${d}</span>`).join('')}</div><div class="dd">${days}</div><div class="legend"><span><i style="background:var(--brand)"></i>방문</span><span><i style="background:var(--green-700)"></i>새 선생님 첫 방문</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--gray-700)"></i>빈 날</span><span><i style="background:var(--wine)"></i>대체 방문</span></div></div>` +
+  list(row(av('s', 44), '12월 2일 화 · 박세희 선생님 첫 방문', '오전 10:30 · 산책', {go: 'F-44'}), row(ib('calendar', 'gray'), '12월 1일 월 · 빈 날', '센터가 전화로 안부를 여쭤요'))) + tabs('F', 'F-41'),
+  '센터가 정한 한 달 방문 일정을 가족에게 열어 둬요. 빈 날과 대체 방문까지', '월간 방문 일정 공개');
+S('F-42', null, nav('일정이 바뀌었어요', 'F-41') + ct(EB('11월 26일 오전 9:12', 'clock') + H('내일 방문 시간이\n오후로 바뀌었어요') +
+  `<div class="cmp"><div class="old"><small>원래</small><b>오전 ${num('10:30')}</b></div>${ic('right')}<div class="new"><small>바뀐 시간</small><b>오후 ${num('2:00')}</b></div></div>` +
+  card(`<div style="display:flex;gap:12px;align-items:center">${av('o', 44)}<div><b>어머님이 직접 부탁하셨어요</b>${C('이음 홈 선생님 사진을 눌러서 말씀하셨어요')}</div></div>`) +
+  card(`<div style="display:flex;gap:12px;align-items:center">${av('t', 44)}<div><b>이영숙 선생님이 확인했어요</b>${C('“오전에 병원 다녀오시고 오후에 산책해요”')}</div></div>`)) + foot(btn('일정 보기', {go: 'F-41', ic: 'calendar'})),
+  '이음 홈 D-51 → D-54 흐름의 가족 쪽 알림. 누가 바꿨는지, 선생님이 확인했는지', '교체된 일정 정리 UI');
+S('F-43', null, nav('담당 선생님 안내', 'F-21:평소') + ct(EB('2주 전에 미리 알려 드려요', 'bell') + H('12월부터 담당 선생님이\n바뀌어요') +
+  list(row(ib('ask', 'ochre'), '왜 바뀌나요?', '이영숙 선생님이 다른 동네를 맡게 됐어요'), row(ib('alert', 'wine'), '비는 날이 있나요?', '12월 1일 하루예요. 센터가 전화로 안부를 여쭤요')) +
+  sect('이렇게 천천히 넘겨요') + `<div class="tl steps">${[['done', '11월 14일', '센터가 교체를 정했어요'], ['on', '11월 27일까지', '이영숙 선생님이 인계 노트와 영상 편지를 남겨요'], ['', '11월 28일', '두 선생님이 함께 어머님 댁에 가요'], ['', '12월 2일', '박세희 선생님이 처음 혼자 와요'], ['', '12월 한 달', '자리 잡을 때까지 매주 소식을 드려요']].map(([k, t, s]) => `<div class="it ${k}"><span class="tm">${t}</span><p>${s}</p></div>`).join('')}</div>`) +
+  foot(btn('새 선생님 미리 보기', {go: 'F-44', ic: 'right', end: 1})), '교체를 하루아침 통보가 아니라 과정으로. 왜 · 빈 날 대책 · 지금 어디쯤인지 · 함께 가는 날 · 자리 잡는 한 달', '교체 사유·일정 알림');
+S('F-44', null, nav('새 선생님', 'F-43') + ct(`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0 4px;text-align:center">${av('s', 120, 'ring')}${H('박세희 선생님')}${C('12월 2일 화요일 오전 10:30 첫 방문')}</div>` +
+  card(`${EB('선생님이 쓴 소개', 'quote')}<p style="margin-top:8px">8년 동안 방문요양을 했어요. 어르신과 천천히 걸으며 이야기하는 시간을 좋아해요.</p>`) +
+  card(`${EB('좋아하는 것', 'heart')}<div class="chips" style="margin-top:10px">${['산책', '화초 가꾸기', '트로트'].map(t => `<span class="chip">${t}</span>`).join('')}</div>`) +
+  C('어머님 이음 홈에도 미리 소개돼요. 첫날 아침에는 이영숙 선생님의 영상 편지가 나와요.')) + foot(btn('일정에서 보기', {go: 'F-41', ic: 'calendar'})),
+  '선생님이 직접 쓴 소개(C-12)를 그대로', '새 담당자 미리 보기');
+S('F-51', null, lt('설정', 0) + ct(list(row(ib('family', 'wine'), '가족 관계도', '3명 · 1명 초대 중', {go: 'F-13:그리는 중'}), row(ib('bell', 'orange'), '소식 받기', '급한 일 3가지는 바로 · 이야기는 한 달에 한 번', {go: 'F-52'})) +
+  list(row(ib('lock', 'gray'), '어머님이 정한 공개 범위', '보내기 전에 물어보기 · 바꾸려면 어머님 이음 홈에서', {go: ''}), row(ib('light', 'ochre'), '기기', '이음 홈 · 목걸이 연결됨 · 목걸이 배터리 80%')) +
+  list(row(ib('me', 'gray'), '계정', '김지은 · 카카오'))) + tabs('F', 'F-51'), '공개 범위는 가족이 바꿀 수 없어요(읽기 전용)', '');
+S('F-52', null, nav('소식 받기', 'F-51') + ct(H('어떤 일이 있을 때\n바로 알려 드릴까요?') + C('켜 둔 일만 바로 알려 드려요. 나머지는 이야기에 모아 드려요.') +
+  list(swRow('alert', 'wine', '병원에 가셔야 할 때', '선생님이나 이음 홈이 알게 되면 바로', 1), swRow('calendar', 'orange', '방문 일정이 바뀔 때', '바뀐 시간과 누가 바꿨는지', 1), swRow('speaker', 'ochre', '어머님이 목소리를 보내실 때', '어머님이 ‘전해 줘’ 하신 것만', 1), swRow('pill', 'orange', '약을 못 드셨을 때', '하루에 두 번 넘게 못 드시면', 0), swRow('pictures', 'blue', '사진과 작품', '꺼 두면 이야기에서 모아 봐요', 0)) +
+  sect('모아서 받는 이야기') + seg(['매주', '한 달에 한 번'], 1) + C('위에서 모두 꺼 두어도, 어머님이 위험할 때는 늘 알려 드려요.')),
+  'IA의 F-52에 ‘어떤 일일 때 바로 알릴지’ 고르기를 더했어요. 연락할 상황과 빈도를 가족이 직접 골라요. 처음 연결 때(F-14) 고른 빈도가 여기로 이어져요', '니즈: 연락의 상황과 빈도를 직접 고르기');
+
+// ── 요양보호사: 오늘 · 일정 ──
+const today = req => lt('11월 26일 수요일') + ct((req ? card(`<div style="display:flex;gap:12px;align-items:center">${av('o', 48)}<div style="flex:1"><p class="eb">${ic('mic')}박순자 어르신이 말씀하셨어요</p><b>내일 방문 시간을 바꾸고 싶으세요</b></div>${ic('right', 'go')}</div>`, {go: 'C-22', cls: 'hot'}) : '') +
+  card(`<div style="display:flex;gap:12px;align-items:center">${ib('notepen', 'wine')}<div style="flex:1"><b>기록 1곳이 남았어요</b>${C('오전 9시 · 다른 어르신 댁')}</div>${ic('right', 'go')}</div>`, {go: 'C-43'}) +
+  sect('오늘 방문 3곳') + `<div class="tl">${[
+    ['done', '오전 9:00 – 10:00', `<div style="display:flex;gap:12px;align-items:center">${av('h', 40)}<div><b>다른 어르신 댁</b>${C('식사 돕기 · 끝났어요')}</div></div>`],
+    ['on', '오전 10:30 – 12:30', `<div style="display:flex;gap:12px;align-items:center">${av('o', 48)}<div style="flex:1"><b>박순자 어르신</b>${C('산책 · 해솔동 12-3')}</div></div><div style="display:flex;gap:8px;margin-top:12px">${btn('어르신 보기', {k: 'weak', cls: 'sm', go: 'C-31'})}${btn('도착했어요', {cls: 'sm', ic: 'check', go: 'C-24:방문 중'})}</div>`],
+    ['', '오후 2:00 – 4:00', `<div style="display:flex;gap:12px;align-items:center">${av('m', 40)}<div><b>다른 어르신 댁</b>${C('장보기')}</div></div>`],
+  ].map(([k, t, h]) => `<div class="it ${k}"><span class="tm">${t}</span>${card(h)}</div>`).join('')}</div>`) + tabs('C', 'C-21');
+S('C-21', '평소', today(0), '오늘 갈 집을 시간 순서로. 기록이 안 끝난 방문을 맨 위에', '');
+S('C-21', '변경 요청', today(1), '어르신이 이음 홈 사진 버튼으로 일정 얘기를 하면 맨 위에 떠요 (D-51 → C-22)', '');
+S('C-22', null, nav('일정 변경 요청', 'C-21:변경 요청') + ct(`<div style="display:flex;gap:12px;align-items:center">${av('o', 56)}<div><b style="font-size:18px">박순자 어르신</b>${C('이음 홈에서 · 오늘 오전 9:05')}</div></div>` +
+  card(quote('내일 병원 가야 해서\n오후에 와 줄 수 있나') + `<div style="margin-top:14px">${player('0:05', 7)}</div>`) +
+  sect('이음이 이렇게 제안해요') + `<div class="cmp"><div class="old"><small>지금</small><b>오전 ${num('10:30')}</b></div>${ic('right')}<div class="new"><small>바꾸면</small><b>오후 ${num('2:00')}</b></div></div>` +
+  card(`${EB('바꾸면 이렇게 돼요', 'ai')}<p style="margin-top:6px">오후 2시 다른 어르신 댁 방문을 오전 10:30으로 당겨요. 두 댁 모두 비어 있는 시간이에요.</p>`)) +
+  `<footer class="foot">${btn('다른 시간 제안', {k: 'weak', go: 'C-21:평소', cls: 'narrow'})}${btn('오후 2시로 바꾸기', {go: 'C-23', ic: 'check'})}</footer>`,
+  '어르신 목소리를 먼저 듣고, 제안된 시간과 바뀌는 하루를 함께 봐요', '');
+S('C-23', null, nav('다시 짜인 내일', 'C-22') + ct(H('내일 일정을\n이렇게 바꿨어요') + C('박순자 어르신 가족에게도 알렸어요.') +
+  `<div class="tl">${[['done', '오전 9:00', '다른 어르신 댁', '그대로', ''], ['on', '오전 10:30', '다른 어르신 댁', '오후 2:00에서 당겨졌어요', 'm'], ['on', '오후 2:00', '박순자 어르신', '오전 10:30에서 바뀌었어요', 'o']].map(([k, t, n, s, p]) =>
+    `<div class="it ${k}"><span class="tm">${t}</span>${card(`<div style="display:flex;gap:12px;align-items:center">${av(p || 'h', 40)}<div style="flex:1"><b>${n}</b>${C(s)}</div>${k === 'on' ? badge('바뀜', 'brand') : ''}</div>`)}</div>`).join('')}</div>`) +
+  foot(btn('오늘로 돌아가기', {go: 'C-21:평소'})), '바뀌기 전과 후를 한눈에. 바뀐 방문에 표시', '교체된 일정 정리 UI');
+S('C-24', '방문 중', `<header class="nav"><span></span><b>박순자 어르신 댁</b><span></span></header>` + ct(`<div style="display:flex;gap:14px;align-items:center">${av('o', 64)}<div><p class="eb">${ic('heart')}함께하는 시간</p><b style="font-size:22px">10:32부터 방문 중</b></div></div>` +
+  card(`<div class="hd">${EB('오늘 할 일', 'calendar')}</div><b style="font-size:18px">산책 · 공원 한 바퀴</b>${C('어르신이 처음에 직접 고르신 활동이에요')}`) +
+  list(row(ib('pill', 'orange'), '약 확인하기', '점심 약 · 12:30', {go: 'C-37'}), row(ib('camera', 'ochre'), '이음 홈이 사진을 찍고 있어요', '어르신이 ‘사진 찍으며 시작’을 고르셨어요'), row(ib('light', 'wine'), '목걸이가 듣고 있어요', '산책 대화에서 기억할 것만 정리해요'))) +
+  foot(btn('방문 마치기', {go: 'C-41', ic: 'check'})),
+  '도착을 누르면 방문이 시작돼요. 오늘 할 일과 약 확인, 이음 홈이 찍고 듣는 상태를 한 화면에', '');
+
+// ── 요양보호사: 어르신 ──
+S('C-31', null, lt('어르신', 0) + ct(`<div style="display:flex;gap:16px;align-items:center">${av('o', 72, 'ring')}<div><b style="font-size:22px">박순자 어르신</b>${C('1944년생 · 장기요양 4등급')}<p class="eb" style="margin-top:4px">${ic('quote')}‘어머님’이라고 불러 주세요</p></div></div>` +
+  card(`<div class="hd">${EB('대화할 때 조심할 것', 'alert')}${ic('right', 'go')}</div><p>‘요양’이라는 말을 싫어하세요. ‘산책 친구’라고 불러 주세요.</p>`, {go: 'C-33', cls: 'warn-card'}) +
+  card(`<div class="hd">${EB('어르신이 고른 첫 활동', 'star')}</div><div style="display:flex;gap:12px;align-items:center">${ib('walk', 'green', 48)}<div><b>산책</b>${C('이음 홈에서 직접 고르셨어요')}</div></div>`) +
+  list(row(ib('family', 'wine'), '가족 관계도', '딸 지은 님 · 아들 · 손녀', {go: 'C-32'}), row(ib('pill', 'orange'), '약', '오늘 3번 중 2번 드셨어요', {go: 'C-37'}), row(ib('ai', 'ochre'), '변화 타임라인', '수면 · 식사 · 기분', {go: 'C-35'}), row(ib('pictures', 'blue'), '사진 · 작품', '24장', {go: 'C-36'}))) + tabs('C', 'C-31'),
+  '첫 방문 전에 볼 것을 위에서부터: 부르는 이름 → 조심할 것 → 첫 활동 → 가족', '어르신이 고르는 첫 활동');
+S('C-32', null, nav('가족 관계도', 'C-31') + ct(C('가족이 그리고, 어르신이 허락한 가족만 보여요.') + famTree(0) + list(row(av('j', 44), '김지은 · 딸', '연락 담당 · 병원 동행 · 소식 한 달에 한 번'), row(av('m', 44), '아들', '명절 방문'), row(av('h', 44), '손녀', '사진만 봐요'))),
+  '가족 앱 F-13에서 그린 관계도가 그대로 와요. 역할도 함께', '앱 내 가족관계도 · 가족 역할 등록');
+S('C-33', null, nav('대화할 때 조심할 것', 'C-31') + ct(card(`<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${av('j', 36)}<b>딸 지은 님이 남긴 말</b></div><p>‘요양’이라는 말을 싫어하세요. ‘산책 친구’라고 불러 주세요.<br>왼쪽 무릎이 아프셔서 계단은 천천히요.</p>`) +
+  card(`<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${av('t', 36)}<b>내가 남긴 말</b></div><p>트로트를 틀어 드리면 금방 기분이 좋아지세요.</p>`) + btn('조심할 것 더하기', {k: 'weak', ic: 'plus'})),
+  '가족 메모(F-15)와 선생님 메모를 한 곳에', '대화 주의사항 메모');
+S('C-35', null, nav('변화 타임라인', 'C-31') + ct(chips([['수면'], ['식사'], ['기분']], ['기분'], 1) +
+  card(`${EB('기분 · 최근 4주', 'ai')}<div class="chart" style="margin-top:14px">${[['11/3', 40], ['11/10', 56], ['11/17', 72], ['11/24', 88]].map(([w, h], i) => `<div class="${i === 3 ? 'on' : ''}"><i style="--h:${h}px"></i>${w}</div>`).join('')}</div>${C('산책을 한 주에 기분이 좋으셨어요.')}`) +
+  `<div class="tl">${[['11월 24일', '산책하며 꽃 이름을 알려 주셨어요', 'walk'], ['11월 19일', '점심을 반만 드셨어요', 'meal'], ['11월 12일', '색칠 공부를 끝까지 하셨어요', 'color']].map(([t, s, k], i) => `<div class="it ${i ? '' : 'on'}"><span class="tm">${t}</span>${card(`<div style="display:flex;gap:12px;align-items:center">${th(k, 0, 'sm')}<p style="font-size:16px">${s}</p></div>`)}</div>`).join('')}</div>`),
+  '수면 · 식사 · 기분 흐름과 그날의 사진. 다음 선생님도 이어 봐요', '변화 타임라인 UI');
+S('C-36', null, nav('사진 · 작품', 'C-31') + ct(seg(['모두', '작품', '사진'], 0) + C('자물쇠 표시는 어르신이 가족에게 보내지 않기로 한 사진이에요.') + `<div class="thumbs">${[['color'], ['walk', 1], ['cut'], ['tulip'], ['meal', 1], ['fold'], ['walk'], ['color'], ['cut']].map(([k, l]) => th(k, l)).join('')}</div>`),
+  '이음 홈이 방문 중 찍은 기록 전체. 가족에게 안 가는 것은 자물쇠로', '사진·영상 등 기록 서비스 · 어르신 작품 갤러리');
+const cmeds = dup => list(row(ib('pill', 'orange'), '혈압약', '아침 · 하루 한 번 · 해솔내과'), row(ib('pill', 'ochre'), '관절약', '아침 · 저녁 · 해솔정형외과', {end: dup ? badge('겹침', 'warn') : ''}), row(ib('pill', 'wine'), '위장약', '점심 · 밥 먹고 바로 · 해솔내과'), dup ? row(ib('pill', 'blue'), '감기약', '아침 · 저녁 · 해솔내과 · 오늘 찍음', {end: badge('겹침', 'warn')}) : '');
+const cmedTop = dup => dup ? card(`<div class="hd">${badge('겹치는 약이 있어요', 'warn', 'alert')}</div><b class="lead-t">감기약과 관절약에 같은 진통 성분(아세트아미노펜)이 들어 있어요</b>${C('함께 드시면 하루에 먹는 양을 넘을 수 있어요. 약국에 물어본 뒤 드리는 게 좋아요.')}<div style="display:flex;gap:8px;margin-top:14px">${btn('약국에 물어볼게요', {k: 'weak', cls: 'sm'})}${btn('가족에게도 알리기', {cls: 'sm', ic: 'send'})}</div>`, {cls: 'warn-card'}) : card(`<div style="display:flex;gap:12px;align-items:center">${ib('pill', 'orange')}<div style="flex:1"><b>저녁 약 · 관절약</b>${C('저녁 7시 · 밥 먹고 바로')}</div></div><div style="display:flex;gap:8px;margin-top:14px">${btn('못 드셨어요', {k: 'weak', cls: 'sm'})}${btn('드셨어요', {cls: 'sm', ic: 'check'})}</div>`);
+const cmed = dup => nav('박순자 어르신 약', 'C-24:방문 중') + ct(cmedTop(dup) + sect('오늘') + doses(!dup) + sect('이번 주') + card(week) + sect('드시는 약', '처방전 찍기', 'C-38') + cmeds(dup) + C('병원 이름까지 모아 두면 담당이 바뀌어도 그대로 넘어가요.'));
+S('C-37', '평소', cmed(0), '새 화면. 방문 때 확인하고 한 번에 체크. 가족은 F-27에서 보기만', '한눈에 보는 복약');
+S('C-37', '겹치는 약', cmed(1), '처방전을 찍으면 지금 드시는 약과 성분을 견줘요. 겹치면 맨 위에 무엇이 · 왜 위험한지 · 어떻게 할지', 'HMW: 처방전 기반 중복 복약 체크');
+S('C-38', null, nav('처방전 찍기', 'C-37:평소') + `<div class="cam" data-go="C-37:겹치는 약"><div class="frame doc"></div></div>` + ct(H2('처방전이나 약 봉투를\n네모 안에 맞춰 주세요') + C('약 이름과 성분을 읽어서 지금 드시는 약과 겹치는지 봐 드려요.'), 'pad-top'),
+  '새 화면. 여러 병원에서 받은 약을 한곳에 모아요. 프로토에서는 네모를 누르면 넘어가요', 'HMW: 처방전 기반 중복 복약 체크', 'dark');
+
+// ── 요양보호사: 기록 ──
+S('C-41', '준비', `<header class="nav"><button class="nb" data-back aria-label="닫기">${ic('x')}</button><b>말로 기록하기</b><span></span></header>` +
+  `<main class="ct" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px"><button class="bigmic" data-go="C-41:듣는 중" style="animation:none">${ic('mic')}</button>${H('눌러서 말해 주세요')}<p class="p" style="color:rgba(255,255,255,.75)">운전하는 동안은 화면을 보지 않아도 돼요.<br>‘다 했어’라고 하면 끝나요.</p></main>`,
+  '운전 중이라 화면은 큰 마이크 하나만', '대화 AI 분류 및 정리', 'dark');
+S('C-41', '듣는 중', `<header class="nav"><span></span><b style="display:flex;align-items:center;gap:8px;justify-content:center"><i class="rec-dot"></i>듣고 있어요</b><span></span></header>` +
+  `<main class="ct" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:24px"><div class="bigmic">${ic('mic')}</div><p class="p" style="color:#fff;font-size:20px">“어머님이 오늘 점심을 반만 드셨고,<br>산책하면서 꽃 이름을…”</p></main>` +
+  `<footer class="foot" style="background:none">${btn('다 했어요', {go: 'C-43', ic: 'check'})}</footer>`, '말한 것을 바로 글로 보여 줘요', '대화 AI 분류 및 정리', 'dark');
+S('C-43', null, nav('이음이 정리했어요', 'C-41:듣는 중', step(1, 3)) + ct(C('산책 중 목걸이 대화와 방금 하신 말을 나눴어요. ‘우리끼리’는 어머님이 이음 홈에서 가족에게 안 보내기로 하신 거예요.') +
+  `<div class="ai">${[['수면', '어젯밤 한 번 깨셨지만 다시 잘 주무셨대요.', 1], ['식사', '점심을 반만 드셨어요. 국은 다 드셨어요.', 1], ['기분', '산책하며 꽃 이름을 알려 주시고 많이 웃으셨어요.', 1], ['몸', '왼쪽 무릎이 쑤신다고 하셨어요.', 0]].map(([t, s, tell]) => `<div class="grp"><div class="hd"><span class="tags">${badge(t, 'brand')}${tell ? badge('전해 줘', '', 'send') : badge('우리끼리', 'wine', 'lock')}</span>${ic('pencil', 'ed')}</div><p>${s}</p></div>`).join('')}
+  <div class="grp warn"><div class="hd">${badge('나누지 못한 말', 'warn', 'ask')}${ic('pencil', 'ed')}</div><p>“다음 주에 아드님이 오신대요” · 어디에 넣을까요?</p></div></div>` +
+  sect('이음 홈이 찍은 사진') + `<div class="strip">${th('walk')}${th('walk')}${th('color')}</div>` + C('사진은 기록에 저절로 붙어요.')) + foot(btn('오늘의 질문 답하기', {go: 'C-44', ic: 'right', end: 1})),
+  '대화를 수면 · 식사 · 기분으로 나누고, 못 나눈 말은 따로. 로봇 사진은 저절로 붙어요', '대화 AI 분류 및 정리 · 사진·영상 등 기록 서비스');
+S('C-44', '첫 번째 질문', nav('오늘의 질문', 'C-43', step(2, 3)) + ct(prog(1, 2) + H('오늘 어머님이 웃으신\n순간이 있었나요?') +
+  sel({t: '네, 많이 웃으셨어요', s: '어떤 순간이었는지 한 줄 남겨 주세요', on: 1}, {t: '조금 웃으셨어요'}, {t: '오늘은 없었어요'}) +
+  field('한 줄', '꽃 이름을 맞히실 때마다 웃으셨어요', {focus: 1})) +
+  `<footer class="foot">${btn('건너뛰기', {k: 'weak', go: 'C-44:두 번째 질문', cls: 'narrow'})}${btn('다음 질문', {go: 'C-44:두 번째 질문', ic: 'right', end: 1})}</footer>`,
+  '돌봄 문답: 짧은 질문 둘. 고르기 + 한 줄이면 끝나요', '돌봄 서비스 문답 UI');
+S('C-44', '두 번째 질문', nav('오늘의 질문', 'C-44:첫 번째 질문', step(2, 3)) + ct(prog(2, 2) + H('오늘 새로 알게 된\n어머님 습관이 있나요?') + C('적어 두면 인계 노트에도 저절로 들어가서, 담당이 바뀌어도 이어져요.') +
+  field('한 줄', '아침에는 라디오를 켜 두셔야\n마음이 편하시대요', {area: 1, focus: 1})) +
+  `<footer class="foot">${btn('없어요', {k: 'weak', go: 'C-45:확인', cls: 'narrow'})}${btn('기록 확인하기', {go: 'C-45:확인', ic: 'right', end: 1})}</footer>`,
+  '인계서에 안 남던 습관과 취향을 방문 끝마다 하나씩 모아요. C-62 인계 노트에 저절로 들어가요', 'HMW: 방문 끝나면 질문하는 UI');
+S('C-45', '확인', nav('기록 보내기', 'C-44:두 번째 질문', step(3, 3)) + ct(H('어디로 보낼지\n확인해 주세요') +
+  card(`<div class="hd">${EB('센터 공식 기록', 'doc')}${badge('모두 들어가요', 'ok')}</div><p>수면 · 식사 · 기분 · 약 · 활동 시간</p>`) +
+  card(`<div class="hd">${EB('가족 월간 이야기', 'book')}${badge('어머님이 허락한 것만', 'brand')}</div>${list(row(ib('heart', 'orange'), '꽃 이름 알려 주신 일', '들어가요'), row(ib('pill', 'gray'), '점심을 반만 드신 일', '‘지켜볼 점’으로 들어가요'), row(ib('lock', 'wine'), '무릎이 쑤신다고 하신 일', '어머님이 ‘우리끼리’ 하셔서 빠져요'))}`)) +
+  foot(btn('기록 보내기', {go: 'C-45:보냄', ic: 'send'})), '공식 기록과 가족에게 갈 것을 나눠 보여 줘요. 어머님이 이음 홈(D-36)에서 ‘우리끼리’ 하신 것은 가족 쪽에서 빠져요', '일상 기록 월간 브리핑 · 우리끼리/전해줘 선택');
+S('C-45', '보냄', ct(`<div style="height:72px"></div>` + hero('check', 'green', 112) + H('오늘 기록을 다 보냈어요') + P('수고 많으셨어요.\n다음 방문은 오후 2시예요.'), 'pad-top') + foot(btn('오늘로 돌아가기', {go: 'C-21:평소'})), '', '');
+
+// ── 요양보호사: 소통 ──
+S('C-51', null, lt('소통') + ct(
+  card(`<div class="hd"><span style="display:flex;gap:10px;align-items:center">${av('o', 40)}<b>박순자 어르신</b></span>${badge('목소리', 'brand', 'mic')}</div>${quote('선생님 오늘 고마웠어요.\n다음에 또 걸어요')}<div style="margin-top:12px">${player('0:04', 0)}</div>`, {go: 'C-52'}) +
+  card(`<div class="hd"><span style="display:flex;gap:10px;align-items:center">${av('j', 40)}<b>딸 지은 님</b></span>${badge('고마워요', 'brand', 'heart')}</div><p>산책 사진 보고 엄마가 많이 웃으셔서 정말 좋았어요. 고맙습니다!</p>${C('답장을 보냈어요')}`) +
+  card(`<div class="hd"><span style="display:flex;gap:10px;align-items:center">${av('m', 40)}<b>아드님</b></span>${badge('궁금해요', '', 'ask')}</div><p>요즘 식사는 잘 하세요?</p><div style="display:flex;gap:8px;margin-top:12px">${btn('글로 답하기', {k: 'weak', cls: 'sm'})}${btn('목소리로 답하기', {cls: 'sm', ic: 'mic'})}</div>`)) + tabs('C', 'C-51'),
+  '어르신 목소리와 가족의 한 줄을 한 곳에. 궁금해요는 바로 답할 수 있게', '고마워요·궁금해요 등');
+S('C-52', null, nav('어르신 목소리', 'C-51') + ct(`<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 0 4px">${av('o', 112, 'ring')}${C('박순자 어르신 · 오늘 오후 12:40')}</div>` + card(quote('선생님 오늘 고마웠어요.\n다음에 또 걸어요') + `<div style="margin-top:16px">${player('0:04', 5)}</div>`) + C('어르신이 선생님께만 보낸 말이에요. 가족 이야기에는 들어가지 않아요.')) +
+  `<footer class="foot">${btn('글로 답장', {k: 'weak', cls: 'narrow'})}${btn('목소리로 답장하기', {ic: 'mic', go: 'C-51'})}</footer>`, '이음 홈 D-43에서 ‘선생님께’를 고른 말', '');
+
+// ── 요양보호사: 인계 ──
+S('C-61', null, nav('담당이 바뀌어요', 'C-21:평소') + ct(EB('해솔 방문요양센터 · 11월 14일', 'bell') + H('12월부터 박순자 어르신을\n박세희 선생님이 맡아요') +
+  list(row(ib('calendar', 'orange'), '마지막 방문', '11월 28일 금요일 오전 10:30'), row(ib('notepen', 'wine'), '인계 노트 마감', '11월 27일 목요일까지'), row(ib('people', 'ochre'), '함께 가는 날', '11월 28일 · 박세희 선생님과 동행')) +
+  card(`<p>이음이 가족 관계 · 사진 · 변화 타임라인을 미리 묶어 뒀어요. ‘이 집에서 통하던 방법’만 더해 주세요.</p>`)) +
+  foot(btn('인계 노트 쓰기', {go: 'C-62', ic: 'right', end: 1})), '센터가 교체를 확정하면 2주 전에 와요', '교체 사유·일정 알림');
+S('C-62', null, nav('인계 노트', 'C-61') + ct(H('박순자 어르신\n인계 노트') + C('이음이 묶어 둔 것은 그대로 가요. 통하던 방법을 더해 주세요.') +
+  list(row(ib('family', 'wine'), '가족 관계도', '저절로 들어가요'), row(ib('ai', 'ochre'), '변화 타임라인 · 사진 24장', '저절로 들어가요'), row(ib('pill', 'orange'), '약 3가지 · 받은 병원', '저절로 들어가요'), row(ib('ask', 'wine'), '방문 끝 질문에서 모은 습관 6가지', '저절로 들어가요')) +
+  sect('이 집에서 통하던 방법') + card(`<div class="hd">${badge('글', '', 'notepen')}</div><p>‘요양’ 대신 ‘산책 친구’라고 하면 반겨 주세요.</p>`) +
+  card(`<div class="hd">${badge('목소리', 'brand', 'mic')}${C('0:42')}</div>${player('0:42', 0)}${C('트로트 틀어 드리는 법')}`) + btn('통하던 방법 더하기', {k: 'weak', ic: 'plus', go: 'C-63'})) +
+  foot(btn('영상 편지 찍기', {go: 'C-64', ic: 'video'})), '자동으로 묶인 것 + 사람이 더하는 것. 사소하지만 중요한 것을 쓰게', '전임자 인계 노트 UI');
+S('C-63', null, nav('통하던 방법 더하기', 'C-62') + ct(seg(['글', '사진', '목소리', '영상'], 2) + H('목소리로 남겨 주세요') + C('새 선생님이 들을 수 있어요. 짧아도 괜찮아요.') +
+  `<div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 0"><button class="bigmic" style="width:132px;height:132px">${ic('mic')}</button><b style="display:flex;align-items:center;gap:8px;font-size:18px"><i class="rec-dot"></i>남기는 중 · 0:18</b></div>` +
+  card(`<p style="font-size:16px;color:var(--fg-2)">“어머님은 아침에 라디오를 켜 두세요. 트로트가 나오면 따라 부르시는데, 그때 같이 불러 드리면…”</p>`)) +
+  foot(btn('노트에 더하기', {go: 'C-62', ic: 'check'})), '글 · 사진 · 목소리 · 영상 중 편한 것으로. 목소리는 글로도 바꿔 줘요', '음성 인계 메세지');
+S('C-64', null, nav('영상 편지', 'C-62') + `<div class="cam vidph"><img src="${IMG}youngsook.jpg" alt=""><span class="badge rec" style="height:34px;padding:0 14px;gap:8px"><i class="rec-dot" style="background:#fff;box-shadow:none"></i>찍는 중 0:24</span></div>` +
+  ct(seg(['어르신께', '새 선생님께'], 0), 'pad-top') + `<footer class="foot">${btn('다시 찍기', {k: 'weak', ic: 'replay', cls: 'narrow'})}${btn('다 찍었어요', {go: 'C-65', ic: 'check'})}</footer>`,
+  '어르신께 보낼 편지와 새 선생님께 보낼 편지를 따로', '전임자 음성·영상 편지');
+S('C-65', null, nav('보내기 전에 확인', 'C-64') + ct(H('이렇게 전해져요') +
+  card(`<div class="hd">${EB('어르신 이음 홈', 'home')}${badge('12월 2일 아침', 'brand')}</div><div class="th vidph" style="aspect-ratio:16/9"><img src="${IMG}youngsook.jpg" alt=""><span class="play">${ic('play')}</span></div>${C('새 선생님 첫 방문 날 아침에 자막과 함께 나와요.')}`) +
+  card(`<div class="hd">${EB('박세희 선생님 앱', 'person')}${badge('지금 바로')}</div><p>인계 노트 · 목소리 1개 · 영상 편지 1개</p>`)) + foot(btn('보내기', {go: 'C-71', ic: 'send'})),
+  '어르신께는 기기에서, 새 선생님께는 앱에서. 보이는 모습을 미리', '전임자 음성·영상 편지');
+S('C-71', null, nav('새 어르신', 'C-21:평소') + ct(EB('박세희 선생님께 · 센터 안내', 'bell') + H('박순자 어르신을\n새로 맡게 됐어요') +
+  list(row(av('o', 44), '첫 방문', '12월 2일 화요일 오전 10:30'), row(av('t', 44), '함께 가는 날', '11월 28일 · 이영숙 선생님과 동행')) + card(`<p>이영숙 선생님이 인계 노트와 영상 편지를 남겼어요.</p>`)) +
+  foot(btn('인계 노트 읽기', {go: 'C-72', ic: 'book'})), '새 선생님 쪽. 동행 방문 날을 함께 알려요', '새 담당자 미리 보기');
+S('C-72', null, nav('인계 노트', 'C-71') + ct(`<div style="display:flex;gap:12px;align-items:center">${av('t', 48)}<div><b>이영숙 선생님이 남겼어요</b>${C('11월 27일')}</div></div>` +
+  sect('먼저 알아 두세요') + card(`<ol style="padding-left:20px;display:flex;flex-direction:column;gap:8px"><li>‘요양’ 대신 ‘산책 친구’라고 불러 주세요.</li><li>왼쪽 무릎이 아프셔서 계단은 천천히요.</li><li>트로트를 틀면 금방 기분이 좋아지세요.</li></ol>`) +
+  card(`<div class="hd">${badge('목소리', 'brand', 'mic')}${C('0:42')}</div>${player('0:42', 0)}`) +
+  card(`<div class="hd">${badge('영상 편지', 'wine', 'video')}${C('1:00')}</div><div class="th vidph" style="aspect-ratio:16/9"><img src="${IMG}youngsook.jpg" alt=""><span class="play">${ic('play')}</span></div>`) +
+  list(row(ib('family', 'wine'), '가족 관계도', '', {go: 'C-32'}), row(ib('ai', 'ochre'), '변화 타임라인', '', {go: 'C-35'}), row(ib('pill', 'orange'), '약', '', {go: 'C-37'}))),
+  '사소하지만 중요한 것을 맨 위에. 목소리 · 영상 편지 · 자동 정리 순서', '전임자 인계 노트 UI · 음성 인계 메세지 · 전임자 음성·영상 편지');
+S('C-81', null, lt('내 정보', 0) + ct(`<div style="display:flex;gap:16px;align-items:center">${av('t', 72, 'ring')}<div><b style="font-size:22px">이영숙</b>${C('해솔 방문요양센터 · 6년째')}</div></div>` +
+  card(`<div class="hd">${EB('가족에게 보이는 내 소개', 'quote')}${ic('pencil', 'go')}</div><p>어르신과 이야기 나누며 천천히 걷는 걸 좋아해요.</p>`) +
+  list(row(ib('bell', 'orange'), '알림', '어르신 목소리 · 일정 변경은 바로'), row(ib('doc', 'gray'), '근무 기록', '11월 방문 42번'))) + tabs('C', 'C-81'), '내 소개는 가족 앱의 새 선생님 미리 보기(F-44)에 쓰여요', '');
+
+// ───────── 이름표 · 흐름 ─────────
+const INFO = {
+  'A-04': '나는 누구인가요',
+  'F-11': '이음 홈 연결', 'F-12': '어머님 정보', 'F-13': '가족 관계도', 'F-14': '역할과 소식 받기', 'F-15': '선생님께 남길 말', 'F-16': '연결 완료',
+  'F-21': '홈', 'F-22': '어머님의 한 달', 'F-24': '사진 · 작품', 'F-25': '엄마 목소리', 'F-27': '약 한눈에',
+  'F-31': '한 줄 남기기', 'F-32': '한 줄 (보낸 것)', 'F-41': '방문 일정', 'F-42': '일정 바뀜', 'F-43': '담당 교체 안내', 'F-44': '새 선생님 미리 보기', 'F-51': '설정', 'F-52': '소식 받기',
+  'C-21': '오늘', 'C-22': '일정 변경 요청', 'C-23': '다시 짜인 하루', 'C-24': '방문 중',
+  'C-31': '어르신 요약', 'C-32': '가족 관계도', 'C-33': '대화할 때 조심할 것', 'C-35': '변화 타임라인', 'C-36': '사진 · 작품', 'C-37': '약 확인', 'C-38': '처방전 찍기',
+  'C-41': '말로 기록하기', 'C-43': 'AI 정리 확인', 'C-44': '오늘의 질문', 'C-45': '기록 보내기', 'C-51': '소통', 'C-52': '어르신 목소리',
+  'C-61': '담당 교체 확정', 'C-62': '인계 노트 쓰기', 'C-63': '통하던 방법 더하기', 'C-64': '영상 편지 찍기', 'C-65': '보내기 전 확인', 'C-71': '새 어르신 배정', 'C-72': '인계 노트 읽기', 'C-81': '내 정보',
+};
+const NEW = ['F-13', 'F-27', 'C-37', 'C-38'];
+const FLOWS = [
+  ['가족 1. 처음 연결과 가족 관계도', 'A-04', '역할 고르기 → 이음 홈 QR → 어머님 정보 → 가족 관계도(새) → 역할 · 소식 → 선생님께 남길 말'],
+  ['가족 2. 이번 달 소식과 한 줄', 'F-21:평소', '홈 → 11월 이야기(10월과 견준 변화 · 월간 브리핑) → 사진 · 작품 → 한 줄 남기기'],
+  ['가족 3. 일정과 담당 교체', 'F-42', '일정 바뀜 → 월간 방문 일정 → 교체 안내(단계별) → 새 선생님 미리 보기'],
+  ['가족 4. 소식 받기와 약', 'F-51', '설정 → 소식 받기(상황 · 빈도) / 약 한눈에 → 겹치는 약 알림'],
+  ['요양보호사 1. 첫 방문 준비', 'C-31', '어르신 요약 → 조심할 것 → 가족 관계도 → 약 · 타임라인'],
+  ['요양보호사 2. 방문과 기록', 'C-21:평소', '도착 → 방문 중 → 약 확인 → 말로 기록 → AI 정리(우리끼리 / 전해 줘) → 오늘의 질문 둘 → 기록 보내기'],
+  ['요양보호사 5. 처방전으로 겹치는 약 찾기', 'C-37:평소', '약 확인 → 처방전 찍기 → 겹치는 약 → 가족에게도 알리기'],
+  ['요양보호사 3. 어르신이 일정을 바꿀 때', 'C-21:변경 요청', '어르신 목소리 → 제안 시간 → 다시 짜인 하루'],
+  ['요양보호사 4. 인계 보내기 · 받기', 'C-61', '교체 확정 → 인계 노트 → 목소리 남기기 → 영상 편지 → 새 선생님이 읽기'],
+];
+
+// ───────── 그리기 · 움직이기 ─────────
+const $ = (q, el = document) => el.querySelector(q);
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const scr = $('#scr'), ph = $('#ph'), meta = $('.meta');
+// 밝기 (라이트 · 다크): 이음 홈 프로토와 같은 이름으로 이 브라우저에만 기억한다
+const pref = (k, d) => { try { return localStorage.getItem('ieum-' + k) || d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem('ieum-' + k, v); } catch (e) {} };
+const setTheme = t => { ph.dataset.theme = t; keep('theme', t); $('#darkTog').checked = t === 'dark'; };
+setTheme(pref('theme', 'light'));
+$('#darkTog').addEventListener('change', e => setTheme(e.target.checked ? 'dark' : 'light'));
+scr.innerHTML = SC.map(s => `<section class="s ${s.cls}" data-id="${s.id}" ${s.st ? `data-st="${s.st}"` : ''}>${s.html}</section>`).join('');
+let cur = null; const hist = [];
+const keyOf = el => el.dataset.st ? `${el.dataset.id}:${el.dataset.st}` : el.dataset.id;
+function resetPicks(el) {
+  $$('[data-group]', el).forEach(g => $$('[data-pick]', g).forEach(x => x.classList.toggle('on', x.hasAttribute('data-def'))));
+  $$('[data-need]', el).forEach(b => { const d = $('[data-pick][data-def][data-then]', el); b.classList.toggle('ready', !!d); $('span', b).textContent = d ? d.dataset.then : b.dataset.wait; if (d) b.dataset.go = d.dataset.to; });
+}
+function show(t, push = true, how = 'jump') {
+  const [id, st] = t.split(':');
+  const el = st ? $(`.s[data-id="${id}"][data-st="${st}"]`, scr) : $(`.s[data-id="${id}"]`, scr);
+  if (!el) return;
+  if (push && cur) hist.push(cur);
+  const from = $('.s.on', scr);
+  ph.dataset.dir = !from ? 'none' : from.dataset.id === el.dataset.id ? ($('.sheet', from) || $('.sheet', el) ? 'none' : 'same') : how === 'jump' ? 'same' : how;
+  $$('.s.on', scr).forEach(x => x.classList.remove('on'));
+  resetPicks(el); el.classList.add('on');
+  ph.classList.toggle('dark', el.classList.contains('dark'));
+  cur = keyOf(el);
+  const rec = SC.find(s => s.id === id && (s.st || null) === (el.dataset.st || null));
+  const who = id.startsWith('F') ? '가족 · 딸 김지은' : id.startsWith('C') ? (['C-71', 'C-72'].includes(id) ? '요양보호사 · 박세희' : '요양보호사 · 이영숙') : '처음 실행';
+  $('.who', meta).textContent = who;
+  $('.lbl', meta).innerHTML = `${id} · ${INFO[id] || ''}${el.dataset.st ? ` <span style="font-weight:500;color:#666">· ${el.dataset.st}</span>` : ''}${NEW.includes(id) ? ' <span style="font-size:13px;color:#b93901">새 화면</span>' : ''}`;
+  $('.jmw', meta).innerHTML = rec && rec.jm ? rec.jm.split(' · ').map(j => `<span class="jm">${/^(HMW|니즈)/.test(j) ? '' : '여정 지도 · '}${j}</span> `).join('') : '';
+  $('.note', meta).textContent = (rec && rec.note) || '';
+  const sts = SC.filter(s => s.id === id && s.st).map(s => s.st);
+  $('.states', meta).innerHTML = sts.length > 1 ? sts.map(x => `<button data-go="${id}:${x}" class="${x === el.dataset.st ? 'on' : ''}">${x}</button>`).join('') : '';
+  $$('.lk').forEach(x => x.classList.toggle('on', x.dataset.go === id));
+  history.replaceState(null, '', '#' + encodeURIComponent(cur));
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function swapLabel(b, text) { const sp = $('span', b); if (sp.textContent === text) return; sp.textContent = text;
+  sp.animate(calm.matches ? [{opacity: .4}, {opacity: 1}] : [{filter: 'blur(3px)', opacity: .3}, {filter: 'blur(0)', opacity: 1}], {duration: 220, easing: 'cubic-bezier(.23,1,.32,1)'}); }
+// SEED pressed-scale: 눌리면 세로 2px만큼 줄어든다. 기준 길이 = max(높이, 폭 ÷ 4, 24), 배율 = (기준 - 2) ÷ 기준
+document.addEventListener('pointerdown', e => { const el = e.target.closest('button,[data-go],[data-pick],[data-sw],[data-tog]'); if (!el) return;
+  const b = Math.max(el.offsetHeight, el.offsetWidth / 4, 24); el.style.setProperty('--ps', ((b - 2) / b).toFixed(4)); }, true);
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-back]')) { if (hist.length) show(hist.pop(), false, 'back'); return; }
+  const sg = t.closest('[data-seg]'); if (sg) { $$('[data-seg]', sg.parentElement).forEach(x => x.classList.toggle('on', x === sg)); return; }
+  const tg = t.closest('[data-tog]'); if (tg) { tg.classList.toggle('on'); if (tg.role === 'switch') tg.setAttribute('aria-checked', tg.classList.contains('on')); return; }
+  const pk = t.closest('[data-pick]');
+  if (pk) { $$('[data-pick]', pk.closest('[data-group]')).forEach(x => x.classList.toggle('on', x === pk));
+    const nb = $('[data-need]', pk.closest('.s')); if (nb && pk.dataset.then) { nb.classList.add('ready'); swapLabel(nb, pk.dataset.then); nb.dataset.go = pk.dataset.to; } return; }
+  const g = t.closest('[data-go]');
+  if (g && g.dataset.go) {
+    if (g.hasAttribute('data-need') && !g.classList.contains('ready')) return;
+    if (g.classList.contains('flow')) $$('.flow').forEach(x => x.classList.toggle('on', x === g));
+    show(g.dataset.go, true, !g.closest('#ph') ? 'jump' : g.dataset.dir || 'fwd'); return;
+  }
+});
+$('#flows').innerHTML = FLOWS.map(([n, g, h]) => `<button class="flow" data-go="${g}">${n}</button><p class="flow-hint">${h}</p>`).join('');
+const groups = [['처음 실행', /^A/], ['가족 · 연결', /^F-1/], ['가족 · 홈 · 소식', /^F-2/], ['가족 · 한 줄', /^F-3/], ['가족 · 일정 · 설정', /^F-[45]/], ['요양보호사 · 오늘', /^C-2/], ['요양보호사 · 어르신', /^C-3/], ['요양보호사 · 기록 · 소통', /^C-[45]/], ['요양보호사 · 인계 · 내 정보', /^C-[678]/]];
+$('#list').innerHTML = groups.map(([g, re]) => `<div class="grp">${g}</div>` + Object.keys(INFO).filter(id => re.test(id)).map(id => `<button class="lk" data-go="${id}"><b>${id}</b>${INFO[id]}${NEW.includes(id) ? '<span class="new">새 화면</span>' : ''}</button>`).join('')).join('');
+$('#hintTog').addEventListener('change', e => document.body.classList.toggle('hint', e.target.checked));
+const stage = $('#stage'), wrap = $('#wrap');
+function fit() { stage.style.zoom = 1; stage.style.zoom = Math.min((wrap.clientWidth - 8) / stage.offsetWidth, (wrap.clientHeight - 8) / stage.offsetHeight, 1.2); }
+addEventListener('resize', fit);
+const h0 = decodeURIComponent(location.hash.slice(1));
+show(h0 && /^[AFC]-/.test(h0) ? h0 : 'F-21:평소', false);
+fit();
+</script>
+<script src="embed.js"></script>
+</body>
+</html>

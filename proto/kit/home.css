@@ -1,0 +1,1191 @@
+/* 이음 홈 · 다솜이 화면 1024 × 600 · 하이파이 v7 (2026-11-28 밤)
+   유리 · 그라데이션. 레퍼런스: RonDesignLab SuperPower와 사용자가 준 이미지들.
+   그라데이션은 쓰임마다 모양이 다르다: 가운데가 진한 ‘핵’(그림 자리), 글자 쪽 모서리가 진한 ‘모서리’(타일 · 카드),
+   테두리가 빛나는 ‘고리’(듣는 중 · 이음 눈). 어느 것이든 진한 곳 → 맑은 이웃 색 → 옅은 회청 · 크림 끝으로 사라지고, 아주 천천히 흐른다.
+   바탕은 옅게 번지고, 그 위 컴포넌트는 맑은 유리. 바탕 #FAFAFA · 주인공 주황 #EE7A1E.
+   큰 제목만 KoddiUD 온고딕, 나머지는 Pretendard, 숫자는 Pretendard Thin~ExtraLight. */
+/* Pretendard는 HTML <link>로 불러온다 (ieum-home.html · system.html) */
+@font-face{font-family:'KoddiUD OnGothic';font-weight:400;font-display:swap;
+  src:local('KoddiUD OnGothic Regular'),local('KoddiUDOnGothic-Regular'),url(fonts/KoddiUDOnGothic-Regular.woff2) format('woff2')}
+@font-face{font-family:'KoddiUD OnGothic';font-weight:700;font-display:swap;
+  src:local('KoddiUD OnGothic Bold'),local('KoddiUDOnGothic-Bold'),url(fonts/KoddiUDOnGothic-Bold.woff2) format('woff2')}
+@font-face{font-family:'KoddiUD OnGothic';font-weight:800;font-display:swap;
+  src:local('KoddiUD OnGothic ExtraBold'),local('KoddiUDOnGothic-ExtraBold'),url(fonts/KoddiUDOnGothic-ExtraBold.woff2) format('woff2')}
+
+.scr,.sys{
+  /* 바탕과 글자 */
+  --bg:#FAFAFA;--ink:#141416;--ink-2:#3D3D44;--ink-3:#4B4B52;--hair:rgba(20,20,30,.08);--well:rgba(20,20,30,.06);
+  /* 주인공 주황과 그 둘레. 새 것 · 추천 표시도 주황 하나로 (라임은 뺐다) */
+  --orange:#EE7A1E;--orange-hot:#FF5A1A;--amber:#FFA552;--peach:#FFD5B4;--orange-ink:#A3480A;--orange-wash:rgba(238,122,30,.12);
+  /* 짝 색: 라벤더(그라데이션 끝 · 가족) · 장미(마음) · 잎(몸 · 산책) · 하늘(일정) · 빨강(지우기 · 듣는 중 점) */
+  --peri:#7E86F0;--lilac:#B9BBF7;--rose:#F07AB4;--leaf:#3FAE66;--sky:#69B3EC;--red:#E5402F;--mist:#DFE1EC;
+  /* 핵: 가운데가 가장 진하고, 맑은 이웃 색을 지나 옅은 회청(--mist)이나 크림으로 사라진다 (그림 자리) */
+  --g-orange:radial-gradient(110% 110% at 50% 62%,#E8400A 0%,#FF6F1F 22%,#FFA04A 42%,#FFD2AE 62%,#ECE2E8 82%,#DFE1EC 100%);
+  --g-amber:radial-gradient(110% 110% at 50% 62%,#F07000 0%,#FF9A1F 24%,#FFC15A 44%,#FCE2B8 64%,#EFE6E4 84%,#E2E3EC 100%);
+  --g-lilac:radial-gradient(110% 110% at 50% 62%,#3F3FD6 0%,#6B6FF0 24%,#A2A6F6 46%,#D9D3F2 68%,#F1E6EA 100%);
+  --g-rose:radial-gradient(110% 110% at 50% 62%,#DC1F68 0%,#F2508F 24%,#F78DB8 46%,#F6CADC 68%,#E8E2EE 100%);
+  --g-leaf:radial-gradient(110% 110% at 50% 62%,#0F7F36 0%,#2FA84C 24%,#8CCB5C 46%,#E3E39A 68%,#F5DDC6 100%);
+  --g-sky:radial-gradient(110% 110% at 50% 62%,#1846D0 0%,#2C86EE 24%,#46C2F2 46%,#BFE6F4 68%,#F2E6DA 100%);
+  /* 메시 (레퍼런스: Self care app 타일 · Nike 화면): 색 덩어리 넷이 부드럽게 겹친다. 글자가 놓이는 왼쪽이 가장 진하고, 오른쪽 위에 옅은 반대 색이 스민다 (타일 · 카드) */
+  --t-orange:linear-gradient(90deg,rgba(150,40,0,.5) 0%,rgba(150,40,0,.36) 50%,rgba(150,40,0,.12) 100%),radial-gradient(60% 70% at 10% 92%,#EE3F0C 0%,#EE3F0C00 100%),radial-gradient(55% 60% at 6% 6%,#FF6A3D 0%,#FF6A3D00 100%),radial-gradient(52% 62% at 92% 12%,#C9CCF5 0%,#C9CCF500 100%),radial-gradient(60% 64% at 86% 92%,#FFB04C 0%,#FFB04C00 100%),#FF8B4E;
+  --t-amber:linear-gradient(90deg,rgba(150,62,0,.5) 0%,rgba(150,62,0,.36) 50%,rgba(150,62,0,.12) 100%),radial-gradient(60% 70% at 10% 92%,#E06000 0%,#E0600000 100%),radial-gradient(55% 60% at 6% 6%,#F07A10 0%,#F07A1000 100%),radial-gradient(52% 62% at 92% 12%,#F8C2D2 0%,#F8C2D200 100%),radial-gradient(60% 64% at 86% 92%,#FFC94E 0%,#FFC94E00 100%),#FFAA3C;
+  --t-lilac:linear-gradient(90deg,rgba(40,30,140,.5) 0%,rgba(40,30,140,.36) 50%,rgba(40,30,140,.12) 100%),radial-gradient(60% 70% at 10% 92%,#3832CC 0%,#3832CC00 100%),radial-gradient(55% 60% at 6% 6%,#6A62EC 0%,#6A62EC00 100%),radial-gradient(52% 62% at 92% 12%,#F5B6D7 0%,#F5B6D700 100%),radial-gradient(60% 64% at 86% 92%,#8FA0F6 0%,#8FA0F600 100%),#7B7EF0;
+  --t-rose:linear-gradient(90deg,rgba(140,15,70,.5) 0%,rgba(140,15,70,.36) 50%,rgba(140,15,70,.12) 100%),radial-gradient(60% 70% at 10% 92%,#D11C60 0%,#D11C6000 100%),radial-gradient(55% 60% at 6% 6%,#EF4E8C 0%,#EF4E8C00 100%),radial-gradient(52% 62% at 92% 12%,#FFC9A6 0%,#FFC9A600 100%),radial-gradient(60% 64% at 86% 92%,#F68FBE 0%,#F68FBE00 100%),#EC68A0;
+  --t-leaf:linear-gradient(90deg,rgba(10,80,30,.5) 0%,rgba(10,80,30,.36) 50%,rgba(10,80,30,.12) 100%),radial-gradient(60% 70% at 10% 92%,#0F7C33 0%,#0F7C3300 100%),radial-gradient(55% 60% at 6% 6%,#36A647 0%,#36A64700 100%),radial-gradient(52% 62% at 92% 12%,#F2C6E2 0%,#F2C6E200 100%),radial-gradient(60% 64% at 86% 92%,#B0D44E 0%,#B0D44E00 100%),#59B64B;
+  --t-sky:linear-gradient(90deg,rgba(10,50,150,.5) 0%,rgba(10,50,150,.36) 50%,rgba(10,50,150,.12) 100%),radial-gradient(60% 70% at 10% 92%,#1844CE 0%,#1844CE00 100%),radial-gradient(55% 60% at 6% 6%,#2C80EC 0%,#2C80EC00 100%),radial-gradient(52% 62% at 92% 12%,#FFD2B6 0%,#FFD2B600 100%),radial-gradient(60% 64% at 86% 92%,#4CC3F2 0%,#4CC3F200 100%),#3B93EC;
+  /* 옆: 라벨이 위, 숫자가 아래인 카드도 같은 메시 (왼쪽 위 · 아래가 모두 진하다) */
+  --s-orange:linear-gradient(90deg,rgba(150,40,0,.5) 0%,rgba(150,40,0,.34) 55%,rgba(150,40,0,.3) 100%),var(--t-orange);
+  --s-amber:linear-gradient(90deg,rgba(196,84,0,.64) 0%,rgba(196,84,0,.52) 55%,rgba(196,84,0,.48) 100%),var(--t-amber);
+  /* 유리: 반투명 흰 면 + 뒤 흐림 + 위쪽 빛 테두리 */
+  /* 맑은 유리: 위가 더 밝은 반투명 면 + 뒤 흐림 + 빛이 도는 테두리(왼쪽 위 또렷, 오른쪽 아래 은은) + 안쪽 빛 번짐 */
+  /* 리퀴드 글래스 (레퍼런스: Insights 카드 · 38 카드): 맑은 면 + 강한 뒤 흐림 · 채도 → 뒤 그라데이션이 굴절돼 번져 보인다.
+     아래 가장자리에 모이는 따뜻한 빛 + 둘레를 도는 빛 테두리(::after). 모서리 안쪽에 다른 곡선이 생기지 않게 안쪽 번짐 그림자는 쓰지 않는다 */
+  --glass:radial-gradient(120% 70% at 50% 120%,rgba(255,214,184,.32),rgba(255,214,184,0) 62%),linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.3));
+  --glass-2:rgba(255,255,255,.86);--frost:blur(16px) saturate(1.5) brightness(1.05);--frost-photo:blur(20px) saturate(1.6);
+  --rim:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.28);
+  --lift:0 1px 2px rgba(30,24,44,.05),0 8px 20px -12px rgba(60,40,90,.18);
+  /* 빛 테두리: 왼쪽 위와 오른쪽 아래에서 빛이 맺히고 옆은 비어 있다 */
+  --ring:linear-gradient(140deg,rgba(255,255,255,1) 0%,rgba(255,255,255,.3) 22%,rgba(255,255,255,0) 46%,rgba(255,255,255,0) 58%,rgba(255,255,255,.35) 80%,rgba(255,255,255,.9) 100%);
+  --r-xl:40px;--r-l:32px;--r-m:24px;
+  /* 모션: UI는 300ms 아래. 들어오고 누를 때는 강한 ease-out, 화면 위에서 바뀔 때는 ease-in-out, 이음 눈 모양은 살짝 튕기는 스프링 */
+  --d1:40ms;--d2:80ms;--d3:160ms;--d4:200ms;--d5:260ms;--d6:420ms;
+  --out:cubic-bezier(.23,1,.32,1);--spring-c:linear(0,.075 5%,.227 10%,.389 15%,.536 20%,.656 25%,.75 30%,.821 35%,.873 40%,.938 50%,.971 60%,.986 70%,.994 80%,1);--io:cubic-bezier(.77,0,.175,1);--sine:cubic-bezier(.37,0,.63,1);--press:var(--out);--enter:var(--out);--easing:var(--io);
+  --spring:linear(0 0%,0.061 3.1%,0.204 6.3%,0.382 9.4%,0.562 12.5%,0.724 15.6%,0.855 18.8%,0.953 21.9%,1.019 25%,1.058 28.1%,1.076 31.3%,1.078 34.4%,1.071 37.5%,1.059 40.6%,1.044 43.8%,1.03 46.9%,1.018 50%,1.009 53.1%,1.002 56.3%,0.997 59.4%,0.995 62.5%,0.994 65.6%,0.994 68.8%,0.995 71.9%,0.996 75%,0.997 78.1%,0.998 81.3%,0.999 84.4%,0.999 87.5%,1 90.6%,1 100%);
+  /* 글자 단계: 44 제목 · 36 작은 제목 · 24 본문과 버튼 · 20 보조 · 18 알약과 라벨 (+ 얇은 숫자) */
+  --font-title:'KoddiUD OnGothic','Pretendard Variable',Pretendard,sans-serif;
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  /* 예전 이름 (인라인 style에서 쓰는 것) */
+  --c-lilac:rgba(126,134,240,.4);--c-orange:rgba(255,138,61,.42);
+}
+.scr[data-theme=dark]{
+  --bg:#0B0B0F;--ink:#F3F3F6;--ink-2:#D2D2DA;--ink-3:#B4B4BE;--hair:rgba(255,255,255,.1);--well:rgba(255,255,255,.09);
+  --orange-ink:#FFB37E;--orange-wash:rgba(255,138,61,.2);
+  --glass:radial-gradient(120% 70% at 50% 120%,rgba(255,140,80,.18),rgba(255,140,80,0) 62%),linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+  --glass-2:rgba(255,255,255,.18);--frost:blur(16px) saturate(1.25) brightness(.92);--frost-photo:blur(20px) saturate(1.4);
+  --rim:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08);
+  --lift:0 1px 2px rgba(0,0,0,.3),0 10px 24px -12px rgba(0,0,0,.6);
+  --ring:linear-gradient(140deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 46%,rgba(255,255,255,0) 58%,rgba(255,255,255,.12) 80%,rgba(255,255,255,.4) 100%);
+  --bgA:rgba(255,100,60,.34);--bgB:rgba(120,110,240,.32);
+  color-scheme:dark}
+.scr{
+  position:relative;width:1024px;height:600px;overflow:hidden;flex:none;
+  background:var(--bg);color:var(--ink);font-family:var(--font);
+  word-break:keep-all;line-break:strict;-webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;
+  border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 24px 60px rgba(0,0,0,.16);
+}
+.scr *{box-sizing:border-box}
+.scr .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 모양 (레퍼런스: 혈당 위젯 묶음): 큰 squircle. 안쪽 층도 corner-shape: inherit로 같은 곡선 */
+@supports (corner-shape:squircle){
+  .scr,.sys{--r-xl:64px;--r-l:56px;--r-m:40px}
+  :is(.pt,.nt,.tile,.tcard,.card,.plan,.dlg,.tbox,.photo,.qr,.glass,.hero:not(.tile .hero,.info-card .hero,.swc .hero)){corner-shape:squircle}
+  :is(.pt,.nt,.tile,.tcard,.card,.plan,.tbox,.glass,.hero)::after{corner-shape:inherit}
+  .hero:not(.tile .hero,.info-card .hero,.swc .hero){border-radius:46%}
+  .ph-card>.glass{border-radius:44px}
+}
+:where(.scr button){font-family:var(--font);color:inherit;cursor:pointer;border:0;background:none;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.scr :focus-visible{outline:3px solid var(--peri);outline-offset:4px}
+
+/* ── 화면 뼈대 + 뒤로 비치는 바탕 그라데이션 ── */
+.s{position:absolute;inset:0;display:none;flex-direction:column;padding:32px 48px 32px;isolation:isolate}
+/* 바탕 (레퍼런스: grainient chaotic gradients): 움직임 번짐이 있는 따뜻한 주황 그라데이션 사진(Higgsfield) + 몇 가지 포인트 색(라벤더 · 장미 · 하늘).
+   사진은 아주 천천히 흐르고(transform만), 위에 막 한 겹: 글이 놓이는 왼쪽이 조금 더 두껍고(빛이 오른쪽에서 드는 것처럼) 오른쪽 그림 쪽은 색이 더 살아 있다. 맨 위에 고운 노이즈 */
+/* 바탕은 화면(.s)마다가 아니라 기기 화면에 한 겹(.bgl)만 깐다: 화면이 바뀌어도 번쩍이지 않고, 흐르던 움직임도 처음으로 돌아가지 않는다.
+   b1 흐름(화면 대부분) · b2 소용돌이(홈)는 0.42초에 걸쳐 서로 스며들고, 이음과 대화(D-41)에서는 바탕이 물러나 얼굴만 남는다.
+   라이트는 흰 바탕 위에 그라데이션이 얹힌 느낌이 나도록 막을 두껍게(왼쪽 76 → 62 → 54%, 홈 72 → 56 → 48%). 맨 위에 고운 노이즈 */
+.bgl{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity var(--d6) var(--out)}
+.bgl>i{position:absolute;inset:-10%;background:var(--veil),var(--img) 50% 50%/cover;animation:bgDrift 11s var(--sine) -4s infinite alternate;transition:opacity var(--d6) var(--io)}
+/* 바탕은 쉬지 않고 아주 조금 움직인다(2026-12-03, “조금씩 계속 움직이게”, 홈 → 다른 화면까지, 라이트 · 다크 같이): 바탕이 11 ~ 12초에 걸쳐 흐르고(3.5% · 2도, “거의 안 보인다”고 해서 처음보다 세 배쯤),
+   그 위에 같은 바탕 한 장이 더 크게(가장자리가 보이지 않게 15% 더 넓게) 다른 방향 · 다른 박자(14 ~ 16초)로 8도쯤 돌며 옅어졌다 짙어진다(0 ~ 80%). 두 장이 엇갈려 색 덩어리가 제자리에서 번지고 옮겨 가는 것처럼 보인다.
+   늘 같은 빠르기로 흐르도록 사인 곡선, 노이즈는 멈춰 있어 알갱이는 화면에 붙고 색만 그 밑에서 흐른다. 층마다 박자를 달리해 화면을 오가도 같은 움직임으로 보이지 않게, 가려진 층은 멈춰 둔다 */
+.bgl>i::before{content:'';position:absolute;inset:-15%;background:inherit;opacity:0;animation:bgSway 14s var(--sine) -6s infinite alternate}
+.bgl>.b1{animation-duration:12s;animation-delay:-8s}.bgl>.b1::before{animation-duration:16s;animation-delay:-3s}
+.bgl>.b3{animation-duration:11.5s}.bgl>.b3::before{animation-duration:15s}
+.scr:has(:is(.s.home,.s.ob).on) .bgl>.b1,.scr:has(:is(.s.home,.s.ob).on) .bgl>.b1::before,
+.scr:not(:has(.s.home.on)) .bgl>.b2,.scr:not(:has(.s.home.on)) .bgl>.b2::before,
+.scr:not(:has(.s.ob.on)) .bgl>.b3,.scr:not(:has(.s.ob.on)) .bgl>.b3::before{animation-play-state:paused}
+@keyframes bgDrift{0%{transform:translate(-3.5%,2.2%) rotate(-2deg) scale(1.04)}100%{transform:translate(3.5%,-2.4%) rotate(2deg) scale(1.12)}}
+@keyframes bgSway{0%{opacity:0;transform:translate(6%,-4%) rotate(8deg) scale(1.05)}50%{opacity:.8}100%{opacity:.35;transform:translate(-6%,4.5%) rotate(-7deg) scale(1.15)}}
+/* 라이트 바탕 (2026-12-02, 레퍼런스: grainient 밝은 그라데이션): 흰 바탕 위 크고 흐린 색 덩어리 + 굵은 알갱이. 사진 자체가 흰 자리가 넓어서 막은 얇게.
+   화면 대부분: 오른쪽 아래 주황 → 산호 · 분홍, 그 위로 라벤더 빛이 휘어 오르고 글이 놓이는 왼쪽은 거의 흰색 */
+.bgl>.b1{--img:url(img/bg-light.jpg);--veil:linear-gradient(90deg,rgba(250,250,250,.34),rgba(250,250,250,.16) 55%,rgba(250,250,250,.04))}
+/* 홈: 왼쪽 위 하늘 · 페리윙클, 가운데 흰 자리(시계), 오른쪽 카드 뒤로 분홍 → 귤빛 주황이 비친다 */
+.bgl>.b2{--img:url(img/bg-light-home.jpg);--veil:linear-gradient(90deg,rgba(250,250,250,.22),rgba(250,250,250,.04));opacity:0}
+.bgl::after{content:'';position:absolute;inset:0;opacity:.3;mix-blend-mode:soft-light;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px}
+/* 밝은 화면: 가장 진한 주황이 오른쪽(그림 · 앞으로 버튼 쪽)에 오도록 좌우를 뒤집는다 */
+.scr:has(.s.home.on) .bgl>.b2{opacity:1}
+/* 처음 설정(D-10 ~ D-20): 흰 바탕 위, 화면 위 가장자리에 걸친 은은한 빛(레퍼런스: This is Card · spectrum 포스터).
+   빛 덩어리의 중심이 화면 위 바깥에 있어 아랫부분만 보이고 위에서 잘린다. 왼쪽 라벤더 → 분홍 → 주황 → 오른쪽 호박색으로 이어지고 화면 높이의 절반쯤에서 흰색으로 사라진다.
+   글과 그림은 그 아래 흰 자리에 놓인다. 다른 바탕과 같이 쉬지 않고 아주 조금 흐른다. 시작 화면과 같은 자리라 넘어갈 때 바탕은 그대로 */
+.bgl>.b3{opacity:0;transition:opacity var(--d6) var(--io);
+  background:radial-gradient(30% 52% at 14% 0%,rgba(190,168,255,0.4),rgba(190,168,255,0.176) 40%,rgba(190,168,255,0.052) 70%,rgba(190,168,255,0)),
+    radial-gradient(28% 48% at 40% -2%,rgba(250,146,190,0.36),rgba(250,146,190,0.158) 40%,rgba(250,146,190,0.047) 70%,rgba(250,146,190,0)),
+    radial-gradient(32% 58% at 66% -2%,rgba(255,134,70,0.42),rgba(255,134,70,0.185) 40%,rgba(255,134,70,0.055) 70%,rgba(255,134,70,0)),
+    radial-gradient(30% 54% at 90% 2%,rgba(255,204,70,0.48),rgba(255,204,70,0.211) 40%,rgba(255,204,70,0.062) 70%,rgba(255,204,70,0)),#FAFAFA}
+.scr:has(.s.ob.on) .bgl>.b3{opacity:1}
+/* 다크: 같은 자리에 어둠 속 빛(레퍼런스: grainient 어두운 그라데이션) 보라 → 파랑 → 청록, 오른쪽 끝에만 옅은 살구 */
+.scr[data-theme=dark] .bgl>.b3{background:radial-gradient(30% 52% at 14% 0%,rgba(124,100,255,0.4),rgba(124,100,255,0.176) 40%,rgba(124,100,255,0.052) 70%,rgba(124,100,255,0)),
+    radial-gradient(28% 48% at 40% -2%,rgba(72,120,255,0.32),rgba(72,120,255,0.141) 40%,rgba(72,120,255,0.042) 70%,rgba(72,120,255,0)),
+    radial-gradient(32% 58% at 66% -2%,rgba(60,190,210,0.24),rgba(60,190,210,0.106) 40%,rgba(60,190,210,0.031) 70%,rgba(60,190,210,0)),
+    radial-gradient(30% 54% at 90% 2%,rgba(255,150,96,0.18),rgba(255,150,96,0.079) 40%,rgba(255,150,96,0.023) 70%,rgba(255,150,96,0)),#0B0B0F}
+/* 1. 시작 화면: 로고가 손으로 쓰듯 그려지고(2.74초) 아래에 브랜드 문장이 붙는다(레퍼런스: 애플 hello · This is Card). 로고는 처음부터 끝까지 제자리:
+   문장 자리를 처음부터 비워 두어(보이지 않을 뿐 자리는 차지) 문장이 나타나도 로고가 움직이지 않는다.
+   조각마다 붓(마스크 선, 굵기 52)이 경로를 따라간다. 붓 끝은 평평하게(둥근 끝은 출발하는 순간 지름 52의 점이 한꺼번에 찍혀 조각이 미리 보였다),
+   대신 경로 양 끝을 진행 방향으로 조금 늘려(ieum-home.html LGP) 다 그린 뒤에는 붓 끝이 빠짐없이 덮인다.
+   주황 e는 한 번에: 막대(앞 22%)를 지나 고리로 이어지고, 막대 끝에 닿는 순간 꼬리가 함께 뻗어 둘이 같이 끝난다.
+   갈색은 꺾이는 곳마다 조각을 나눠 조각마다 천천히 출발해 빨라졌다가 꺾이는 끝에서 멈춘다(손글씨의 속도) */
+.splash-stage{flex:1;display:grid;place-items:center;position:relative}
+.lockup{display:flex;flex-direction:column;align-items:center;gap:36px}
+.logo{width:300px;height:auto;overflow:visible}
+.logo .w{fill:none;stroke:#fff;stroke-width:52;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;animation:lgDraw var(--t) var(--d) var(--e,cubic-bezier(.37,0,.63,1)) forwards}
+.logo .e1{--t:.78s;--d:.2s;animation-name:lgE1}
+.logo .e2{--t:.608s;--d:.372s;--e:cubic-bezier(.2,.27,.3,1)}
+.logo .u1{--t:.2s;--d:1.02s}.logo .u2{--t:.4s;--d:1.22s}.logo .u3{--t:.16s;--d:1.62s}
+.logo .m1{--t:.17s;--d:1.82s}.logo .m2{--t:.42s;--d:1.99s}.logo .m3{--t:.38s;--d:2.41s;--e:cubic-bezier(.45,0,.3,1)}
+.slogan{margin:0;font:600 calc(32px * var(--fz,1))/calc(40px * var(--fz,1)) var(--font);letter-spacing:-.01em;color:#2B1408;white-space:nowrap;opacity:0;filter:blur(8px);translate:0 10px;animation:sgIn 1s 2.95s cubic-bezier(.23,1,.32,1) forwards}
+.scr[data-theme=dark] .logo .lg-um{filter:invert(1) hue-rotate(180deg) brightness(1.04)}
+.scr[data-theme=dark] .slogan{color:#F3F3F6}
+@keyframes lgDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes lgE1{0%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.5,0,.8,.6)}22%{stroke-dashoffset:.805;animation-timing-function:cubic-bezier(.2,.27,.3,1)}100%{stroke-dashoffset:0}}
+@keyframes sgIn{to{opacity:1;filter:blur(0);translate:0 0}}
+/* 3. D-17: 마지막 ‘직접 말하기’는 유리 타일 + 주황 마이크 (고르는 색 타일과 구별) · 들리는 말은 글 쪽에 왼쪽 맞춤 */
+.tiles.voice .tile:last-child .hero>.ic{color:var(--orange)}
+.txt>.heard{align-items:flex-start;margin-top:28px}
+.txt>.heard p{font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1))}
+.s.on{display:flex}
+/* 글자 크기 (설정 D-75): 작은 쪽은 없고 기본에서 커지는 쪽만. 글자 · 줄 간격이 함께 커지고, 아래 규칙으로 그림 자리 · 간격이 자리를 내준다 */
+.scr[data-fs="2"]{--fz:1.12}
+.scr[data-fs="3"]{--fz:1.24}
+.fs-pick .fs-sample{font-family:var(--font-title);font-weight:700;line-height:1;margin-bottom:auto;color:var(--orange)}
+.fs-pick.on .fs-sample{color:#fff}
+/* 글자가 커지면(크게 · 아주 크게) 그림 자리를 줄이고 글과 그림 사이를 좁혀 글 쪽에 자리를 내준다 → 제목이 세 줄로 넘어가거나 버튼줄에 닿지 않게 */
+.scr:is([data-fs="2"],[data-fs="3"]) .body{gap:40px}
+.scr:is([data-fs="2"],[data-fs="3"]) .body.split>.vis:has(>:is(.av,.av-wrap,.pulse,.duo,.swap,.r3)){width:300px;height:300px}
+.scr:is([data-fs="2"],[data-fs="3"]) .body.split>.vis:has(>:is(.swap,.duo)){width:340px}
+.scr:is([data-fs="2"],[data-fs="3"]) .vis .av{--s:200px!important}
+.scr:is([data-fs="2"],[data-fs="3"]) .vis :is(.duo,.swap) .av{--s:140px!important}
+.scr:is([data-fs="2"],[data-fs="3"]) .vis .swap .av.old{--s:96px!important}
+.scr:is([data-fs="2"],[data-fs="3"]) .r3{width:270px;height:270px}
+.scr:is([data-fs="2"],[data-fs="3"]) .vis .tcard{width:300px;height:300px}
+.scr:is([data-fs="2"],[data-fs="3"]) .vis .photo{width:300px!important;height:226px!important}
+.scr:is([data-fs="2"],[data-fs="3"]) .vis .iface.mid{width:340px;height:170px;--e:82px}
+.scr:is([data-fs="2"],[data-fs="3"]) .neck-stage{width:280px;height:375px}
+.scr:is([data-fs="2"],[data-fs="3"]) .s.bgph .glass.panel{width:520px}
+.scr:is([data-fs="2"],[data-fs="3"]) .body.center>:is(.tiles,.row3,.quote-card,.qp,.sw-grid,.timechg){margin-top:28px}
+/* 이미 큰 글(제목 · 말 카드 · 이음이 하는 말 · 큰 타일 이름)은 아주 크게에서도 1.14배까지만 → 본문 · 버튼 · 라벨이 커질 자리를 남긴다 */
+.scr[data-fs="3"] :is(.h1,.h2,.quote,.heard p,.tile .lbl.xl){--fz:1.14}
+/* 고르기 타일은 최소 높이를 풀어 글자에 맞춰 높이가 정해지게, 사람 얼굴은 한 단계 작게 */
+.scr:is([data-fs="2"],[data-fs="3"]) .tiles .tile{min-height:0!important;padding-top:18px;padding-bottom:18px}
+.scr:is([data-fs="2"],[data-fs="3"]) .tile .hero{width:40px;height:40px}
+.scr[data-fs="3"] .tiles.voice .tile{padding-top:12px;padding-bottom:12px}
+.scr:is([data-fs="2"],[data-fs="3"]) .tiles .tile .av{--s:84px}
+/* 스위치 두 줄은 나란히 */
+.scr:is([data-fs="2"],[data-fs="3"]) .sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scr:is([data-fs="2"],[data-fs="3"]) .swc{gap:14px;padding:14px 16px 14px 14px}
+.scr:is([data-fs="2"],[data-fs="3"]) .swc .t{flex-direction:column;align-items:flex-start;gap:2px}
+.top{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top .btn{height:48px;padding:0 20px 0 16px;font-size:calc(18px * var(--fz,1));gap:8px}
+.top .btn .ic{width:22px;height:22px}
+.body{flex:1;min-height:0;display:flex;align-items:center;gap:56px}
+/* 글자는 왼쪽, 그림(얼굴 · 사람 · 그림 자리)은 오른쪽. 고를 것 · 카드는 아래로 넓게 */
+.body.center{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:56px;align-content:start;padding-top:24px;align-items:center;justify-items:start;text-align:left}
+.body.center>*{grid-column:1}
+.body.center>:is(.hero,.av,.av-wrap,.pulse,.swap,.duo,.iface,div[data-go]){grid-column:2;grid-row:1/span 6;justify-self:end;margin:0}
+.body.center>:is(.tiles,.row3,.quote-card,.card,.qp,.sw-grid,.timechg,.prog){grid-column:1/-1}
+/* 제목 높이를 모든 화면에서 같게(위에서 112px): 위 알약 줄이 없는 화면도 그 자리(48 + 8)를 비워 두고, 글은 위에 붙이고 그림만 세로 가운데 → 화면이 바뀌어도 제목 · 버튼이 제자리 */
+.s:not(:has(>.top))>.body:is(.center,.split){margin-top:56px}
+/* 세로 리듬: 줄 간격(56)을 없애고 제목 → 내용은 40px 하나로 (제목 12 → 본문, 40 → 타일 · 카드 · 말 카드 · 스위치 · 시간) */
+.body.center{row-gap:0}
+.body.center>:is(.tiles,.row3,.quote-card,.qp,.sw-grid,.timechg){margin-top:40px}
+.body.split{flex-direction:row-reverse;align-items:flex-start}
+.body.split>.txt{padding-top:24px}
+.body.split>.vis{align-self:center;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:16px;min-width:280px}
+.body.split>.txt{flex:1;min-width:0}
+.act{flex:none;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:24px}
+
+/* ── 글: 제목만 온고딕, 나머지 Pretendard ── */
+.h1{font-family:var(--font-title);font-size:calc(44px * var(--fz,1));line-height:calc(56px * var(--fz,1));font-weight:700;letter-spacing:-.04em;text-wrap:balance}
+.h2{font-family:var(--font-title);font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1));font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.p{font-size:calc(24px * var(--fz,1));line-height:calc(34px * var(--fz,1));color:var(--ink-2);margin-top:12px;letter-spacing:-.01em;text-wrap:pretty}
+.cap{font-size:calc(20px * var(--fz,1));line-height:calc(28px * var(--fz,1));color:var(--ink-3);letter-spacing:0;text-wrap:pretty}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:calc(18px * var(--fz,1));line-height:calc(24px * var(--fz,1));font-weight:600;color:var(--ink-2);margin-bottom:12px}
+.eyebrow .ic{width:22px;height:22px;color:var(--orange)}
+/* 숫자: 얇은 숫자 글꼴 (레퍼런스: 둥근 탁상시계 ‘12 : 33’). 고정폭, 쌍점은 숫자 가운데 높이로 띄운다 */
+.num{display:inline-block;font-family:var(--font);font-weight:200;font-variant-numeric:tabular-nums;font-feature-settings:'tnum','case';letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.num i{font-style:normal;margin:0 .08em}
+
+/* ── 아이콘 ── */
+.ic{width:1em;height:1em;flex:none;fill:currentColor;display:block}
+
+/* ── 버튼: 검은 알약 + 주황 구슬 (앞으로) · 유리 알약 (그 밖) ── */
+.btn{height:76px;min-width:0;padding:0 32px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  font:600 calc(24px * var(--fz,1))/1 var(--font);letter-spacing:-.02em;white-space:nowrap;flex:none;
+  transition:transform .5s var(--spring-c),background-color var(--d3) var(--io),box-shadow var(--d4) var(--out),color var(--d3) var(--io)}
+.btn .ic{width:26px;height:26px;transition:translate .5s var(--spring-c)}
+:is(.btn,.tile,.set,.pt,.qbtn,.swc,.qr,.neck-stage.a):active,.pb:active .av,.gal .lbl:active .arrow,.btn:active .ic{transition-duration:90ms;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+/* 가는 쪽을 미리 보여 준다: 앞으로 버튼의 주황 원은 오른쪽으로, 이전 버튼의 화살표는 왼쪽으로 3px */
+.b-brand:active .ic{translate:3px 0}
+.btn[data-dir=back]:active .ic{translate:-3px 0}
+.btn:active{transform:scale(var(--ps,.97))}
+.b-weak{background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift);color:var(--ink)}
+.b-weak:active{background:var(--glass-2)}
+.b-brand{background:var(--ink);color:#fff;padding:0 10px 0 32px;gap:24px;min-width:240px;justify-content:space-between;box-shadow:0 1px 1px rgba(255,255,255,.2) inset,0 18px 30px -14px rgba(20,20,22,.55)}
+.b-brand .ic{order:2;width:56px;height:56px;padding:15px;border-radius:50%;color:#fff;background:#F2731B;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.b-brand:active{background:#2A2A2E}
+.b-dark{background:var(--ink);color:#fff}
+.b-crit{background:linear-gradient(180deg,#F05A43,#D83A28);color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 14px 26px -12px rgba(216,58,40,.6)}
+.need:not(.ready){background:var(--well);color:var(--ink-3);box-shadow:none}
+.need:not(.ready) .ic{background:rgba(20,20,30,.1);box-shadow:none;color:#fff}
+.btn.sm{height:60px;padding:0 24px;font-size:calc(20px * var(--fz,1))}
+.btn.sm .ic{width:22px;height:22px}
+.btn.sm.b-brand{padding:0 8px 0 24px}
+.btn.sm.b-brand .ic{width:44px;height:44px;padding:11px}
+.btn.fill{flex:1;min-width:0}
+@media (hover:hover) and (pointer:fine){
+  .b-weak:hover,.set:hover,.next:hover,.arrow:hover,.qbtn:hover{background:var(--glass-2)}
+  .b-brand:hover{background:#26262A}
+}
+/* 대화상자 · 카드 안: 유리 위 유리 대신 옅은 우물 */
+.card .b-weak,.dlg .b-weak,.nt .b-weak{background:var(--well);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ── 상태 알약 (유리) · 표시 (새 것 · 추천: 옅은 주황 + 주황 점) ── */
+.chip{height:48px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font:600 calc(18px * var(--fz,1))/1 var(--font);letter-spacing:-.01em;white-space:nowrap;
+  color:var(--ink);background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),0 6px 16px -8px rgba(40,30,70,.22)}
+.chip .ic{width:22px;height:22px}
+.chip.rec i{width:12px;height:12px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 5px rgba(255,59,48,.16);animation:rec 1.2s ease-in-out infinite alternate}
+.chip.warn .ic{color:#E58A00}
+.chip.ok .ic{color:#1F9E47}
+.chip.calm .ic{color:var(--ink-2)}
+.chip .spin{width:22px;height:22px;border-width:3px}
+.tag{height:34px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font:600 calc(16px * var(--fz,1))/1 var(--font);white-space:nowrap;letter-spacing:-.01em;color:var(--orange-ink);background:var(--orange-wash)}
+:is(.tcard,.nt.t,.pt.time,.tile[class*=" tone-"]) .tag{color:#fff;background:rgba(20,10,5,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+
+/* ── 처음 설정 단계 ── */
+.steps{display:inline-flex;align-items:center;gap:16px;height:48px;padding:0 20px;border-radius:999px;font:600 calc(18px * var(--fz,1))/1 var(--font);color:var(--ink-2);
+  background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),0 6px 16px -8px rgba(40,30,70,.22)}
+.steps .bar{display:flex;gap:5px}
+.steps .bar i{width:18px;height:6px;border-radius:3px;background:rgba(20,20,30,.12)}
+.steps .bar i.on{background:var(--orange)}
+
+/* ── 그림 자리: 그라데이션 유리 squircle + 흰 사인물 아이콘 ── */
+.hero{--s:240px;width:var(--s);height:var(--s);flex:none;position:relative;display:grid;place-items:center;border-radius:32%;--fill:var(--g,var(--g-orange));
+  background:var(--fill);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3),0 22px 44px -18px var(--gs,rgba(238,122,30,.6))}
+/* 흐르는 그라데이션: 색 면은 한 겹 아래에서 아주 천천히 흐른다(transform만) */
+:is(.hero,.tile[class*=" tone-"],.tcard,.plan,.nt.t,.pt.time,.tbox.new){isolation:isolate;overflow:hidden}
+:is(.hero,.tile[class*=" tone-"],.tcard,.plan,.nt.t,.pt.time,.tbox.new)::before{content:'';position:absolute;inset:-28%;z-index:-1;pointer-events:none;background:var(--fill);animation:flow 11s var(--io) infinite alternate,hue 7s ease-in-out infinite alternate}
+.tile:nth-child(2)::before{animation-delay:-4s,-2s}.tile:nth-child(3)::before{animation-delay:-7s,-5s}.tile:nth-child(4)::before{animation-delay:-9s,-3s}
+/* 빛 테두리 (리퀴드 글래스): 둘레 1.5px 띠만 남기고 가운데는 비운다 */
+:is(.b-weak,.chip,.steps,.set,.pt,.nt,.card,.tile,.arrow,.qbtn,.tbox,.tcard,.plan,.hero,.glass){position:relative}
+:is(.b-weak,.chip,.steps,.set,.pt,.nt,.card,.tile,.arrow,.qbtn,.tbox,.tcard,.plan,.hero,.glass)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.5px;
+  background:var(--ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+:is(.tile[class*=" tone-"],.tcard,.plan,.hero,.pt.time,.nt.t,.tbox.new)::after{opacity:.75}
+:is(.card,.dlg,.nt) .b-weak::after,.tile .hero::after,.info-card .hero::after,.swc .hero::after{display:none}
+.hero>.ic{width:42%;height:42%;color:#fff;filter:drop-shadow(0 2px 8px rgba(0,0,0,.14))}
+.hero>svg:not(.ic){width:72%;height:72%}
+[data-tone=orange]{--g:var(--g-orange);--t:var(--t-orange);--side:var(--s-orange);--gs:rgba(238,110,30,.55)}
+[data-tone=yellow]{--g:var(--g-amber);--t:var(--t-amber);--side:var(--s-amber);--gs:rgba(240,150,30,.5)}
+[data-tone=green]{--g:var(--g-leaf);--t:var(--t-leaf);--gs:rgba(40,150,80,.45)}
+[data-tone=blue]{--g:var(--g-sky);--t:var(--t-sky);--gs:rgba(44,127,214,.45)}
+[data-tone=purple]{--g:var(--g-lilac);--t:var(--t-lilac);--gs:rgba(89,96,228,.45)}
+[data-tone=pink]{--g:var(--g-rose);--t:var(--t-rose);--gs:rgba(235,58,128,.45)}
+.center>.hero,.center>.av,.center>.av-wrap,.center>.pulse,.center>.swap,.center>.duo,.center>[data-go]{margin-bottom:0}
+.duo{display:flex;gap:0}
+.duo .av+.av{margin-left:-28px}
+[data-listen].speaking{background:var(--t-orange)!important;color:#fff}
+.prog.light{flex:none;width:420px;height:10px;background:var(--well);margin-top:28px}
+.prog i.run5{animation:prog 5s linear forwards}
+
+/* 첫 방문 안내: 모서리 그라데이션 카드 + 얇은 숫자 */
+.plan{position:relative;width:max-content;margin-top:32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:24px 28px;border-radius:var(--r-l);color:#fff;min-width:340px;
+  --fill:var(--s-orange);background:var(--fill);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 18px 36px -16px rgba(238,110,30,.6)}
+.plan .tm{font-size:64px;line-height:1}
+.plan .num{font-weight:250}
+.plan .when{display:block;font:700 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font)}
+.plan .what{display:flex;align-items:center;gap:10px;font:700 calc(24px * var(--fz,1))/calc(32px * var(--fz,1)) var(--font-title);letter-spacing:-.03em;margin-top:2px;white-space:nowrap}
+.plan .what svg{width:24px;height:24px}
+/* 시각 카드: 위 왼쪽 작은 라벨, 아래 큰 얇은 숫자 (레퍼런스: 혈당 위젯 · Biological age) */
+.tcard{width:340px;height:340px;border-radius:var(--r-xl);padding:28px 28px 24px;display:flex;flex-direction:column;align-items:flex-start;color:#fff;position:relative;
+  --fill:var(--side,var(--t));background:var(--fill);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3),0 26px 50px -20px var(--gs)}
+.tcard .lb{font:700 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font);letter-spacing:-.01em}
+.tcard .tm{font-size:96px;line-height:1;margin:auto 0 12px;text-shadow:0 2px 18px rgba(120,40,0,.16)}
+.tcard .num{font-weight:250}
+.tcard .sub{font:700 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font)}
+/* 사람 · 목걸이는 판 없이 바로 바탕 위에 (동그라미 사진 + 흰 테두리에서 끝난다) */
+.body.split>.vis:has(>:is(.av,.av-wrap,.pulse,.duo,.swap,.r3)){width:360px;height:360px;min-width:0;align-items:center;justify-content:center;position:relative}
+.body.split>.vis:has(>:is(.swap,.duo)){width:420px}
+.vis:has(.av[data-p=t]){--ta:#FFD8A6;--tb:#FFF3E4;--pc:rgba(255,138,40,.55)}
+.vis:has(.av[data-p=j]){--ta:#CDCFFB;--tb:#F1F1FE;--pc:rgba(110,118,240,.5)}
+.vis:has(.av[data-p=s]){--ta:#BFE9E8;--tb:#EDF8F8}
+.vis:has(.av[data-p=c]){--ta:#D6D6DC;--tb:#F4F4F6;--pc:rgba(60,60,70,.32)}
+.vis .av{--s:240px!important}
+.vis .duo .av,.vis .swap .av{--s:168px!important}
+.vis .swap .av.old{--s:112px!important}
+
+/* ── 얼굴 (사람): 빛을 머금은 구슬. 실제로는 가족이 올린 사진 ── */
+.av{--s:160px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:block;position:relative;box-shadow:0 22px 40px -18px rgba(40,30,70,.42)}
+.av svg{width:100%;height:100%;display:block;border-radius:50%}
+/* 사람 사진: 둥글게 자르고, 둘레에 유리 빛 한 줄 */
+.av.ph{overflow:hidden;background:#E9E4DF}
+/* 센터: 3D 건물이 따뜻한 빛이 고인 둥근 자리에 (사람 사진과 같은 동그라미) */
+/* 3D 그림 자리: 판 없이 둥실(6초), 알린 뒤 전화기는 2.6초마다 짧게 울린다. 움직임 줄이기면 멈춘다 */
+.r3{position:relative;width:320px;height:320px}
+.r3>img{width:100%;height:100%;object-fit:contain;display:block;animation:r3float 6s ease-in-out infinite alternate}
+.r3.camera>img{animation-duration:7s}
+@keyframes r3float{from{translate:0 6px;rotate:-1.5deg}to{translate:0 -6px;rotate:1.5deg}}
+.av.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.av.ph::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+/* 사진 카드 (레퍼런스: Grow Hair Kit · Insights): 사진이 카드를 채우고, 아래에 리퀴드 글래스 판 */
+.ph-card{padding:0!important;overflow:hidden;justify-content:flex-end;background:#D9D2CC!important}
+.ph-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 30%);animation:kb 16s ease-in-out infinite alternate}
+.glass{border-radius:28px;background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),0 10px 30px -14px rgba(40,20,10,.3)}
+.ph-card>.glass,.s.bgph .glass{-webkit-backdrop-filter:var(--frost-photo);backdrop-filter:var(--frost-photo)}
+.ph-card>.glass{margin:12px;padding:20px 20px 20px 24px;display:flex;flex-direction:column;gap:16px}
+/* 사진 바탕 화면 (레퍼런스: 38 카드): 사진이 화면을 채우고, 글은 리퀴드 글래스 판 위에 */
+.s.bgph{--bgimg:none}
+.s.bgph::before,.s.bgph::after{display:none}
+.s.bgph>.bgimg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 40%)}
+.s.bgph .glass.panel{width:460px;padding:32px 32px 36px;border-radius:var(--r-xl)}
+.s.bgph .glass.panel .h1{font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1))}
+.s.bgph>.bgimg{transform:var(--tf,none)}
+.bgbody{justify-content:flex-end}
+.glass.panel .wave{margin-top:24px}
+.glass.panel .prog.light{width:100%;margin-top:24px}
+/* 사진 카드 안 유리 판 */
+.ph-card .who b{font:600 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font);letter-spacing:-.02em}
+.ph-card .who>div{display:flex;align-items:center;gap:12px}
+.ph-card .who .tag{margin:0}
+.ph-card .h2{font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1))}
+.ph-card .cnt{display:flex;align-items:flex-end;gap:12px}
+.ph-card .cnt .num{font-size:96px;font-weight:200;color:var(--ink)}
+.ph-card .cnt span{font:600 calc(24px * var(--fz,1))/1 var(--font);padding-bottom:10px}
+.av.ring{box-shadow:0 0 0 8px rgba(255,255,255,.72),0 24px 44px -18px rgba(40,30,70,.42)}
+.av.old{opacity:.4;filter:grayscale(.7)}
+.av-wrap{position:relative;display:inline-block}
+.badge-ok,.badge-ic{position:absolute;right:0;bottom:2%;width:30%;height:30%;min-width:52px;min-height:52px;border-radius:50%;display:grid;place-items:center;
+  background:#34C759;color:#fff;box-shadow:0 0 0 6px var(--bg),0 8px 18px -10px rgba(30,120,60,.45)}
+.badge-ok .ic{width:48%;height:48%}
+.badge-ok.wait{background:#fff;color:var(--ink)}
+.badge-ic{background:#fff;color:var(--ink)}
+.badge-ic svg{width:48%;height:48%}
+
+/* ── 고르기 타일 ── 색 있는 타일은 그라데이션 + 흰 글자(레퍼런스: 서리 낀 감정 타일), 색 없는 타일은 유리 */
+.tiles{display:flex;gap:20px;width:100%;margin-top:32px}
+.tile{flex:1;min-width:0;position:relative;border-radius:var(--r-l);padding:24px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;text-align:left;
+  color:var(--ink);background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift);
+  outline:4px solid transparent;outline-offset:5px;
+  transition:transform .5s var(--spring-c),outline-color var(--d3) var(--io),box-shadow var(--d4) var(--out),background-color var(--d3) var(--io)}
+.tile:active{transform:scale(var(--ps,.98))}
+.tile>:is(.hero,.av){margin-bottom:auto}
+.tile .lbl{font:600 calc(24px * var(--fz,1))/calc(32px * var(--fz,1)) var(--font);letter-spacing:-.025em;text-wrap:balance}
+.tile .lbl.xl{font-family:var(--font-title);font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1));font-weight:700;letter-spacing:-.04em}
+.tile .sub{font-size:calc(18px * var(--fz,1));line-height:calc(24px * var(--fz,1));color:var(--ink-2);margin-top:-6px}
+.tile[class*=" tone-"]{color:#fff;--fill:var(--t);background:var(--fill);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22),0 18px 34px -16px var(--gs)}
+.tile[class*=" tone-"] .sub,.tile:not([class*=" tone-"]).on .sub{color:#fff;font-size:calc(20px * var(--fz,1));line-height:calc(28px * var(--fz,1));font-weight:700}
+.tile[class*=" tone-"] .lbl{text-shadow:0 1px 14px rgba(0,0,0,.12)}
+.tile.tone-orange{--t:var(--t-orange);--gs:rgba(238,110,30,.55)}.tile.tone-yellow{--t:var(--s-amber);--gs:rgba(240,150,30,.5)}.tile.tone-green{--t:var(--t-leaf);--gs:rgba(40,150,80,.45)}
+.tile.tone-blue{--t:var(--t-sky);--gs:rgba(44,127,214,.45)}.tile.tone-purple{--t:var(--t-lilac);--gs:rgba(89,96,228,.45)}.tile.tone-pink{--t:var(--t-rose);--gs:rgba(235,58,128,.45)}
+/* 타일 안 그림: 흰 유리 원 + 아이콘 */
+.tile .hero{width:48px;height:48px;border-radius:0;background:none!important;box-shadow:none}
+.tile .hero::after,.tile .hero::before,.info-card .hero::before,.swc .hero::before{display:none}
+.tile .hero>.ic{width:100%;height:100%;filter:none}
+.tile:not([class*=" tone-"]) .hero>.ic{color:var(--orange)}
+.tile .av{--s:72px}
+.tile .tag{position:absolute;top:18px;right:18px}
+.tile .ok{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.3);
+  opacity:0;scale:.9;transition:opacity var(--d3) var(--out),scale var(--d4) var(--out)}
+.tile .ok .ic{width:24px;height:24px}
+.tile.on{outline-color:var(--ink)}
+.tile.on .ok{opacity:1;scale:1}
+.tile.on .tag{opacity:0}
+.tile:not([class*=" tone-"]).on{background:var(--t-orange);color:#fff}
+.tiles.nudge,.row3.nudge{animation:nudge var(--d6) var(--io)}
+.tiles.tall .tile{min-height:208px}
+.tiles:not(.row):not(.info):not(.tall) .tile{min-height:192px}
+.tiles:not(.row):not(.info) .tile>.hero{width:56px;height:56px}
+.tiles.row .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:20px;padding:20px 24px;min-height:128px}
+.tiles.row .tile>:is(.hero,.av){margin-bottom:0}
+.tiles.info .tile{cursor:default;padding:20px 24px;gap:8px;min-height:164px}
+.tiles.info .tile:active{transform:none}
+.tiles.info .hero{width:44px;height:44px}
+
+/* ── 카드 · 말 카드 (유리) ── */
+.card{background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift);border-radius:var(--r-l);padding:32px}
+.quote{font-family:var(--font-title);font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1));font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.quote::before{content:'“';color:var(--orange)}
+.quote::after{content:'”';color:var(--orange)}
+.quote-card{margin-top:24px;min-width:min(640px,100%)}
+.quote-card .row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+.info-card{display:flex;align-items:center;gap:20px;margin-top:24px;padding:20px 24px 20px 20px}
+.info-card .hero{--s:56px}
+.info-card .hero::after{display:none}
+.info-card p{font-size:calc(20px * var(--fz,1));line-height:calc(28px * var(--fz,1));color:var(--ink-2);text-wrap:pretty}
+.info-card b{font-weight:600;color:var(--ink)}
+
+/* ── 처음 쓰는 분께: 말풍선 + 주황 빛 테두리 ── */
+.bubble{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;background:rgba(20,20,22,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;
+  font:600 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font);padding:12px 20px;border-radius:999px;white-space:nowrap;pointer-events:none;transform-origin:var(--ax,50%) 100%;
+  transition:opacity var(--d4) var(--out) 450ms,scale var(--d5) var(--out) 450ms}
+@starting-style{.s.on .bubble{opacity:0;scale:.9}}
+.bubble .ic{width:24px;height:24px;color:#FFB27A}
+.bubble::after{content:'';position:absolute;left:var(--ax,50%);bottom:-10px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:rgba(20,20,22,.88)}
+.bubble.ar-r{transform-origin:100% 50%}
+.bubble.ar-r::after{left:auto;right:-10px;top:50%;bottom:auto;margin:-10px 0 0;border:10px solid transparent;border-right:0;border-left-color:rgba(20,20,22,.88)}
+.spot{position:relative;box-shadow:0 0 0 5px var(--orange),0 18px 30px -14px rgba(20,20,22,.5)!important}
+.spot::after{content:'';position:absolute;inset:-5px;border-radius:inherit;box-shadow:0 0 0 10px rgba(255,138,61,.38);pointer-events:none;animation:halo 1.8s var(--out) infinite}
+
+/* ── 홈: 왼쪽은 얇은 숫자 시계, 오른쪽은 넓은 카드 하나 + 타일 2 × 2
+   (레퍼런스: 혈당 위젯 묶음. 큰 둥근 squircle, 12px 간격, 라벨은 위 왼쪽 · 값은 아래 왼쪽). 바탕은 옅게 번지고 카드는 맑은 유리 ── */
+.s.home{padding:32px 48px;flex-direction:row}
+/* 이음 얼굴이 있는 화면: 주황 눈이 바탕에 묻히지 않게 얼굴 뒤만 빛이 고인 듯 밝게 */
+.s:has(>.body .iface)::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(34% 58% at 73% 50%,rgba(250,250,250,.82),rgba(250,250,250,0) 100%)}
+.scr[data-theme=dark] .s:has(>.body .iface)::before{background:radial-gradient(34% 58% at 73% 50%,rgba(11,11,15,.78),rgba(11,11,15,0) 100%)}
+.hm{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:40px;min-height:0}
+.hm-l{display:flex;flex-direction:column;min-width:0}
+.hm-top{display:flex;align-items:center;gap:12px}
+.set{height:56px;padding:0 20px 0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font:600 calc(18px * var(--fz,1))/1 var(--font);color:var(--ink);
+  background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),0 6px 16px -8px rgba(40,30,70,.22);transition:transform .5s var(--spring-c)}
+.set .ic{width:24px;height:24px}
+.set:active{transform:scale(var(--ps,.97))}
+.clock{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;padding-bottom:20px}
+.wx-row{display:flex;align-items:center;gap:12px;font:500 calc(24px * var(--fz,1))/calc(32px * var(--fz,1)) var(--font);color:var(--ink);letter-spacing:-.01em}
+.wx-row .wx-t{color:var(--ink-2)}
+.wx{width:52px;height:52px;flex:none;display:block}
+.clock .tmbox{display:inline-flex;flex-direction:column;gap:8px}
+.clock .tm{font-size:128px;line-height:1;color:var(--ink);margin-left:-6px}
+.clock .num{font-weight:150}
+.clock .date{display:flex;align-items:baseline;gap:24px;font:500 calc(24px * var(--fz,1))/calc(32px * var(--fz,1)) var(--font);color:var(--ink-2);letter-spacing:-.02em;padding:0 4px 0 6px}
+.hm-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:168px 1fr 1fr;gap:12px;min-height:0}
+.pt{position:relative;border-radius:var(--r-l);padding:20px 20px 20px 24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;color:var(--ink);
+  background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift);transition:transform .5s var(--spring-c)}
+.pt:active{transform:scale(var(--ps,.98))}
+.pt .av{--s:56px}
+.pt b{display:block;font:600 calc(24px * var(--fz,1))/calc(30px * var(--fz,1)) var(--font);letter-spacing:-.03em;text-wrap:balance}
+.pt small{display:block;font-size:calc(18px * var(--fz,1));line-height:calc(24px * var(--fz,1));color:var(--ink-3);margin-top:2px;letter-spacing:-.01em}
+/* 이음에게: 넓은 유리 카드 안에서 이음의 눈이 숨 쉬고 두리번거린다. 눈 뒤 주황 빛이 카드 안에 번진다 */
+.pt.wide{grid-column:1/-1;justify-content:flex-end}
+.pt.wide b{font-family:var(--font-title);font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1));font-weight:700;letter-spacing:-.035em}
+.pt.wide .iface{position:absolute;right:12px;top:50%;translate:0 -50%;width:300px;height:150px;--e:68px;--k:.55;--gk:1.4;pointer-events:none}
+/* 다음 방문: 모서리 그라데이션 타일 + 얇은 숫자 */
+.pt.time{color:#fff;--fill:var(--s-orange);background:var(--fill);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22),0 18px 34px -16px rgba(238,110,30,.55)}
+.pt.time .lb{font:700 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font);letter-spacing:-.01em}
+.pt.time small{color:#fff;font-size:calc(20px * var(--fz,1));line-height:calc(28px * var(--fz,1));font-weight:700;margin:0 0 4px}
+.pt.time b{font-size:calc(56px * var(--fz,1));line-height:1}
+.pt.time .num{font-weight:250}
+/* 새 소식 · 방문 30분 전: 오른쪽이 카드 하나 */
+.nt{grid-column:1/-1;grid-row:1/-1;position:relative;border-radius:var(--r-xl);display:flex;flex-direction:column;padding:28px;
+  background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift)}
+.nt .who{display:flex;align-items:center;gap:16px;color:inherit;font-size:inherit}
+.nt .who .av{--s:64px}
+.nt .who b{display:block;font:600 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font);letter-spacing:-.02em}
+.nt .who .tag{margin-bottom:6px}
+.nt .hb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.nt .h2{font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1))}
+.nt .pair{display:flex;gap:16px}
+.nt .pair .btn{height:72px}
+.wave{display:flex;align-items:center;gap:5px;height:56px}
+.wave i{width:6px;border-radius:3px;background:var(--ink);opacity:.85}
+.wave i.off{opacity:.16}
+.txt>.wave{margin-top:26px;height:64px}
+.wave.live i{background:linear-gradient(180deg,#FF8A3D,#FF5A1A);opacity:1;animation:wv .9s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -113ms)}
+@keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.nt.t{color:#fff;--fill:var(--s-amber);background:var(--fill);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 22px 44px -18px rgba(240,140,30,.6)}
+.nt.t .cnt{display:flex;align-items:flex-end;gap:16px}
+.nt.t .cnt .num{font-size:136px;font-weight:200}
+.nt.t .cnt span{font:600 calc(24px * var(--fz,1))/1 var(--font);padding-bottom:10px}
+
+/* ── 사진 버튼 줄 (온보딩: 홈 타일 누르기 연습) ── */
+.row3{display:flex;gap:56px;justify-content:center;align-items:flex-start;margin-top:32px;width:100%}
+.pb{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;padding:4px 0}
+.pb .av{--s:120px;transition:transform .5s var(--spring-c),box-shadow var(--d3) var(--io)}
+.pb:active .av{transform:scale(var(--ps,.96))}
+.pb b{font:600 calc(24px * var(--fz,1))/calc(30px * var(--fz,1)) var(--font);letter-spacing:-.02em}
+.pb small.cap{font-size:calc(18px * var(--fz,1));line-height:calc(24px * var(--fz,1));margin-top:-4px}
+.pb.empty .av{box-shadow:none}
+.pb.on .av{box-shadow:0 0 0 5px var(--bg),0 0 0 9px var(--ink),0 24px 44px -18px rgba(40,30,70,.42)}
+.pb.spot{box-shadow:none!important}
+.pb.spot::after{inset:-1px auto auto 50%;width:130px;height:130px;margin-left:-65px;border-radius:50%}
+.pb.spot .av{box-shadow:0 0 0 5px var(--orange),0 24px 44px -18px rgba(40,30,70,.42)}
+.pb .tap{position:absolute;left:calc(50% + 26px);top:84px;width:56px;height:56px;border-radius:50%;background:#F2731B;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg);animation:tap 1.6s var(--io) infinite}
+.pb .tap .ic{width:30px;height:30px}
+@keyframes tap{0%,60%,100%{scale:1}30%{scale:.86}}
+
+/* ── 듣는 중: 부드러운 빛 퍼짐 ── */
+.pulse{position:relative;display:grid;place-items:center;isolation:isolate}
+.pulse::before,.pulse::after{content:'';position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(closest-side,var(--pc,rgba(255,138,61,.5)) 62%,transparent);animation:ring 2.6s var(--out) infinite;z-index:-1}
+.pulse::after{animation-delay:1.3s}
+.gfx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.gfx>span{position:absolute;display:block}
+.gfx svg{width:100%;height:auto;display:block;overflow:visible}
+
+/* ── 사진 자리 (실제로는 방문 중 찍은 사진) ── */
+.photo{position:relative;border-radius:var(--r-l);overflow:hidden;flex:none;margin:0;background:#ecd5b5;box-shadow:var(--lift)}
+.photo>:is(svg,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo .ph-cap{position:absolute;left:16px;bottom:16px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 calc(18px * var(--fz,1))/calc(26px * var(--fz,1)) var(--font);padding:8px 16px;border-radius:999px}
+.photo .ph-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,20,22,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff}
+.photo .ph-over .ic{width:72px;height:72px}
+.gal{flex:1;display:flex;align-items:center;justify-content:center;gap:32px}
+.arrow{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink);
+  background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift);transition:transform .5s var(--spring-c)}
+.gal .lbl:active .arrow{transform:scale(var(--ps,.95))}
+.arrow .ic{width:36px;height:36px}
+.gal .lbl{display:flex;flex-direction:column;align-items:center;gap:10px;font:600 calc(18px * var(--fz,1))/calc(24px * var(--fz,1)) var(--font);color:var(--ink-2)}
+
+/* ── 일정 바꾸기 ── */
+.timechg{display:flex;align-items:center;gap:16px;margin-top:32px}
+.tbox{border-radius:var(--r-m);padding:16px 24px;background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift)}
+.tbox small{display:block;font:600 calc(18px * var(--fz,1))/calc(24px * var(--fz,1)) var(--font);color:var(--ink-3);margin-bottom:4px}
+.tbox.new small{font:700 calc(20px * var(--fz,1))/calc(28px * var(--fz,1)) var(--font)}
+.tbox b{display:flex;align-items:baseline;gap:8px}
+.tbox .ap{font:600 calc(24px * var(--fz,1))/calc(32px * var(--fz,1)) var(--font);letter-spacing:-.02em}
+.tbox .num{font-size:calc(44px * var(--fz,1));line-height:calc(48px * var(--fz,1));font-weight:300}
+.tbox.new .num{font-weight:250}
+.scr[lang=en] .tbox b{flex-direction:row-reverse;justify-content:flex-end}
+.tbox.old b{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:2px}
+.tbox.new{position:relative;color:#fff;--fill:var(--s-orange);background:var(--fill);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 18px 34px -16px rgba(238,110,30,.6)}
+.tbox.new small{color:rgba(255,255,255,.88)}
+.timechg>.ic{width:36px;height:36px;color:var(--ink-3)}
+
+/* ── 경고 대화상자: 흐린 막 위 유리 ── */
+.scrim{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(250,250,250,.3);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);transition:opacity var(--d3) var(--out)}
+.dlg{width:640px;border-radius:var(--r-xl);padding:40px 40px 32px;background:rgba(255,255,255,.86);box-shadow:var(--rim),0 30px 70px -20px rgba(40,30,70,.35);transition:opacity var(--d4) var(--out),scale var(--d4) var(--out)}
+@starting-style{.s.on .scrim{opacity:0}.s.on .dlg{opacity:0;scale:.96}}
+.dlg .h1{font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1))}
+.dlg .act{margin-top:32px;gap:16px}
+.dlg .btn{flex:1;min-width:0}
+.dlg .b-crit{justify-content:center}
+
+/* ── 카메라 (D-33, 레퍼런스: 아이폰 카메라를 가로 탁상 기기에 맞게) ──
+   화면 전체가 카메라가 보는 모습이고, 위아래만 살짝 어둡게 해서 표시 · 버튼이 읽히게. 표시 · 버튼은 어두운 유리 + 흰 글자(카메라 화면은 라이트 · 다크와 상관없이 같은 모습).
+   아래 가운데 셔터(흰 고리 76 + 흰 원 60), 그 왼쪽 36px에 방금 찍은 사진(60, 흰 테두리). 가운데 초점 모서리 넷 */
+.s.cam-s{color:#fff}
+.s.cam-s::before,.s.cam-s::after{display:none}
+.s.cam-s>:is(.top,.act){position:relative;z-index:2}
+.cam-space{flex:1}
+.cam{position:absolute;inset:0;overflow:hidden;background:#2A1C12;z-index:0}
+.cam-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:camLive 10s ease-in-out infinite alternate}
+@keyframes camLive{from{transform:scale(1) translate(0,0)}to{transform:scale(1.025) translate(-.6%,.4%)}}
+.cam-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.36),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 60%,rgba(0,0,0,.6))}
+.cam-focus{position:absolute;left:30%;top:20%;width:42%;height:46%;pointer-events:none}
+.cam-focus i{position:absolute;width:40px;height:40px;border:0 solid rgba(255,255,255,.92)}
+.cam-focus i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px;border-top-left-radius:8px}
+.cam-focus i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0;border-top-right-radius:8px}
+.cam-focus i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px;border-bottom-left-radius:8px}
+.cam-focus i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0;border-bottom-right-radius:8px}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.s.snap .cam-flash{animation:camFlash .44s ease-out}
+.s.snap .cam-focus{animation:camFocus .6s var(--spring-c)}
+.s.snap .cam-shutter i{animation:camPress .4s cubic-bezier(.23,1,.32,1)}
+.s.snap .cam-thumb img{animation:camThumb .6s var(--spring-c)}
+@keyframes camFlash{0%{opacity:0}14%{opacity:.5}100%{opacity:0}}
+@keyframes camFocus{35%{scale:.96}}
+@keyframes camPress{30%{scale:.84}}
+@keyframes camThumb{from{scale:1.6;filter:blur(6px);opacity:.3}}
+.s.cam-s .chip{color:#fff;background:rgba(20,20,22,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.s.cam-s .chip .ic{color:#fff}
+.s.cam-s .act .b-weak{color:#fff;background:rgba(20,20,22,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.s.cam-s .act .b-weak:active{background:rgba(60,60,66,.55)}
+.s.cam-s .act .b-brand{background:#F7F7F9;color:#141416}
+.cam-ctl{position:absolute;left:50%;top:0;width:0;height:76px}
+.cam-shutter{position:absolute;left:-38px;top:0;width:76px;height:76px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 4px #fff;display:grid;place-items:center;cursor:pointer;transition:opacity var(--d3) var(--out)}
+.cam-shutter i{width:60px;height:60px;border-radius:50%;background:#fff;transition:scale .5s var(--spring-c)}
+.cam-shutter:active i{scale:.86;transition-duration:90ms}
+.s[data-st="멈춤"] .cam-shutter{opacity:.35;pointer-events:none}
+.cam-thumb{position:absolute;right:74px;top:8px;width:60px;height:60px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#3A2A20;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 6px 16px -6px rgba(0,0,0,.5);cursor:pointer;transition:transform .5s var(--spring-c)}
+.cam-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cam-thumb:active{transform:scale(.94);transition-duration:90ms}
+/* 찍는 방식 줄: 셔터 위 14px, 고른 것이 셔터 가운데 위(주황 #FFB04A), 나머지는 흰 70%. 글자에 옅은 그늘 */
+.cam-modes{position:absolute;left:0;bottom:calc(100% + 14px);display:flex;gap:12px;padding:0 6px;white-space:nowrap;border-radius:999px;background:rgba(20,20,22,.46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.cam-modes button{height:44px;padding:0 12px;border:0;background:none;font:700 calc(18px * var(--fz,1))/1 var(--font);letter-spacing:.02em;color:rgba(255,255,255,.78);cursor:pointer;transition:color var(--d3) var(--out)}
+.cam-modes button.on{color:#FFB04A;cursor:default}
+/* 타임랩스 셔터: 흰 고리 안 빨간 네모(마치기) + 둘레 눈금이 12초에 한 바퀴. 들어올 때 흰 원이 빨간 네모로 줄어든다 */
+.cam-shutter.tl i{width:30px;height:30px;border-radius:8px;background:#FF3B30;transition:width .45s var(--spring-c),height .45s var(--spring-c),border-radius .45s var(--spring-c),background-color .3s var(--out),scale .5s var(--spring-c)}
+@starting-style{.cam-shutter.tl i{width:60px;height:60px;border-radius:30px;background:#fff}}
+.cam-shutter.tl::before{content:'';position:absolute;inset:-13px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,.92) 0 1.6deg,transparent 1.6deg 12deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));animation:tlDial 12s linear infinite}
+@keyframes tlDial{to{rotate:360deg}}
+.s.cam-s .chip.cam-time{background:rgba(229,64,47,.88);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 18px}
+.chip.cam-time .num{font-weight:300;font-size:calc(24px * var(--fz,1));letter-spacing:.02em}
+/* 타임랩스 결과(D-34): 16 : 9 영상 하나가 주인공 */
+.tlv{flex:1;display:flex;align-items:center;justify-content:center}
+.tlv .photo{width:640px;height:360px;background:#2A1C12}
+.tlv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scr:is([data-fs="2"],[data-fs="3"]) .tlv .photo{width:600px;height:338px}
+.cam-pause{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;background:rgba(12,12,14,.46);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2)}
+.cam-pause .h1{color:#fff}
+.cam-pause-ic{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.cam-pause-ic .ic{width:44px;height:44px;color:#fff}
+/* 찍은 사진 넘기기(D-34): 사진이 옆으로 밀려나고 다음 사진이 들어온다. 처음 · 마지막에서는 그쪽 버튼이 쉰다 */
+.gal .photo>img+img{position:absolute;inset:0}
+.gal .lbl[aria-disabled=true]{opacity:.32;pointer-events:none}
+.gal .lbl{transition:opacity var(--d3) var(--out)}
+
+/* ── 영상 편지 ── */
+.s.full{padding:0;background:#0F0F12;color:#fff}
+.s.full::before,.s.full::after{display:none}
+.vid{flex:1;position:relative;overflow:hidden;background:radial-gradient(90% 120% at 50% 40%,#FFB35A 0%,#F98A2E 30%,#C8541A 62%,#3A1A10 100%)}
+.vid>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.06) translate(-1%,1%)}}
+.vid-tag{position:absolute;top:24px;left:28px;display:flex;align-items:center;gap:10px;font:600 calc(18px * var(--fz,1))/calc(24px * var(--fz,1)) var(--font);background:rgba(20,20,22,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:10px 18px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.vid-tag .ic{width:20px;height:20px}
+.vsub{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:900px;text-align:center;font:600 calc(24px * var(--fz,1))/calc(34px * var(--fz,1)) var(--font);letter-spacing:-.02em;
+  background:rgba(20,20,22,.5);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:14px 30px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.vbar{flex:none;height:112px;display:flex;align-items:center;gap:24px;padding:0 32px;background:#0F0F12}
+.prog{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.prog i{display:block;width:100%;height:100%;border-radius:4px;translate:-100% 0;background:linear-gradient(90deg,#FFB27A,#FF5A1A)}
+.prog i.run{animation:prog 12s linear forwards}
+.prog i.half{translate:-50% 0}
+.prog i.full{translate:0 0}
+.vbar .b-weak{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.vbar .b-brand{background:#fff;color:var(--ink)}
+.vdone{position:absolute;inset:0;background:rgba(15,15,18,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.vdone .p{color:rgba(255,255,255,.78)}
+
+/* ── 사진 바뀜 ── */
+.swap{display:flex;align-items:center;gap:24px;justify-content:center}
+.swap>.ic{width:40px;height:40px;color:var(--ink-3)}
+
+/* ── 설정: 유리 원 버튼 · 둥근 막대 · 스위치 ── */
+.qp{display:flex;align-items:center;gap:32px;margin-top:32px}
+.qbtn{width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 calc(18px * var(--fz,1))/calc(24px * var(--fz,1)) var(--font);color:var(--ink-2);
+  background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),var(--lift);transition:transform .5s var(--spring-c)}
+.qbtn:active{transform:scale(var(--ps,.95))}
+.qbtn .ic{width:44px;height:44px;color:var(--ink)}
+.lv{display:flex;gap:12px;align-items:flex-end;height:176px}
+.lv i{width:58px;border-radius:20px;background:var(--well);transition:background-color var(--d3) var(--io)}
+.lv i:nth-child(1){height:56px}.lv i:nth-child(2){height:86px}.lv i:nth-child(3){height:116px}.lv i:nth-child(4){height:146px}.lv i:nth-child(5){height:176px}
+.lv i.on{background:linear-gradient(180deg,#FFB27A,#FF5A1A);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 12px 20px -10px rgba(255,90,26,.6)}
+.sw-grid{display:flex;flex-direction:column;gap:16px;width:100%;margin-top:24px}
+.swc{width:100%;display:flex;align-items:center;gap:20px;padding:16px 20px 16px 16px;text-align:left;cursor:pointer;border-radius:var(--r-l);transition:transform .5s var(--spring-c)}
+.swc:active{transform:scale(var(--ps,.98))}
+.swc .hero{--s:56px}
+:is(.info-card,.swc) .hero{border-radius:30%;background:var(--flat,#F2731B)!important;box-shadow:none}
+:is(.info-card,.swc) .hero>.ic{width:52%;height:52%;filter:none}
+[data-tone=orange]{--flat:#F2731B}[data-tone=yellow]{--flat:#D47B00}[data-tone=green]{--flat:#34C759}[data-tone=blue]{--flat:#2F80ED}[data-tone=purple]{--flat:#6C63E8}[data-tone=pink]{--flat:#EC4E8A}
+.swc .hero::after{display:none}
+.swc .t{flex:1;display:flex;align-items:baseline;gap:16px}
+.swc .t b{font:600 calc(24px * var(--fz,1))/calc(32px * var(--fz,1)) var(--font);letter-spacing:-.02em}
+.swc .t span{white-space:nowrap;font:600 calc(18px * var(--fz,1))/calc(24px * var(--fz,1)) var(--font);color:#1E7A43}
+.scr[data-theme=dark] .swc .t span{color:#5FD08A}
+.swc .t span::before{content:'켜져 있어요'}
+.swc.off .t span{color:var(--ink-3)}
+.swc.off .t span::before{content:'꺼져 있어요'}
+.sw{width:104px;height:60px;border-radius:999px;position:relative;flex:none;background:#34C759;box-shadow:inset 0 1px 2px rgba(0,0,0,.12);transition:background-color var(--d4) var(--out)}
+.sw::after{content:'';position:absolute;top:6px;left:6px;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2);
+  translate:44px 0;transform-origin:100% 50%;transition:translate var(--d4) var(--out),scale var(--d3) var(--out)}
+.swc.off .sw::after{transform-origin:0 50%}
+.swc:active .sw::after{scale:1.16 1}
+.swc.off .sw{background:rgba(20,20,30,.14)}
+.swc.off .sw::after{translate:0 0}
+
+/* ── 기다리는 표시 ── */
+.spin{width:28px;height:28px;border-radius:50%;border:4px solid rgba(20,20,30,.12);border-top-color:var(--orange);animation:spin .7s linear infinite}
+.qr{background:#fff;border-radius:var(--r-l);padding:24px;cursor:pointer;box-shadow:var(--lift);transition:transform var(--d3) var(--out)}
+.qr:active,div[data-go]:active>.av-wrap{transform:scale(.98)}
+.qr svg{display:block;width:232px;height:232px}
+
+/* ════ 홈 바탕 번짐 ════ 글자를 가리지 않게 옅게. 오른쪽 유리 카드 뒤로 주황 · 라벤더가 비친다. 아주 천천히 흐른다 */
+.orbs{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.orb{position:absolute;display:block;border-radius:50%;animation:drift 16s ease-in-out infinite alternate}
+.orbs.home .o1{width:640px;height:640px;left:430px;top:-220px;background:radial-gradient(closest-side,rgba(255,132,52,.42),rgba(255,176,120,.18) 52%,transparent)}
+.orbs.home .o2{width:560px;height:560px;left:660px;top:220px;animation-duration:21s;animation-direction:alternate-reverse;background:radial-gradient(closest-side,rgba(120,128,240,.32),rgba(185,187,247,.14) 52%,transparent)}
+.orbs.home .o3{width:520px;height:520px;left:300px;top:300px;animation-duration:13s;background:radial-gradient(closest-side,rgba(255,160,100,.34),rgba(255,190,150,.12) 55%,transparent)}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(56px,-34px) scale(1.12)}100%{transform:translate(-36px,42px) scale(.94)}}
+@keyframes hue{from{filter:hue-rotate(-7deg) saturate(1)}to{filter:hue-rotate(9deg) saturate(1.16)}}
+@keyframes flow{0%{transform:translate(-6%,4%) rotate(-9deg) scale(1)}50%{transform:translate(5%,-4%) rotate(7deg) scale(1.12)}100%{transform:translate(-2%,-6%) rotate(14deg) scale(1.05)}}
+
+/* ════ 이음 얼굴 v7 ════
+   눈 둘만으로 표정을 짓는다. 덧 구슬 · 볼은 없다.
+   눈 = 기초 도형의 그라데이션 구슬 (레퍼런스: 맞닿은 두 주황 구슬). 진한 곳(빛 자리)이 한쪽에 몰려 있어서
+   그쪽 테두리는 또렷하고, 반대쪽은 맑은 색을 지나 바탕으로 사라진다. 그래서 빛 자리가 곧 시선이자 눈꺼풀이다:
+   위로 몰리면 위 테두리만 남아 웃는 눈(⌒), 아래로 몰리면 내리깐 눈, 옆으로 몰리면 그쪽을 본다.
+   그 위에 모양(원 · 타원 · 반달 · 두 눈 크기 차이) · 감정 색 · 눈 안의 빛 고리(레퍼런스: 오로라 고리) · 눈 안에서 움직이는 빛 · 지나간 자리 잔상을 얹는다.
+   색 · 빛 자리 · 고리는 등록한 사용자 속성이라 표정이 바뀔 때 그라데이션 자체가 이어져 바뀐다. 모양은 스프링으로 살짝 튕기며 자리 잡는다. */
+@property --c1{syntax:'<color>';inherits:true;initial-value:#F0500C}
+@property --c2{syntax:'<color>';inherits:true;initial-value:#FF8A3D}
+@property --c3{syntax:'<color>';inherits:true;initial-value:rgba(255,200,165,.55)}
+@property --c4{syntax:'<color>';inherits:true;initial-value:rgba(255,255,255,0)}
+@property --gx{syntax:'<percentage>';inherits:true;initial-value:68%}
+@property --gxr{syntax:'<percentage>';inherits:true;initial-value:32%}
+@property --gy{syntax:'<percentage>';inherits:true;initial-value:76%}
+@property --dgy{syntax:'<percentage>';inherits:true;initial-value:0%}
+@property --p2{syntax:'<percentage>';inherits:true;initial-value:34%}
+@property --p3{syntax:'<percentage>';inherits:true;initial-value:62%}
+@property --p4{syntax:'<percentage>';inherits:true;initial-value:88%}
+@property --q{syntax:'<percentage>';inherits:true;initial-value:60%}
+@property --ga{syntax:'<percentage>';inherits:true;initial-value:22%}
+.iface{
+  --e:124px;--lxp:31.67%;--rxp:68.33%;--yp:50%;--k:1;--gk:1;
+  --dome:50% 50% 20% 20% / 100% 100% 20% 20%;--bowl:20% 20% 50% 50% / 20% 20% 100% 100%;
+  --lx:0%;--ly:0%;--lr:0deg;--lsx:1;--lsy:1;--lrad:50%;
+  --rx:0%;--ry:0%;--rr:0deg;--rsx:1;--rsy:1;--rrad:50%;
+  --b:.6px;--o:1;--tilt:0deg;--ex:0;--ec:rgba(255,138,61,0);--ec2:rgba(255,138,61,0);
+  position:relative;width:520px;height:260px;flex:none;
+  transition:--c1 .7s var(--io),--c2 .7s var(--io),--c3 .7s var(--io),--c4 .7s var(--io),--gx .7s var(--io),--gxr .7s var(--io),--gy .7s var(--io),--dgy .7s var(--io),
+    --p2 .7s var(--io),--p3 .7s var(--io),--p4 .7s var(--io),--q .7s var(--io),--ga .7s var(--io)}
+.iface.mid{width:400px;height:200px;--e:96px;--k:.8}
+.iface.big{width:600px;height:300px;--e:144px;--k:1.1}
+/* 뒤에 번지는 빛: 눈 색과 같이 바뀐다 */
+.iface .glow{position:absolute;left:50%;top:var(--yp);width:120%;aspect-ratio:2;translate:-50% -50%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--c2) calc(var(--ga) * var(--gk)),transparent),transparent);transition:opacity .9s var(--out)}
+.iface .pair{position:absolute;inset:0;rotate:var(--tilt);animation:breathe 3.6s ease-in-out infinite alternate;transition:rotate .9s var(--spring),translate .9s var(--spring)}
+/* 눈을 잡아끄는 동안은 손을 바로 따라오고(지연 없음), 놓으면 위 스프링으로 튕기며 돌아온다 */
+.iface.held .pair{transition:none}
+.s.cmp:has(.iface.held){cursor:grabbing}
+.iface .eye{position:absolute;top:calc(var(--yp) - var(--e) / 2);width:var(--e);height:var(--e);opacity:var(--o);
+  filter:blur(calc(var(--e) * .05 + var(--b) * var(--k))) drop-shadow(calc(var(--ex) * var(--e)) 0 0 var(--ec)) drop-shadow(calc(var(--ex) * var(--e) * 2) 0 0 var(--ec2));
+  transition:transform .9s var(--spring),border-radius .9s var(--spring),filter .6s var(--io),opacity .6s var(--io)}
+.iface .eye.l{--hx:var(--gx);--hy:var(--gy);left:calc(var(--lxp) - var(--e) / 2);border-radius:var(--lrad);transform:translate(var(--lx),var(--ly)) rotate(var(--lr)) scale(var(--lsx),var(--lsy))}
+.iface .eye.r{--hx:var(--gxr);--hy:calc(var(--gy) + var(--dgy));left:calc(var(--rxp) - var(--e) / 2);border-radius:var(--rrad);transform:translate(var(--rx),var(--ry)) rotate(var(--rr)) scale(var(--rsx),var(--rsy))}
+/* 눈은 두 겹: ::before = 둥근 빛 구슬(늘 쓰는 눈), ::after = 가끔 바뀌는 눈 모양(> < 찡그림 · 하트 · 별). 둘 다 같은 빛 자리 그라데이션이고, 눈 전체의 흐림이 두 겹에 같이 걸려 가장자리가 부드럽다.
+   --fill(구슬) · --alt(모양)를 0 ~ 1로 바꾸면 0.4초에 걸쳐 서로 스민다 */
+.iface{--fill:1;--alt:0;--lshp:circle(50%);--rshp:circle(50%);--heart:polygon(50% 27%,50.2% 25.6%,51.4% 21.9%,54.3% 17%,59.3% 12.1%,66.3% 8.8%,74.4% 8%,82.5% 10.1%,89.6% 14.9%,94.3% 21.8%,96% 29.7%,94.3% 38%,89.6% 45.9%,82.5% 53.4%,74.4% 60.5%,66.3% 67.1%,59.3% 73.4%,54.3% 78.9%,51.4% 83.5%,50.2% 86.4%,50% 87.5%,49.8% 86.4%,48.6% 83.5%,45.7% 78.9%,40.7% 73.4%,33.7% 67.1%,25.6% 60.5%,17.5% 53.4%,10.4% 45.9%,5.7% 38%,4% 29.7%,5.7% 21.8%,10.4% 14.9%,17.5% 10.1%,25.6% 8%,33.7% 8.8%,40.7% 12.1%,45.7% 17%,48.6% 21.9%,49.8% 25.6%);--star:polygon(50% 0%,62% 34%,100% 50%,62% 66%,50% 100%,38% 66%,0% 50%,38% 34%);--chevR:polygon(8% 10%,32% 10%,92% 50%,32% 90%,8% 90%,62% 50%);--chevL:polygon(92% 10%,68% 10%,8% 50%,68% 90%,92% 90%,38% 50%)}
+.iface .eye::before,.iface .eye::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .4s var(--io)}
+.iface .eye::before{border-radius:inherit;opacity:var(--fill);
+  background:
+    radial-gradient(circle at 50% 50%,transparent calc(var(--q) - 14%),var(--c4) var(--q),transparent calc(var(--q) + 10%)),
+    radial-gradient(circle at var(--hx) var(--hy),var(--c1) 0%,color-mix(in oklab,var(--c1) 55%,var(--c2)) calc(var(--p2) * .55),var(--c2) var(--p2),color-mix(in oklab,var(--c2) 50%,var(--c3)) calc((var(--p2) + var(--p3)) / 2),var(--c3) var(--p3),color-mix(in oklab,var(--c3) 40%,transparent) calc((var(--p3) + var(--p4)) / 2),transparent var(--p4));}
+.iface .eye::after{opacity:var(--alt);background:radial-gradient(circle at var(--hx) var(--hy),var(--c1) 0%,var(--c2) 58%,color-mix(in oklab,var(--c2) 55%,var(--c3)) 100%)}
+.iface .eye.l::after{clip-path:var(--lshp)}
+.iface .eye.r::after{clip-path:var(--rshp)}
+/* 모이기: 흩어진 큰 구슬이 눈 자리로 모이며 초점이 맞는다 (부를 때만이라 길게). 홈 카드 안에서는 모이지 않는다 */
+@starting-style{
+  .s.on .iface .eye.l{transform:translate(-70%,85%) scale(1.7);filter:blur(30px) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);opacity:.8}
+  .s.on .iface .eye.r{transform:translate(45%,-35%) scale(2.7);filter:blur(40px) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);opacity:.8}
+  .s.on .iface .glow{opacity:0}
+  .s.home.on .iface .eye.l,.s.home.on .iface .eye.r{transform:none;filter:none;opacity:1}
+}
+/* 표정: 빛 자리(시선 · 눈꺼풀) + 모양 + 색 + 고리 */
+/* 기본: 따뜻한 주황, 빛 자리가 두 눈 사이 아래쪽에 모여 서로 마주 본다 (레퍼런스 그대로) */
+.iface[data-x=listen]{--c1:#FFF8F2;--c2:#FFD3AE;--c3:#FF6E22;--gx:50%;--gxr:50%;--gy:50%;--p2:34%;--p3:64%;--p4:72%;--lsx:1.08;--lsy:1.08;--rsx:1.08;--rsy:1.08;--ga:30%}
+.iface[data-x=lookL]{--gx:20%;--gxr:20%;--gy:54%;--p4:78%;--lx:-24%;--ly:4%;--rx:-24%;--ry:4%;--rsx:.88;--rsy:.88;--ex:.12;--ec:rgba(255,138,61,.26);--ec2:rgba(255,138,61,.1)}
+.iface[data-x=lookR]{--gx:80%;--gxr:80%;--gy:54%;--p4:78%;--lx:24%;--ly:4%;--rx:24%;--ry:4%;--lsx:.88;--lsy:.88;--ex:-.12;--ec:rgba(255,138,61,.26);--ec2:rgba(255,138,61,.1)}
+.iface[data-x=hello]{--c1:#FF7400;--c2:#FFB22E;--c3:rgba(255,226,150,.6);--gx:50%;--gxr:50%;--gy:12%;--p2:26%;--p3:52%;--p4:80%;--lrad:var(--dome);--rrad:var(--dome);--lsx:1.12;--lsy:.64;--rsx:1.12;--rsy:.64;--ly:-10%;--ry:-10%;--ga:30%}
+.iface[data-x=smile]{--c1:#F2560E;--c2:#FF9452;--c3:rgba(255,210,180,.6);--gx:50%;--gxr:50%;--gy:14%;--p2:28%;--p3:54%;--p4:80%;--lrad:var(--dome);--rrad:var(--dome);--lsx:1.18;--lsy:.52;--rsx:1.18;--rsy:.52;--ly:-6%;--ry:-6%}
+.iface[data-x=glad]{--c1:#FF6410;--c2:#FFA548;--c3:rgba(255,216,172,.6);--gy:18%;--p2:24%;--p3:50%;--p4:80%;--lrad:var(--dome);--rrad:var(--dome);--lsx:1.06;--lsy:.74;--rsx:1.06;--rsy:.74;--ly:-12%;--ry:-12%;--ga:30%}
+.iface[data-x=shy]{--c1:#F23A6A;--c2:#FF8AA2;--c3:rgba(255,200,212,.55);--gx:58%;--gxr:42%;--gy:88%;--p4:80%;--lsx:.8;--lsy:.8;--rsx:.8;--rsy:.8;--lx:12%;--ly:16%;--rx:-12%;--ry:16%;--o:.92;--tilt:-4deg}
+.iface[data-x=love]{--c1:#F0245E;--c2:#FF6F98;--c3:rgba(255,190,210,.6);--c4:rgba(255,150,185,.6);--q:64%;--gx:50%;--gxr:50%;--gy:56%;--p4:86%;--lsx:1.06;--lsy:1.06;--rsx:1.06;--rsy:1.06;--ga:34%}
+.iface[data-x=sparkle]{--c1:#FF6A00;--c2:#FFC23A;--c3:rgba(255,236,170,.65);--gx:50%;--gxr:50%;--gy:50%;--p2:28%;--p3:56%;--p4:76%;--lsx:1.06;--lsy:1.06;--rsx:1.06;--rsy:1.06;--ga:24%}
+.iface[data-x=wow]{--c1:#FFF7E2;--c2:#FFB42E;--c3:rgba(255,118,24,.78);--gx:50%;--gxr:50%;--gy:46%;--p2:16%;--p3:58%;--p4:72%;--lsx:1.24;--lsy:1.24;--rsx:1.24;--rsy:1.24;--ly:-6%;--ry:-6%;--ga:30%}
+.iface[data-x=speak]{--c1:#F04E10;--c2:#FF9446;--c3:rgba(255,214,180,.6);--gx:50%;--gxr:50%;--gy:62%;--ga:30%}
+.iface[data-x=calm]{--c1:#EE6A2A;--c2:#F6A585;--c3:rgba(208,200,246,.6);--gx:50%;--gxr:50%;--gy:52%;--lsx:1.16;--lsy:.36;--rsx:1.16;--rsy:.36;--ly:8%;--ry:8%;--b:1.2px;--o:.92}
+/* 생각 중: 두 눈을 살짝 가늘게 뜨고, 빛 자리가 가운데 높이에서 좌우로 천천히 오간다(예전에는 위로 치켜뜬 듯 보여 무서웠다) */
+.iface[data-x=think]{--c1:#F2701A;--c2:#FFB27A;--c3:rgba(205,196,248,.6);--gx:34%;--gxr:34%;--gy:60%;--lsx:1.04;--lsy:.78;--rsx:1.04;--rsy:.78;--ly:4%;--ry:4%;--tilt:-3deg}
+.iface[data-x=sleepy]{--c1:#6C5FEA;--c2:#A69CF5;--c3:rgba(228,222,252,.5);--gx:50%;--gxr:50%;--gy:90%;--p4:80%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:1.1;--lsy:.36;--rsx:1.1;--rsy:.36;--ly:22%;--ry:22%;--b:2px;--o:.8;--ga:16%}
+.iface[data-x=worry]{--c1:#3F63EA;--c2:#8AA2F5;--c3:rgba(214,224,252,.55);--gx:66%;--gxr:34%;--gy:58%;--lsx:1.04;--lsy:.56;--rsx:1.04;--rsy:.56;--lr:-14deg;--rr:14deg;--b:1px}
+.iface[data-x=sad]{--c1:#3E5FE4;--c2:#8EA4F3;--c3:rgba(217,225,250,.5);--gx:50%;--gxr:50%;--gy:88%;--p4:80%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:.86;--lsy:.62;--rsx:.86;--rsy:.62;--ly:18%;--ry:18%;--lr:-12deg;--rr:12deg;--b:1.2px;--o:.84;--ga:14%}
+.iface[data-x=wink]{--gx:58%;--gxr:50%;--gy:40%;--dgy:-30%;--rsx:1.16;--rsy:.14;--rrad:var(--dome)}
+/* 궁금해요: 맞닿은 두 구슬처럼 한쪽 눈은 크고 한쪽은 작게, 빛 자리는 서로를 향하고 고개를 살짝 기울인다 */
+.iface[data-x=curious]{--gx:70%;--gy:54%;--gxr:30%;--dgy:0%;--lx:4%;--ly:2%;--lsx:1.14;--lsy:1.14;--rx:-6%;--ry:4%;--rsx:.8;--rsy:.8;--tilt:-6deg}
+/* 살아 있는 움직임: 숨쉬기 · 듣는 동안 빠르게 · 두근 · 통통 · 말할 때 음절마다 눌림 · 가끔 깜빡임.
+   눈 안에서 빛도 움직인다: 생각할 때 빛이 눈 안을 돈다 · 신날 때 빛 고리가 퍼진다 · 뿌듯할 때 빛이 가로로 스친다 · 수줍을 때 내리깔았다 살짝 올려 본다 */
+.iface[data-x=listen] .pair{animation:listenPulse 1.2s ease-in-out infinite alternate}
+.iface[data-x=love] .pair{animation:beat 1.3s ease-in-out infinite}
+.iface:is([data-x=hello],[data-x=sparkle]) .pair{animation:hop 1.2s var(--io) infinite}
+.iface[data-x=sleepy] .pair{animation:doze 5.6s ease-in-out infinite}
+.iface[data-x=sad] .pair{animation:sink 4.8s ease-in-out infinite alternate}
+.iface[data-x=speak] .eye{animation:talk 1.5s ease-in-out infinite}
+.iface[data-x=think] .eye{animation:orbit 3.4s ease-in-out infinite}
+.iface[data-x=sparkle] .eye{animation:ripple 1.2s var(--out) infinite}
+.iface[data-x=glad] .eye{animation:sweep 2.2s ease-in-out infinite alternate}
+.iface[data-x=shy] .eye{animation:peek 4.2s ease-in-out infinite}
+.iface:is([data-x=idle],[data-x=listen],[data-x=lookL],[data-x=lookR],[data-x=wow],[data-x=love],[data-x=curious]) .eye{animation:blink 5.2s 2.4s infinite}
+
+/* 들리는 말 한 줄 (D-17 말하기): 받아 적는 커서 */
+.heard{display:flex;flex-direction:column;align-items:center;gap:12px}
+.heard .wave{height:40px}
+.heard p{font-size:calc(36px * var(--fz,1));line-height:calc(46px * var(--fz,1));font-weight:500;color:var(--ink-2);letter-spacing:-.03em;text-wrap:balance}
+.caret{display:inline-block;width:3px;height:34px;margin-left:6px;vertical-align:-6px;border-radius:2px;background:var(--orange);animation:caret 1s steps(1) infinite}
+
+/* ── 교감 모드 (D-40): 기기를 쓰지 않을 때 늘 떠 있는 기본 화면. 화면 전체가 이음 얼굴이고, 표정 · 얼굴 자리 · 바탕 빛이 마음에 따라 함께 바뀐다 ──
+   새 표정 (레퍼런스: Vector 눈 표정표 · Solly · TomoTama): 모양은 둥근 구슬 · 반달(⌒) · 눈꺼풀 내린 그릇 모양만, 빛 자리(눈동자)는 위를 보지 않는다 */
+.iface[data-x=comfort]{--c1:#F0607A;--c2:#FFA48E;--c3:rgba(255,214,200,.6);--gx:50%;--gxr:50%;--gy:20%;--p2:26%;--p3:52%;--p4:80%;--lrad:var(--dome);--rrad:var(--dome);--lsx:1.12;--lsy:.58;--rsx:1.12;--rsy:.58;--ly:-4%;--ry:-4%;--lr:-7deg;--rr:7deg;--ga:30%}
+.iface[data-x=reassure]{--c1:#15997A;--c2:#7FD6B2;--c3:rgba(206,240,226,.6);--gx:50%;--gxr:50%;--gy:60%;--p2:30%;--p3:58%;--p4:82%;--lsx:.76;--lsy:1.12;--rsx:.76;--rsy:1.12;--ga:26%}
+.iface[data-x=bashful]{--c1:#FF3F78;--c2:#FF9DB8;--c3:rgba(255,210,224,.6);--gx:34%;--gxr:34%;--gy:80%;--p4:80%;--lsx:.92;--lsy:.92;--rsx:.92;--rsy:.92;--tilt:-8deg;--ga:34%}
+.iface[data-x=angry]{--c1:#E8401E;--c2:#FF8A52;--c3:rgba(255,200,170,.6);--gx:62%;--gxr:38%;--gy:70%;--p4:80%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:1.1;--lsy:.62;--rsx:1.1;--rsy:.62;--lr:16deg;--rr:-16deg;--ly:6%;--ry:6%;--ga:30%}
+.iface[data-x=empathy]{--c1:#8A5CE6;--c2:#E59AC8;--c3:rgba(244,218,240,.6);--gx:50%;--gxr:50%;--gy:70%;--p4:82%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:1.06;--lsy:.72;--rsx:1.06;--rsy:.72;--lr:-8deg;--rr:8deg;--ly:6%;--ry:6%;--ga:26%}
+.iface[data-x=touched]{--c1:#E8487E;--c2:#FF9EC0;--c3:rgba(232,214,250,.6);--c4:rgba(255,255,255,.8);--q:72%;--gx:50%;--gxr:50%;--gy:66%;--p2:30%;--p3:60%;--p4:84%;--lsx:1.1;--lsy:1.04;--rsx:1.1;--rsy:1.04;--lr:-6deg;--rr:6deg;--ga:34%}
+.iface[data-x=miss]{--c1:#5F66E0;--c2:#B3A6F0;--c3:rgba(232,222,250,.55);--gx:24%;--gxr:24%;--gy:72%;--p4:80%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:1.02;--lsy:.66;--rsx:1.02;--rsy:.66;--ly:8%;--ry:8%;--b:1px;--o:.92;--ga:20%}
+.iface[data-x=scared]{--c1:#F4F7FF;--c2:#9DB6F7;--c3:rgba(63,99,234,.8);--gx:50%;--gxr:50%;--gy:52%;--p2:16%;--p3:58%;--p4:72%;--lsx:.8;--lsy:.86;--rsx:.8;--rsy:.86;--ga:22%}
+.iface[data-x=bored]{--c1:#E0703A;--c2:#F2B79A;--c3:rgba(236,226,222,.55);--gx:50%;--gxr:50%;--gy:80%;--p4:80%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:1.12;--lsy:.44;--rsx:1.12;--rsy:.44;--ly:14%;--ry:14%;--b:1px;--o:.9;--ga:16%}
+.iface[data-x=sulky]{--c1:#F0504A;--c2:#FF9C88;--c3:rgba(255,214,204,.6);--gx:82%;--gxr:82%;--gy:62%;--p4:80%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:1.06;--lsy:.5;--rsx:.96;--rsy:.74;--lr:10deg;--rr:-4deg;--tilt:6deg;--ga:24%}
+.iface[data-x=fluster]{--c1:#FF5A2A;--c2:#FFC04A;--c3:rgba(255,230,180,.6);--gx:50%;--gxr:50%;--gy:56%;--p4:78%;--lsx:1.18;--lsy:1.18;--rsx:.72;--rsy:.72;--ry:6%;--tilt:4deg;--ga:26%}
+.iface[data-x=sleep]{--c1:#6C5FEA;--c2:#A69CF5;--c3:rgba(228,222,252,.5);--gx:50%;--gxr:50%;--gy:92%;--p4:80%;--lrad:var(--bowl);--rrad:var(--bowl);--lsx:1.1;--lsy:.14;--rsx:1.1;--rsy:.14;--ly:24%;--ry:24%;--b:2px;--o:.66;--ga:12%}
+.iface[data-x=peek]{--gx:50%;--gxr:50%;--gy:54%;--p4:78%}
+.iface[data-x=pet]{--c1:#FF5A3C;--c2:#FFAA7A;--c3:rgba(255,214,190,.6);--gx:50%;--gxr:50%;--gy:12%;--p2:24%;--p3:50%;--p4:80%;--lrad:var(--dome);--rrad:var(--dome);--lsx:1.16;--lsy:.4;--rsx:1.16;--rsy:.4;--ly:-4%;--ry:-4%;--ga:34%}
+/* 움직임: 위로는 천천히 흔들어 달래고 · 안심은 고개를 끄덕이고 · 공감은 응응 두 번 · 쑥스러우면 숨었다 빼꼼 · 화나면 흥 하고 떨고 · 깔깔은 몸을 흔들고 · 감동은 눈가 빛이 반짝 · 무서우면 바들바들 · 삐지면 슬쩍 돌아보고 · 당황하면 눈동자가 이리저리 */
+.iface[data-x=comfort] .pair{animation:rock 4.4s ease-in-out infinite}
+.iface:is([data-x=reassure],[data-x=empathy]) .pair{animation:nod 2.6s ease-in-out infinite}
+.iface[data-x=bashful] .pair{animation:duck 3.8s var(--io) .9s infinite}
+.iface[data-x=angry] .pair{animation:huff 1.8s ease-in-out infinite}
+.iface[data-x=laugh] .pair{animation:giggle .52s ease-in-out infinite alternate}
+.iface[data-x=touched] .pair{animation:wobble 2.8s ease-in-out infinite}
+.iface[data-x=touched] .eye{animation:glisten 2.2s ease-in-out infinite alternate}
+.iface[data-x=miss] .pair{animation:longing 6s ease-in-out infinite alternate}
+.iface[data-x=scared] .pair{animation:tremble .16s linear infinite alternate}
+.iface[data-x=bored] .pair{animation:sink 5s ease-in-out infinite alternate}
+.iface[data-x=bored] .eye{animation:sweep 4.6s ease-in-out infinite alternate}
+.iface[data-x=sulky] .eye{animation:glance 4.2s ease-in-out infinite}
+.iface[data-x=fluster] .pair{animation:hop .9s var(--io) infinite}
+.iface[data-x=fluster] .eye{animation:dart 1.1s steps(1) infinite}
+.iface[data-x=sleep] .pair{animation:doze 6.4s ease-in-out infinite}
+.iface[data-x=peek] .pair{animation:rise 4.8s var(--io) infinite}
+.iface[data-x=pet] .pair{animation:nuzzle 1.4s ease-in-out infinite alternate}
+.iface:is([data-x=reassure],[data-x=peek],[data-x=scared]) .eye{animation:blink 4.6s 1.6s infinite}
+@keyframes rock{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+@keyframes nod{0%,48%,100%{translate:0 0}12%,36%{translate:0 3%}24%{translate:0 .4%}}
+@keyframes duck{0%,100%{translate:0 0}36%,62%{translate:0 -20%}}
+@keyframes huff{0%,60%,100%{translate:0 0}66%{translate:-1.4% 0}72%{translate:1.4% 0}78%{translate:-1% 0}84%{translate:.6% 0}}
+@keyframes giggle{from{translate:0 0;rotate:-2.5deg}to{translate:0 -3%;rotate:2.5deg}}
+@keyframes wobble{0%,100%{scale:1}30%{scale:1.03 .98}60%{scale:.99 1.02}}
+@keyframes glisten{from{--c4:rgba(255,255,255,.3)}to{--c4:rgba(255,255,255,.95)}}
+@keyframes longing{from{translate:-1.5% 0}to{translate:1.5% 1%}}
+@keyframes tremble{from{translate:-.5% 0}to{translate:.5% .3%}}
+@keyframes glance{0%,55%,100%{--gx:82%;--gxr:82%}68%,82%{--gx:30%;--gxr:30%}}
+@keyframes dart{0%{--gx:28%;--gxr:28%}25%{--gx:72%;--gxr:72%}50%{--gx:40%;--gxr:40%}75%{--gx:66%;--gxr:66%}}
+@keyframes rise{0%,100%{translate:0 0}30%,70%{translate:0 -14%}}
+@keyframes nuzzle{from{rotate:-4deg}to{rotate:4deg}}
+
+/* ── 바뀌는 눈 모양 · 덧 요소 (2026-12-05 둘째, “원 말고도 요소가 있었으면”) ──
+   눈 모양은 가끔만 바뀐다: 찡그림(> <) · 깔깔(> <, 금빛) · 하트 눈 · 별 눈. 덧 요소도 같은 흐린 빛 결로, 마음이 클 때만 잠깐:
+   쑥스러움 · 하트 · 쓰다듬기 → 볼터치 / 화남 → 머리 위로 연기 / 슬픔 · 뭉클 → 눈물 / 당황 · 무서움 · 찡그림 · 걱정 → 땀 한 방울 / 잠 → Z / 하트 · 쓰다듬기 → 떠오르는 하트 / 반짝반짝 · 신남 · 깔깔 → 반짝이 */
+.iface[data-x=wince]{--c1:#E8401E;--c2:#FF9A5A;--c3:rgba(255,206,176,.6);--gx:50%;--gxr:50%;--gy:50%;--fill:0;--alt:1;--lshp:var(--chevR);--rshp:var(--chevL);--lsx:.86;--lsy:.74;--rsx:.86;--rsy:.74;--ga:26%}
+.iface[data-x=laugh]{--c1:#FF7A00;--c2:#FFD03A;--c3:rgba(255,240,170,.65);--gx:50%;--gxr:50%;--gy:44%;--fill:0;--alt:1;--lshp:var(--chevR);--rshp:var(--chevL);--lsx:.9;--lsy:.7;--rsx:.9;--rsy:.7;--ly:-4%;--ry:-4%;--ga:34%}
+.iface[data-x=heart]{--c1:#F0245E;--c2:#FF7FA4;--c3:rgba(255,196,214,.6);--gx:40%;--gxr:40%;--gy:38%;--fill:0;--alt:1;--lshp:var(--heart);--rshp:var(--heart);--lsx:1.06;--lsy:1.06;--rsx:1.06;--rsy:1.06;--ga:36%}
+.iface[data-x=starry]{--c1:#FF7A00;--c2:#FFC93A;--c3:rgba(255,236,170,.65);--gx:50%;--gxr:50%;--gy:50%;--fill:0;--alt:1;--lshp:var(--star);--rshp:var(--star);--lsx:1.14;--lsy:1.14;--rsx:1.14;--rsy:1.14;--ga:32%}
+.iface[data-x=wince] .pair{animation:tremble .2s linear infinite alternate}
+.iface[data-x=heart] .pair{animation:beat 1.3s ease-in-out infinite}
+.iface[data-x=starry] .pair{animation:hop 1.1s var(--io) infinite}
+.iface[data-x=starry] .eye{animation:spinStar 2.4s ease-in-out infinite}
+@keyframes spinStar{0%,100%{rotate:-8deg}50%{rotate:14deg}}
+
+.iface{--smoke:rgba(112,96,102,.44)}
+.scr[data-theme=dark] .iface{--smoke:rgba(240,232,236,.3)}
+.iface .fx{position:absolute;inset:0;pointer-events:none}
+.iface .fx>i{position:absolute;translate:-50% -50%;opacity:0;transition:opacity .5s var(--io)}
+/* 볼터치: 눈 바깥 아래에 번지는 분홍 빛 */
+.iface .fx .ck{width:calc(var(--e) * .62);height:calc(var(--e) * .3);top:calc(var(--yp) + var(--e) * (.56 + var(--cy, 0)));border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,84,130,.62),rgba(255,120,160,.28) 60%,transparent);filter:blur(calc(var(--e) * .04));transform:scale(.7);transition:opacity .6s var(--io),transform .8s var(--spring)}
+.iface .fx .ck.l{left:calc(var(--lxp) - var(--e) * .3)}
+.iface .fx .ck.r{left:calc(var(--rxp) + var(--e) * .3)}
+.iface[data-x=shy]{--cy:.16}
+.iface:is([data-x=bashful],[data-x=shy],[data-x=love],[data-x=heart],[data-x=pet],[data-x=laugh],[data-x=touched]) .fx .ck{opacity:1;transform:scale(1)}
+/* 연기: 두 눈 바로 위에서 뭉게뭉게 오르며 흩어진다 */
+.iface .fx .pf{width:calc(var(--e) * .5);aspect-ratio:1;top:calc(var(--yp) - var(--e) * .5);border-radius:50%;
+  background:radial-gradient(closest-side,var(--smoke),color-mix(in srgb,var(--smoke) 50%,transparent) 55%,transparent);filter:blur(calc(var(--e) * .05))}
+.iface .fx .pf.a{left:calc(var(--lxp) - var(--e) * .16);--sx:-40%}
+.iface .fx .pf.b{left:calc(var(--rxp) + var(--e) * .16);--sx:40%}
+.iface .fx .pf.c{left:calc(var(--lxp) + var(--e) * .2);top:calc(var(--yp) - var(--e) * .56);--sx:-15%}
+.iface[data-x=angry] .fx .pf{opacity:1;animation:puff 1.8s ease-out infinite}
+.iface[data-x=angry] .fx .pf.b{animation-delay:.6s}
+.iface[data-x=angry] .fx .pf.c{animation-delay:1.2s}
+@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translate(var(--sx),-130%) scale(1.8);opacity:0}}
+/* 눈물 · 땀: 물방울(위가 뾰족) */
+.iface .fx :is(.dr,.swt)::before{content:'';position:absolute;inset:0;border-radius:50% 0 50% 50%;rotate:-45deg;
+  background:radial-gradient(circle at 38% 62%,#fff,#D4E6FF 40%,#8DB2FF);filter:blur(.5px)}
+.iface .fx .dr{width:calc(var(--e) * .13);aspect-ratio:1;top:calc(var(--yp) + var(--e) * (.34 + var(--ty, 0)))}
+.iface .fx .dr.l{left:calc(var(--lxp) - var(--e) * .14)}
+.iface .fx .dr.r{left:calc(var(--rxp) + var(--e) * .14)}
+.iface[data-x=sad] .fx .dr{--ty:.12;opacity:1;animation:tear 2.6s ease-in infinite}
+.iface[data-x=sad] .fx .dr.r{animation-delay:1.3s}
+.iface[data-x=touched] .fx .dr.l{--ty:.1;opacity:1;animation:well 3.4s ease-in-out infinite}
+@keyframes tear{0%{transform:translateY(0) scale(.4);opacity:0}15%{transform:translateY(0) scale(1);opacity:1}75%{opacity:1}100%{transform:translateY(calc(var(--e) * .8)) scale(.9);opacity:0}}
+@keyframes well{0%,45%{transform:translateY(0) scale(.5);opacity:.7}70%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(calc(var(--e) * .5));opacity:0}}
+.iface .fx .swt{width:calc(var(--e) * .17);aspect-ratio:1;left:calc(var(--rxp) + var(--e) * .62);top:calc(var(--yp) - var(--e) * .44)}
+.iface:is([data-x=fluster],[data-x=scared],[data-x=wince],[data-x=worry]) .fx .swt{opacity:1;animation:sweat 2.4s ease-in infinite}
+@keyframes sweat{0%{transform:translateY(0) scale(.5);opacity:0}20%{transform:translateY(0) scale(1);opacity:1}80%{opacity:1}100%{transform:translateY(calc(var(--e) * .3));opacity:0}}
+/* Z: 잠든 눈 오른쪽 위로 하나씩 떠오른다 */
+.iface .fx .zz{left:calc(var(--rxp) + var(--e) * .5);top:calc(var(--yp) - var(--e) * .1);font:800 calc(var(--e) * var(--zs, .2))/1 'KoddiUD OnGothic','Pretendard Variable',Pretendard,sans-serif;color:var(--c1);filter:blur(.4px)}
+.iface .fx .zz::before{content:'z'}
+.iface .fx .zz.b{--zs:.27}
+.iface .fx .zz.c{--zs:.34}
+.iface[data-x=sleep] .fx .zz{opacity:1;animation:zz 3.6s ease-out infinite}
+.iface[data-x=sleep] .fx .zz.b{animation-delay:1.2s}
+.iface[data-x=sleep] .fx .zz.c{animation-delay:2.4s}
+@keyframes zz{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translate(calc(var(--e) * .55),calc(var(--e) * -.75)) rotate(-12deg) scale(1.1);opacity:0}}
+/* 하트: 얼굴 둘레에서 하나씩 떠올라 사라진다(눈 사이로는 지나가지 않는다) */
+.iface .fx .ht{width:calc(var(--e) * var(--hs, .2));aspect-ratio:1;clip-path:var(--heart);background:radial-gradient(circle at 40% 35%,#FFD3E0,#FF5C8A 55%,#E81E5A);filter:blur(.6px)}
+.iface .fx .ht.a{left:calc(var(--lxp) - var(--e) * .72);top:calc(var(--yp) + var(--e) * .05)}
+.iface .fx .ht.b{--hs:.16;--hr:-12deg;left:calc(var(--rxp) + var(--e) * .74);top:calc(var(--yp) - var(--e) * .05)}
+.iface .fx .ht.c{--hs:.24;--hdx:.3;--hdy:-.55;left:calc(var(--rxp) + var(--e) * .3);top:calc(var(--yp) - var(--e) * .75)}
+.iface:is([data-x=heart],[data-x=pet]) .fx .ht{opacity:1;animation:floatUp 3s ease-out infinite}
+.iface:is([data-x=heart],[data-x=pet]) .fx .ht.b{animation-delay:1s}
+.iface:is([data-x=heart],[data-x=pet]) .fx .ht.c{animation-delay:2s}
+@keyframes floatUp{0%{transform:translateY(0) scale(.4);opacity:0}20%{transform:translateY(-10%) scale(1);opacity:1}100%{transform:translate(calc(var(--e) * var(--hdx, 0)),calc(var(--e) * var(--hdy, -.9))) rotate(var(--hr,10deg)) scale(1.05);opacity:0}}
+/* 반짝이: 눈 둘레에서 돌며 반짝 */
+.iface .fx .sp{width:calc(var(--e) * var(--ss, .22));aspect-ratio:1;clip-path:var(--star);background:radial-gradient(circle,#fff 0%,#FFF1C2 30%,var(--c2) 70%,var(--c1))}
+.iface .fx .sp.a{left:calc(var(--lxp) - var(--e) * .64);top:calc(var(--yp) - var(--e) * .42)}
+.iface .fx .sp.b{--ss:.16;left:calc(var(--rxp) + var(--e) * .66);top:calc(var(--yp) - var(--e) * .3)}
+.iface .fx .sp.c{--ss:.26;left:calc(var(--rxp) + var(--e) * .58);top:calc(var(--yp) + var(--e) * .48)}
+.iface .fx .sp.d{--ss:.14;left:calc(var(--lxp) - var(--e) * .52);top:calc(var(--yp) + var(--e) * .52)}
+.iface:is([data-x=starry],[data-x=sparkle],[data-x=laugh]) .fx .sp{opacity:1;animation:twinkle 1.8s ease-in-out infinite}
+.iface:is([data-x=starry],[data-x=sparkle],[data-x=laugh]) .fx .sp.b{animation-delay:.45s}
+.iface:is([data-x=starry],[data-x=sparkle],[data-x=laugh]) .fx .sp.c{animation-delay:.9s}
+.iface:is([data-x=starry],[data-x=sparkle],[data-x=laugh]) .fx .sp.d{animation-delay:1.35s}
+@keyframes twinkle{0%,100%{transform:scale(.2) rotate(0deg);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+/* 반짝이 쫓기(혼자 있을 때): 반짝이 하나가 얼굴 앞을 왼쪽에서 오른쪽으로 날아가고, 눈동자가 따라가며 몸도 살짝 기운다(위로는 보지 않게 눈높이 아래로만 난다) */
+.iface[data-x=chase]{--gx:12%;--gxr:12%;--gy:62%}
+.iface[data-x=chase] .fx .sp.a{--ss:.26;left:50%;top:var(--yp);opacity:1;animation:fly 5.4s ease-in-out infinite}
+.iface[data-x=chase] .eye{animation:follow 5.4s ease-in-out infinite}
+.iface[data-x=chase] .pair{animation:lean 5.4s ease-in-out infinite}
+/* 날아가는 길은 두 눈 아래로 돌아간다(눈과 겹치지 않게) */
+@keyframes fly{0%{transform:translate(calc(var(--e) * -2.4),calc(var(--e) * .1)) scale(.6) rotate(0deg);opacity:0}10%{opacity:1}
+  15%{transform:translate(calc(var(--e) * -1.6),calc(var(--e) * .35)) scale(.9) rotate(60deg)}35%{transform:translate(calc(var(--e) * -.7),calc(var(--e) * .8)) scale(1) rotate(130deg)}
+  50%{transform:translate(0,calc(var(--e) * .62)) scale(.8) rotate(180deg)}65%{transform:translate(calc(var(--e) * .7),calc(var(--e) * .8)) scale(1) rotate(230deg)}
+  85%{transform:translate(calc(var(--e) * 1.6),calc(var(--e) * .35)) scale(.9) rotate(300deg);opacity:1}100%{transform:translate(calc(var(--e) * 2.4),calc(var(--e) * .1)) scale(.6) rotate(360deg);opacity:0}}
+@keyframes follow{0%{--gx:8%;--gxr:8%;--gy:56%}15%{--gx:18%;--gxr:18%;--gy:64%}35%{--gx:36%;--gxr:36%;--gy:80%}50%{--gx:50%;--gxr:50%;--gy:74%}65%{--gx:64%;--gxr:64%;--gy:80%}85%{--gx:82%;--gxr:82%;--gy:64%}100%{--gx:92%;--gxr:92%;--gy:56%}}
+@keyframes lean{0%{translate:-3% 0}55%{translate:0 1.5%}100%{translate:3% 0}}
+/* 흩어진 빛(쉬는 동안): 두 눈이 크고 흐린 빛 덩어리로 풀려 바탕을 천천히 떠돈다(자리는 JS가 7초마다 새로). 부르면 모여 다시 눈이 된다(.gather) */
+.iface[data-x=drift]{--c1:#FF7A2E;--c2:#FFB98A;--c3:rgba(210,200,248,.5);--gx:50%;--gxr:50%;--gy:50%;--p2:20%;--p3:52%;--p4:80%;
+  --lx:var(--dlx,-90%);--ly:var(--dly,50%);--rx:var(--drx,80%);--ry:var(--dry,-30%);--lsx:2.4;--lsy:2.4;--rsx:3.2;--rsy:3.2;--b:12px;--o:.5;--ga:0%}
+.iface[data-x=drift] .eye{transition:transform 7s var(--sine),border-radius 1s var(--out),filter 2.4s var(--io),opacity 2.4s var(--io)}
+.iface.snap,.iface.snap *{transition:none!important}
+.iface.gather .eye{transition:transform 1.6s cubic-bezier(.22,1,.36,1),border-radius 1.2s var(--out),filter 1.5s cubic-bezier(.22,1,.36,1),opacity 1s ease-out}
+.cmp:has(.iface[data-x=wince]){--m1:#FF8A6A;--m2:#FFC6A8;--m3:#C9D2F5}
+.cmp:has(.iface[data-x=heart]){--m1:#FF5F8E;--m2:#FFAE92;--m3:#F5BEE0}
+.cmp:has(.iface[data-x=starry]){--m1:#FFB020;--m2:#FFE38E;--m3:#FFA36A}
+.cmp .iface[data-x=heart]{--fs:1.08}
+.cmp .iface[data-x=starry]{--fy:-2%;--fs:1.06}
+@media (prefers-reduced-motion:reduce){
+  .iface .fx>i{animation:none!important}
+  .iface[data-x=drift] .eye,.iface.gather .eye{transition:filter .6s var(--io),opacity .6s var(--io)}
+}
+
+/* 바탕 빛: 마음 색 세 덩어리가 가장자리에서 천천히 흐르고(가운데는 맑게 비워 눈이 또렷하게), 표정이 바뀌면 1.6 ~ 2.4초에 걸쳐 색이 스며 바뀐다. 맨 위에 고운 노이즈 */
+@property --m1{syntax:'<color>';inherits:true;initial-value:#FFB27A}
+@property --m2{syntax:'<color>';inherits:true;initial-value:#FFD6B8}
+@property --m3{syntax:'<color>';inherits:true;initial-value:#C9CCF5}
+.scr:has(.s.cmp.on) .bgl{opacity:0}
+.s.cmp{padding:0;cursor:pointer;touch-action:none;--m1:#FFB27A;--m2:#FFD6B8;--m3:#C9CCF5;--say:color-mix(in oklab,var(--m1) 40%,#17131C);
+  transition:--m1 1.6s var(--io),--m2 2s var(--io),--m3 2.4s var(--io)}
+.scr[data-theme=dark] .s.cmp{--say:color-mix(in oklab,var(--m1) 42%,#fff)}
+.s.cmp::before,.s.cmp::after{display:none}
+.cmp .mood{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:.66}
+.scr[data-theme=dark] .cmp .mood{opacity:.5}
+.cmp .mood i{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--c),color-mix(in srgb,var(--c) 45%,transparent) 55%,transparent);animation:moodA 15s var(--sine) infinite alternate}
+.cmp .mood i:nth-child(1){--c:var(--m1);width:80%;left:-24%;bottom:-62%}
+.cmp .mood i:nth-child(2){--c:var(--m2);width:72%;right:-20%;top:-64%;animation-duration:18s;animation-delay:-6s}
+.cmp .mood i:nth-child(3){--c:var(--m3);width:58%;right:-16%;bottom:-52%;animation-duration:13s;animation-delay:-3s}
+.cmp .mood::after{content:'';position:absolute;inset:0;opacity:.34;mix-blend-mode:soft-light;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px}
+@keyframes moodA{from{transform:translate(-4%,3%) scale(1)}to{transform:translate(5%,-4%) scale(1.14)}}
+/* 마음 색: 표정을 따라간다 */
+.cmp:has(.iface:is([data-x=listen],[data-x=think])){--m1:#FF9A5C;--m2:#FFE0C8;--m3:#D4CCF7}
+.cmp:has(.iface:is([data-x=hello],[data-x=smile],[data-x=glad],[data-x=sparkle],[data-x=laugh],[data-x=wow])){--m1:#FFB020;--m2:#FFE38E;--m3:#FFA36A}
+.cmp:has(.iface[data-x=comfort]){--m1:#FF7F98;--m2:#FFC2A0;--m3:#F1C6EE}
+.cmp:has(.iface[data-x=reassure]){--m1:#5FC6EC;--m2:#94E2C0;--m3:#FFE0C0}
+.cmp:has(.iface:is([data-x=bashful],[data-x=shy])){--m1:#FF6F9C;--m2:#FFC0D2;--m3:#FFD5BC}
+.cmp:has(.iface:is([data-x=love],[data-x=pet])){--m1:#FF5F8E;--m2:#FFAE92;--m3:#F5BEE0}
+.cmp:has(.iface[data-x=touched]){--m1:#F089B8;--m2:#BDA8F5;--m3:#FFDCE8}
+.cmp:has(.iface[data-x=angry]){--m1:#FF4A2A;--m2:#FF9460;--m3:#FFC69A}
+.cmp:has(.iface[data-x=sulky]){--m1:#FF7A66;--m2:#FFC2B0;--m3:#EECADC}
+.cmp:has(.iface[data-x=empathy]){--m1:#A78CF2;--m2:#F2AACF;--m3:#FFD2C0}
+.cmp:has(.iface:is([data-x=worry],[data-x=sad],[data-x=scared])){--m1:#6E8FF0;--m2:#B2C6F7;--m3:#D8D2F5}
+.cmp:has(.iface[data-x=miss]){--m1:#7F7CEC;--m2:#CDB0F2;--m3:#F5C2D4}
+.cmp:has(.iface[data-x=fluster]){--m1:#FF7E3A;--m2:#FFD060;--m3:#FFB09A}
+.cmp:has(.iface[data-x=bored]){--m1:#E4B49C;--m2:#D9D4DC;--m3:#C9CFE4}
+.cmp:has(.iface:is([data-x=sleepy],[data-x=sleep])){--m1:#7466E8;--m2:#A398F0;--m3:#5566D4}
+
+/* 얼굴 자리: 화면 전체가 얼굴(대화 D-41과 같은 크기). 표정마다 자리 · 크기가 스프링으로 옮겨 간다 (교감 모드에서만) */
+.cmp .iface{position:absolute;inset:0;width:auto;height:auto;--e:196px;--lxp:36.5%;--rxp:63.5%;--yp:38%;--k:1.6;--gk:1.5;--fx:0%;--fy:0%;--fs:1;
+  transform:translate(var(--fx),var(--fy)) scale(var(--fs));
+  transition:--c1 .7s var(--io),--c2 .7s var(--io),--c3 .7s var(--io),--c4 .7s var(--io),--gx .7s var(--io),--gxr .7s var(--io),--gy .7s var(--io),--dgy .7s var(--io),
+    --p2 .7s var(--io),--p3 .7s var(--io),--p4 .7s var(--io),--q .7s var(--io),--ga .7s var(--io),transform 1.2s var(--spring),translate .5s var(--out)}
+.cmp .iface .glow{width:150%;aspect-ratio:1.6}
+.cmp .iface[data-x=lookL]{--fx:-7%}
+.cmp .iface[data-x=lookR]{--fx:7%}
+.cmp .iface[data-x=curious]{--fx:3%;--fy:-2%;--fs:1.04}
+.cmp .iface[data-x=smile]{--fs:1.04}
+.cmp .iface[data-x=peek]{--fx:-30%;--fy:54%;--fs:.66}
+.cmp .iface[data-x=bored]{--fy:9%;--fs:.94}
+.cmp .iface[data-x=bashful]{--fx:36%;--fy:-32%;--fs:.62}
+.cmp .iface[data-x=comfort]{--fy:3%;--fs:1.1}
+.cmp .iface:is([data-x=love],[data-x=pet],[data-x=touched]){--fs:1.08}
+.cmp .iface[data-x=angry]{--fs:1.06}
+.cmp .iface[data-x=miss]{--fx:-22%;--fy:3%;--fs:.86}
+.cmp .iface[data-x=sulky]{--fx:27%;--fs:.86}
+.cmp .iface[data-x=scared]{--fy:8%;--fs:.74}
+.cmp .iface[data-x=sleepy]{--fy:6%;--fs:.9}
+.cmp .iface[data-x=sleep]{--fy:10%;--fs:.82}
+/* 이음이 말하는 동안: 얼굴 전체가 음절마다 살짝 눌린다(표정 움직임은 그대로) */
+.cmp .iface.talking{animation:mouth .3s ease-in-out infinite alternate}
+@keyframes mouth{to{scale:1.012 .962}}
+
+/* 말: 어머님 말(들리는 대로 바로 받아 적음)은 Pretendard 24 · 회색, 이음 대답은 온고딕 36 · 지금 마음 색. 위아래 두 줄 자리는 늘 비워 두어 글이 들어와도 밀리지 않는다 */
+.cmp-top{position:absolute;left:48px;top:32px;opacity:0;transition:opacity .3s var(--out)}
+.cmp.listening .cmp-top{opacity:1}
+.cmp-talk{position:absolute;left:72px;right:72px;bottom:34px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s var(--out)}
+.cmp.chatting .cmp-talk{opacity:1}
+.cmp .you{min-height:calc(34px * var(--fz,1));display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%;
+  font:500 calc(24px * var(--fz,1))/calc(34px * var(--fz,1)) var(--font);letter-spacing:-.02em;color:var(--ink-2);transition:opacity .4s var(--out)}
+.cmp .you>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp .you .ic{font-size:calc(22px * var(--fz,1));color:var(--ink-3)}
+.cmp .you .caret{height:calc(26px * var(--fz,1));margin-left:2px;vertical-align:0;background:var(--ink-3)}
+.cmp.listening .you .ic{color:#FF3B30}
+.cmp.replied .you{opacity:.7}
+.cmp .ieum{min-height:calc(92px * var(--fz,1));margin:0;font:700 calc(36px * var(--fz,1))/calc(46px * var(--fz,1)) var(--font-title);letter-spacing:-.035em;color:var(--say);text-wrap:balance}
+.cmp .ieum span{display:inline-block;animation:wordIn .5s var(--out) both;animation-delay:calc(var(--i) * 80ms)}
+@keyframes wordIn{from{opacity:0;filter:blur(6px);translate:0 .2em}}
+.cmp-hint{position:absolute;left:0;right:0;bottom:40px;margin:0;text-align:center;font:500 calc(18px * var(--fz,1))/1.4 var(--font);color:var(--ink-3);transition:opacity .5s var(--out)}
+.cmp.chatting .cmp-hint,.cmp:has(.iface:is([data-x=peek],[data-x=sleep])) .cmp-hint{opacity:0}
+@media (prefers-reduced-motion:reduce){
+  .cmp .iface{transition-property:--c1,--c2,--c3,--c4,--gx,--gxr,--gy,--dgy,--p2,--p3,--p4,--q,--ga;transition-duration:.7s}
+  .cmp .mood i,.cmp .iface.talking{animation:none}
+  .cmp .ieum span{animation-name:fadeIn}
+}
+@keyframes fadeIn{from{opacity:0}}
+
+@keyframes rec{to{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@keyframes halo{0%{opacity:1;scale:1}100%{opacity:0;scale:1.12}}
+@keyframes nudge{20%{translate:-8px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
+@keyframes prog{to{translate:0 0}}
+@keyframes breathe{from{opacity:.9;scale:1}to{opacity:1;scale:1.025}}
+@keyframes listenPulse{from{opacity:.78;scale:.985}to{opacity:1;scale:1.04}}
+@keyframes beat{0%,44%,100%{scale:1}14%{scale:1.08}26%{scale:1.02}34%{scale:1.06}}
+@keyframes hop{0%,100%{translate:0 0}40%{translate:0 -4%}}
+@keyframes talk{0%,24%,52%,80%,100%{scale:1 1}12%{scale:1.04 .86}38%{scale:1.03 .9}66%{scale:1.05 .84}}
+@keyframes blink{0%,93%,100%{scale:1 1}96%{scale:1.04 .1}}
+@keyframes orbit{0%,100%{--gx:32%;--gxr:32%}50%{--gx:68%;--gxr:68%}}
+@keyframes ripple{0%{--q:14%;--c4:rgba(255,255,255,.9)}100%{--q:74%;--c4:rgba(255,255,255,0)}}
+@keyframes sweep{from{--gx:22%;--gxr:22%}to{--gx:78%;--gxr:78%}}
+@keyframes peek{0%,58%,100%{--gy:88%}72%,86%{--gy:52%}}
+@keyframes doze{0%,100%{translate:0 0;scale:1 1}50%{translate:0 4%;scale:1.02 .9}}
+@keyframes sink{from{translate:0 0}to{translate:0 4%}}
+@keyframes caret{50%{opacity:0}}
+/* 움직임 줄이기: 자리 이동과 반복 움직임은 끄고, 흐려졌다 나타나기와 색 바뀜은 남긴다 */
+@media (prefers-reduced-motion:reduce){
+  .scr{--from:0px}
+  @starting-style{.s.on .dlg,.s.on .bubble{scale:1}
+    .s.on .iface .eye.l,.s.on .iface .eye.r{transform:none;filter:none}}
+  .logo .w{animation:none;stroke-dashoffset:0}.slogan{animation:none}.slogan{opacity:1;filter:none;translate:none}
+  .cam-view,.s.snap :is(.cam-flash,.cam-focus,.cam-thumb img,.cam-shutter i),.cam-shutter.tl::before,
+  .r3>img,.pulse::before,.pulse::after,.neck-stage.a::before,.neck-stage.a::after,.spot::after,.chip.rec i,.wave.live i,.nudge,.orbs .orb,.iface .pair,.iface .eye,.caret,.s::before,
+  :is(.hero,.tile[class*=" tone-"],.tcard,.plan,.nt.t,.pt.time,.tbox.new)::before{animation:none!important}
+  .btn:active,.tile:active,.swc:active,.set:active,.qbtn:active,.pt:active,.gal .lbl:active .arrow{transform:none}
+  .sw,.sw::after{transition:none}
+  .vid>img,.ph-card>img,.bgl>i,.bgl>i::before,.pb .tap,.spin{animation:none}
+  .iface .eye{transition:filter .6s var(--io),opacity .6s var(--io)}
+  .iface .pair{transition:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .scr{--glass:rgba(255,255,255,.94);--frost:none}
+}
+@media (prefers-contrast:more){
+  .scr{--glass:#fff;--frost:none;--rim:inset 0 0 0 2px var(--ink)}
+}
+
+/* ════ 다크 모드 세부 ════ 흰 바탕을 전제로 한 곳만 */
+.scr[data-theme=dark] .b-brand{background:#F3F3F6;color:#141416;box-shadow:0 1px 1px rgba(255,255,255,.4) inset,0 18px 30px -14px rgba(0,0,0,.8)}
+.scr[data-theme=dark] .b-brand:active{background:#DCDCE2}
+.scr[data-theme=dark] .need:not(.ready){background:var(--well);color:var(--ink-3)}
+.scr[data-theme=dark] .need:not(.ready) .ic{background:rgba(255,255,255,.12)}
+.scr[data-theme=dark] :is(.tile .ok,.badge-ok.wait,.badge-ic){color:#141416}
+.scr[data-theme=dark] .dlg{background:rgba(28,28,34,.92)}
+.scr[data-theme=dark] .scrim{background:rgba(8,8,12,.42)}
+.scr[data-theme=dark] .bubble{background:rgba(250,250,252,.94);color:#141416}
+.scr[data-theme=dark] .bubble::after{border-top-color:rgba(250,250,252,.94)}
+.scr[data-theme=dark] .bubble.ar-r::after{border-top-color:transparent;border-left-color:rgba(250,250,252,.94)}
+.scr[data-theme=dark] .bubble .ic{color:var(--orange)}
+.scr[data-theme=dark] :is(.steps .bar i:not(.on),.swc.off .sw){background:rgba(255,255,255,.14)}
+.scr[data-theme=dark] .spin{border-color:rgba(255,255,255,.14);border-top-color:var(--orange)}
+.scr[data-theme=dark] .vis:has(.av[data-p=t]){--ta:rgba(255,150,70,.34);--tb:rgba(255,255,255,.03)}
+.scr[data-theme=dark] .vis:has(.av[data-p=j]){--ta:rgba(130,136,250,.34);--tb:rgba(255,255,255,.03)}
+.scr[data-theme=dark] .vis:has(.av[data-p=s]){--ta:rgba(90,200,200,.3);--tb:rgba(255,255,255,.03)}
+.scr[data-theme=dark] .vis:has(.av[data-p=c]){--ta:rgba(255,255,255,.14);--tb:rgba(255,255,255,.03)}
+.scr[data-theme=dark] .bgl>.b1{--img:url(img/bg-night.jpg)}
+/* 다크 바탕 (2026-12-02, 불씨가 할로윈 같다는 말에): 어둠 속 차가운 빛줄기(레퍼런스: grainient 어두운 그라데이션). 화면 대부분은 오른쪽 위에서 드는 남색 → 보라 빛(글이 놓이는 왼쪽은 어둡게), 홈은 좌우를 뒤집어 청록 → 파랑 → 보라 오로라가 시계 뒤로 휘어 든다. 귀퉁이에만 옅은 살구 */
+.scr[data-theme=dark] .bgl>.b2{--img:url(img/bg-night-home.jpg);scale:-1 1}
+.scr[data-theme=dark] .bgl>.b1{--veil:linear-gradient(90deg,rgba(11,11,15,.42),rgba(11,11,15,.2) 60%,rgba(11,11,15,.08))}
+.scr[data-theme=dark] .bgl>.b2{--veil:linear-gradient(90deg,rgba(11,11,15,.34),rgba(11,11,15,.06))}
+.scr[data-theme=dark] .bgl::after{opacity:.22;mix-blend-mode:overlay}
+.scr[data-theme=dark] .wave i.off{opacity:.22}
+/* 영어 (설정에서 언어를 고르면): 글꼴은 같고, 라틴 글자에 맞게 자간만 덜 조인다 */
+.scr[lang=en] :is(.h1,.h2,.quote,.tbox b,.pt.wide b,.tile .lbl.xl){letter-spacing:-.02em}
+.scr[lang=en] .swc .t span::before{content:'On'}
+.scr[lang=en] .swc.off .t span::before{content:'Off'}
+
+/* ── 프로토 셸 (화면 밖: 왼쪽 목록, 라벨, 주석) ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;background:#e6e3de;word-break:keep-all}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+.proto{display:grid;grid-template-columns:280px 1fr;height:100vh}
+.side{background:#fff;border-right:1px solid #d6d2cc;overflow:auto;padding:24px 18px 40px;font-size:calc(14px * var(--fz,1))}
+.brand{font-size:calc(18px * var(--fz,1));font-weight:800;line-height:1.35}
+.brand span{display:block;font-size:calc(13px * var(--fz,1));font-weight:500;color:#666}
+.side h3{font-size:calc(12px * var(--fz,1));font-weight:700;color:#666;margin:28px 0 8px;letter-spacing:.04em}
+.side .syslink{display:block;margin-top:14px;padding:9px 10px;border-radius:8px;background:#fff2ec;color:#b93901;font-weight:700;font-size:calc(13px * var(--fz,1));text-decoration:none}
+.tog{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:calc(13px * var(--fz,1));cursor:pointer}
+.flow{display:block;width:100%;padding:9px 10px;border-radius:8px;font-weight:600}
+.flow:hover,.lk:hover{background:#f3f3f3}
+.flow.on{background:#111;color:#fff}
+.flow-hint{display:none;font-size:calc(12.5px * var(--fz,1));line-height:1.55;color:#333;padding:8px 10px 12px}
+.flow.on+.flow-hint{display:block}
+.grp{font-size:calc(12px * var(--fz,1));color:#8a8a8a;margin:14px 0 4px}
+.lk{display:flex;gap:8px;width:100%;padding:6px 10px;border-radius:6px;font-size:calc(13.5px * var(--fz,1))}
+.lk b{font-weight:700;min-width:38px}
+.lk.on{background:#ebe7e1}
+.legend{margin-top:20px;font-size:calc(12px * var(--fz,1));color:#666;line-height:1.6}
+.stage-wrap{overflow:hidden;display:flex;align-items:center;justify-content:center}
+.stage{padding:24px 40px}
+.col{display:flex;flex-direction:column;align-items:center}
+.col-h{width:100%;margin-bottom:22px;text-align:center}
+.who{font-size:calc(15px * var(--fz,1));color:#666}
+.col-h .lbl{font-size:calc(26px * var(--fz,1));font-weight:800;margin-top:2px}
+.col-h .star{font-size:calc(20px * var(--fz,1));margin-left:6px}
+.col-f{width:100%;max-width:760px;min-height:132px;margin-top:22px;text-align:center}
+.note{font-size:calc(17px * var(--fz,1));line-height:1.5;color:#333}
+.states{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.states button{font-size:calc(14px * var(--fz,1));padding:6px 14px;border-radius:16px;border:1.5px solid #b4b4b4;background:#fff}
+.states button.on{background:#111;border-color:#111;color:#fff}
+.back{margin-top:12px;font-size:calc(14px * var(--fz,1));color:#666;text-decoration:underline;text-underline-offset:3px}
+/* 교감 모드 말 걸기 칸 (프로토타입 바깥 칸): 기기 화면 밖이라 기기 글꼴 규칙과 따로 */
+.talkbox{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
+.talkbox[hidden]{display:none}
+.tb-row{display:flex;gap:8px;width:100%;max-width:640px}
+.tb-row input{flex:1;min-width:0;height:48px;padding:0 20px;border-radius:24px;border:1.5px solid #c4c4cc;background:#fff;font-family:inherit;font-weight:500;font-size:calc(16px * var(--fz,1));color:#141416}
+.tb-row input::placeholder{color:#76767f}
+.tb-row input:focus{outline:none;border-color:#EE7A1E;box-shadow:0 0 0 4px rgba(238,122,30,.16)}
+.tb-row button{flex:none;height:48px;border:0;border-radius:24px;background:#141416;color:#fff;font-family:inherit;font-weight:700;font-size:calc(15px * var(--fz,1));cursor:pointer;transition:transform .16s var(--out,ease-out),background-color .2s}
+.tb-row button:active{transform:scale(.97)}
+.tb-row .mic{width:48px;display:grid;place-items:center}
+.tb-row .mic .ic{width:22px;height:22px}
+.tb-row .mic.on{background:#E5402F;box-shadow:0 0 0 6px rgba(229,64,47,.18)}
+.tb-row .send{padding:0 22px}
+.tries{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tries button{font-family:inherit;font-weight:500;font-size:calc(14px * var(--fz,1));padding:6px 14px;border-radius:16px;border:1.5px solid #c4c4cc;background:#fff;color:#141416;cursor:pointer;transition:transform .16s ease-out}
+.tries button:hover{border-color:#141416}
+.tries button:active{transform:scale(.97)}
+.tries .rest{border-style:dashed;color:#4A4A52}
+.mic-msg{margin:0;min-height:1em;font-size:calc(13px * var(--fz,1));color:#b93901}
+.rules{margin:6px 0 0 16px;list-style:disc;font-size:calc(12.5px * var(--fz,1));line-height:1.6;color:#333}
+.rules li{margin-bottom:4px}
+.hint .scr [data-go],.hint .scr [data-pick],.hint .scr [data-listen],.hint .scr [data-sw],.hint .scr [data-step],
+.flash [data-go],.flash [data-pick]{outline:3px dashed rgba(225,77,0,.7);outline-offset:4px}
+
+
+/* 목걸이 무대: 3D 렌더 사진(배경 없음)과 같은 자리에 크로마키 영상이 겹친다. 판 없이 */
+@property --fade{syntax:'<percentage>';inherits:true;initial-value:0%}
+.neck-stage{position:relative;width:312px;height:418px;flex:none;margin:-24px 0;--fade:0%}
+/* 그림자는 두지 않는다(크로마키 필터와 그림자 필터가 겹치면 영상 크기의 옅은 네모가 생기고, 사진만 그림자가 있으면 바뀌는 순간 티가 난다) */
+.neck-stage>img,.neck-stage>.film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.neck-stage>.film>video{display:block;width:100%;height:100%;object-fit:contain;filter:url(#chroma)}
+/* 정면 클로즈업은 끈이 위로 빠져나가므로 위쪽을 부드럽게 흐려 '잘린' 느낌 없이. 영상에서는 다가갈수록 같은 정도로 흐려진다 */
+.neck-stage.b>img{-webkit-mask:linear-gradient(transparent,#000 26%);mask:linear-gradient(transparent,#000 26%)}
+/* 영상은 사진보다 4% 작고 오른쪽으로 2% 어긋나게 만들어져서(양 끝 모두 같은 비율), 고정 보정으로 첫 · 끝 장면을 사진에 딱 맞춘다.
+   다가갈수록 위쪽이 정면 사진과 같은 만큼(26%) 흐려진다. 맨 위 2%는 영상 가장자리 줄이 보이지 않게 늘 가린다 */
+.neck-stage>.film{transform:translate(2%,.4%) scale(1.04);
+  -webkit-mask:linear-gradient(transparent 0,transparent 2%,#000 max(3%,var(--fade)));mask:linear-gradient(transparent 0,transparent 2%,#000 max(3%,var(--fade)))}
+.neck-stage.playing{--fade:26%;transition:--fade 1.5s cubic-bezier(.65,0,.35,1) .5s}
+.neck-stage.playing>img{visibility:hidden}
+/* 찾는 중: 목걸이 몸체를 중심으로 빛이 퍼진다(누르면 멈춤) */
+.neck-stage.a{cursor:pointer}
+.neck-stage.a::before,.neck-stage.a::after{content:'';position:absolute;left:48%;top:79%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;z-index:-1;
+  background:radial-gradient(closest-side,rgba(255,138,61,.36) 62%,transparent);animation:ring 2.6s var(--out) infinite;transition:opacity var(--d4) var(--out)}
+.neck-stage.a::after{animation-delay:1.3s}
+.neck-stage.playing::before,.neck-stage.playing::after{opacity:0}
+.neck-stage.a:active>img{scale:.98;transition:scale var(--d3) var(--out)}
+/* 이어지면: 몸체 오른쪽 아래에 초록 체크가 0.9배에서 나타난다 */
+.neck-stage .badge-ok{left:63%;top:79%;right:auto;bottom:auto;width:64px;height:64px;min-width:0;min-height:0;transition:opacity var(--d4) var(--out) .12s,scale var(--d5) var(--out) .12s}
+@starting-style{.s.on .neck-stage .badge-ok{opacity:0;scale:.9}}

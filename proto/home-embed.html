@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="ko" class="embed embed-home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이음 홈 하이파이</title>
+<!-- 글꼴을 미리 받아 첫 화면에서 다른 글꼴로 그렸다가 바뀌는 깜빡임을 줄인다 -->
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="kit/fonts/fonts.css">
+<link rel="preload" href="kit/fonts/KoddiUDOnGothic-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="kit/fonts/KoddiUDOnGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/home.css">
+<link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<!-- 목걸이 영상 크로마키: 초록이 셀수록 투명하게(알파 = 1.6R − 3.2G + 1.6B + 1.25 × 원래 알파), 가장자리 초록 기운은 조금 덜어 낸다.
+     1.25를 원래 알파에 곱해야 영상 위아래의 1px 빈칸(투명)이 검은 선으로 바뀌지 않는다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chroma" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  .15 .7 .15 0 0  0 0 1 0 0  1.6 -3.2 1.6 1.25 0"/></filter></svg>
+<div class="proto">
+<aside class="side">
+  <div class="brand">이음 홈 · 다솜이 화면<span>1024 × 600 · v8 리퀴드 글래스 · 메시 그라데이션 · 한국어 / English · 라이트 / 다크</span></div>
+  <a class="syslink" href="system.html">디자인 시스템 보기 →</a>
+  <a class="syslink" href="app.html" style="margin-top:6px">이음 앱 (가족 · 요양보호사) →</a>
+  <label class="tog"><input type="checkbox" id="hintTog"> 누를 수 있는 곳 보기</label>
+  <label class="tog">화면 말 <select id="langSel"><option value="ko">한국어</option><option value="en">English</option></select></label>
+  <label class="tog"><input type="checkbox" id="darkTog"> 다크 모드 (저녁 · 밤)</label>
+  <label class="tog">글자 크기 <select id="fsSel"><option value="1">기본</option><option value="2">크게</option><option value="3">아주 크게</option></select></label>
+  <h3>흐름</h3><div id="flows"></div>
+  <h3>화면</h3><div id="list"></div>
+  <h3>이 화면에서 지킨 것</h3>
+  <ul class="rules">
+    <li>이음은 눈 둘만으로 표정을 지어요. 진한 빛 자리가 시선이자 눈꺼풀이고, 모양 · 색 · 눈 안의 빛이 감정마다 바뀌어요. 이름을 부르거나 홈의 ‘이음에게’를 누르면 화면 전체가 얼굴인 교감 모드(D-40)</li>
+    <li>바탕은 결 있는 주황 그라데이션 사진 + 고운 노이즈. 컴포넌트는 리퀴드 글래스로 비쳐요. 바탕 · 색 면 · 사진이 서로 다른 박자로 흘러요</li>
+    <li>설정 → 언어에서 한국어 / English. 글꼴은 같아요(큰 제목 온고딕, 나머지 Pretendard). 저녁 · 밤에는 다크 모드</li>
+    <li>앞으로 가는 버튼은 검은 알약 + 주황 구슬, 늘 오른쪽 아래</li>
+    <li>색 면 위 글자 · 아이콘은 모두 흰색. 아이콘은 SF Symbols 모양 한 벌(Framework7 Icons)</li>
+    <li>시각 · 숫자는 얇은 숫자 글꼴. 글자는 44 · 36 · 24 · 20 · 18 다섯 단계</li>
+    <li>듣거나 찍는 동안은 왼쪽 위에 빨간 점</li>
+    <li>지울 때는 한 번 더 물어요</li>
+  </ul>
+  <p class="legend">사람 구슬은 실제로는 가족이 올린 사진이 들어갈 자리예요. 화면 글은 이음이 소리로 먼저 읽어 줘요.</p>
+</aside>
+<main class="stage-wrap" id="wrap"><div class="stage" id="stage">
+  <div class="col">
+    <div class="col-h"><div class="who">박순자 어르신 · 이음 홈 (다솜이 화면 1024 × 600)</div><div class="lbl"></div></div>
+    <div class="scr" id="scr"></div>
+    <div class="col-f"><div class="note"></div><div class="states"></div><button class="back" data-back>← 뒤로</button></div>
+  </div>
+</div></main>
+</div>
+
+<script src="kit/sign-icons.js"></script>
+<script src="kit/ieum-art.js"></script>
+<script src="kit/i18n-en.js"></script>
+<script>
+// ───────── 재료: 아이콘 · 얼굴 ─────────
+const nl = s => s.replace(/\n/g, '<br>');
+const ic = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const use = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${n.startsWith('i-') ? n : 'm-' + n}"/></svg>`;
+// 그림 자리: 색면 squircle + 굵은 사인물 아이콘. 타일 안에서는 아이콘만 (타일이 색을 가진다)
+const hero = (n, tone = 'orange', s = 240, attr = '') => `<div class="hero" data-tone="${tone}" style="--s:${s}px" ${attr}>${ic(n.replace(/^i-/, ''))}</div>`;
+const inl = n => MINI(n);
+
+const PP = {t: '이영숙 선생님', j: '지은', s: '박세희 선생님', c: '센터', e: '이음', n: '선생님'};
+// 사람 사진 (Higgsfield로 만든 분위기 사진, kit/img). 센터 · 이음 · 정해지기 전은 구슬
+const IMG = 'kit/img/';
+// 목걸이 (사용자가 준 Medical ID 목걸이를 Higgsfield로 3D 렌더처럼 다시 만든 것): 찾는 중은 목걸이 전체(비스듬히), 이어지면 정면 클로즈업.
+// 둘 사이는 초록 바탕에서 만든 카메라 이동 영상(시작 · 끝 프레임 = 두 사진). <video>에 SVG 필터(#chroma)를 걸어 초록만 투명하게 뺀다(크로마키).
+// 픽셀을 JS로 읽지 않아 파일로 열어도(file://) 되고 가볍다. 그래서 사진 → 영상 → 사진이 이음매 없이 이어진다
+const FILM = IMG + 'necklace-move.mp4';
+const film = Object.assign(document.createElement('video'), {src: FILM, muted: true, playsInline: true, preload: 'none'});
+// 그림자는 영상을 감싼 상자에 (크로마키 필터 뒤에 그림자를 이어 붙이면 영상 크기의 옅은 네모가 생긴다)
+const filmBox = Object.assign(document.createElement('div'), {className: 'film'}); filmBox.setAttribute('aria-hidden', 'true'); filmBox.append(film);
+fetch(FILM).then(r => r.ok && r.blob()).then(b => { if (b) film.src = URL.createObjectURL(b); }).catch(() => {}); // 처음부터 다시 볼 때 되감기가 되도록
+function playFilm(stage, done) {
+  if (stage.classList.contains('playing')) return;
+  stage.append(filmBox); stage.classList.add('playing');
+  film.currentTime = 0; film.playbackRate = 1.8; film.onended = done;
+  film.play().catch(done);
+}
+const PHOTO = {t: IMG + 'youngsook-face.jpg', j: IMG + 'jieun-face.jpg', s: IMG + 'sehee-face.jpg'};
+// 3D 그림(Higgsfield, 목걸이와 같은 결: 부드러운 흰 플라스틱 + 주황): 센터 건물 · 전화기 · 가리개 닫힌 카메라. 둥실 떠 있고, 알린 뒤 전화기는 살짝 울린다
+const R3 = (n, cls = '', extra = '') => `<div class="r3 ${n}${cls ? ' ' + cls : ''}"><img src="${IMG}r3-${n}.png" alt="">${extra}</div>`;
+const face = (p, s, cls = '') => PHOTO[p] ? `<span class="av ph ${cls}" data-p="${p}" style="--s:${s}px"><img src="${PHOTO[p]}" alt=""></span>` : `<span class="av ${cls}" data-p="${p}" style="--s:${s}px">${GLOBE[p]}</span>`;
+const okFace = (p, s) => `<span class="av-wrap">${face(p, s, 'ring')}<b class="badge-ok">${ic('check')}</b></span>`;
+const icFace = (p, s, m) => `<span class="av-wrap">${face(p, s, 'ring')}<b class="badge-ic">${MINI(m)}</b></span>`;
+
+const qr = () => { const n = 25, out = []; let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const fin = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let on;
+    if (fin(x, y)) { const fx = x > n - 9 ? x - (n - 7) : x, fy = y > n - 9 ? y - (n - 7) : y; on = fx >= 0 && fy >= 0 && fx < 7 && fy < 7 && (fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5)); }
+    else on = rnd() > .5;
+    if (on) out.push(`<rect x="${x}" y="${y}" width="1.04" height="1.04"/>`); }
+  return `<svg viewBox="0 0 25 25" fill="#1a1c20">${out.join('')}</svg>`; };
+
+// ───────── 조각 (SEED 컴포넌트를 어르신 크기로) ─────────
+const HOME = 'D-21:새 소식 없음';
+const tb = (l = '', r = '') => `<header class="top"><div>${l}</div><div>${r}</div></header>`;
+const steps = n => `<span class="steps" aria-label="처음 설정 일곱 단계 중 ${n}단계">처음 설정<span class="bar">${[...Array(7)].map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`;
+const rec = t => `<span class="chip rec" role="status"><i aria-hidden="true"></i>${t}</span>`;
+const chip = (t, n = '', k = 'calm') => `<span class="chip ${k}">${n ? ic(n) : ''}${t}</span>`;
+const btn = (label, o = {}) => `<button class="btn b-${o.k || 'weak'} ${o.cls || ''}" ${o.go ? `data-go="${o.go}"` : ''} ${o.attr || ''}>${o.ic && !o.end ? ic(o.ic) : ''}<span>${label}</span>${o.ic && o.end ? ic(o.ic) : ''}</button>`;
+const HOMEBTN = btn('처음 화면으로', {ic: 'home', go: HOME});
+const prev = go => btn('이전', {ic: 'left', go, attr: 'data-dir="back"'});
+const next = (go, label = '다음') => btn(label, {k: 'brand', ic: 'right', end: 1, go});
+const need = (go, wait = '하나를 골라 주세요') => btn(wait, {k: 'brand', ic: 'right', end: 1, go, cls: 'need', attr: `data-need data-wait="${wait}"`});
+const toHome = (label = '처음 화면으로') => btn(label, {k: 'brand', ic: 'home', go: HOME});
+const act = (l = '', r = '') => `<footer class="act">${l || '<span></span>'}${r}</footer>`;
+const H = t => `<h1 class="h1">${nl(t)}</h1>`;
+const P = t => `<p class="p">${nl(t)}</p>`;
+const C = t => `<p class="cap">${nl(t)}</p>`;
+const E = (t, n) => `<p class="eyebrow">${n ? ic(n) : ''}${t}</p>`;
+const center = h => `<main class="body center">${h}</main>`;
+const split = (vis, txt) => `<main class="body split"><div class="vis">${vis}</div><div class="txt">${txt}</div></main>`;
+const toneOf = h => ((h || '').match(/data-tone="(\w+)"/) || [])[1];
+const tile = o => `<${o.go ? 'button' : 'div'} class="tile ${o.on ? 'on' : ''} ${toneOf(o.vis) ? 'tone-' + toneOf(o.vis) : ''}" ${!o.go ? '' : o.then ? `data-pick ${o.on ? 'data-def' : ''} data-then="${o.then}" data-to="${o.go}"` : `data-go="${o.go}"`}>${o.tag ? `<span class="tag">${o.tag}</span>` : ''}${o.vis || ''}<span class="lbl ${o.xl ? 'xl' : ''}">${nl(o.label)}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}<b class="ok">${ic('check')}</b></${o.go ? 'button' : 'div'}>`;
+const tiles = (arr, cls = '') => `<div class="tiles ${cls}">${arr.map(tile).join('')}</div>`;
+const pb = (p, o = {}) => `<button class="pb ${o.cls || ''}" ${o.go ? `data-go="${o.go}"` : ''}>${face(p, o.s || 140)}<b>${o.label || PP[p]}</b>${o.sub ? `<small class="cap">${o.sub}</small>` : ''}${o.dot ? `<span class="dot">${o.dot}</span>` : ''}${o.tap ? `<span class="tap">${ic('point')}</span>` : ''}</button>`;
+const bubble = (t, style, cls = '') => `<span class="bubble ${cls}" style="${style}">${ic('point')}${t}</span>`;
+let dlgN = 0;
+const dialog = (t, d, ...b) => { const id = 'dlg' + (++dlgN); return `<div class="scrim"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="${id}t" aria-describedby="${id}d"><h1 class="h1" id="${id}t">${nl(t)}</h1><p class="p" id="${id}d">${nl(d)}</p><div class="act">${b.join('')}</div></div></div>`; };
+const photo = (w, h, cap = '', over = '', src = 'coloring.jpg') => `<figure class="photo" style="width:${w}px;height:${h}px"><img src="${IMG}${src}" alt="">${over ? `<span class="ph-over">${ic(over)}</span>` : ''}${cap ? `<figcaption class="ph-cap">${cap}</figcaption>` : ''}</figure>`;
+const waitFace = (p, s) => `<span class="av-wrap">${face(p, s, 'ring')}<b class="badge-ok wait">${ic('clock')}</b></span>`;
+const wave = (n, live = 0) => `<div class="wave${live ? ' live' : ''}" aria-hidden="true">${[...Array(n)].map((_, i) => `<i class="${!live && i > n * .6 ? 'off' : ''}" style="--i:${i};height:${Math.round(10 + 42 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .45)))}px"></i>`).join('')}</div>`;
+const quote = (t, extra = '') => `<div class="card quote-card"><p class="quote">${nl(t)}</p>${extra}</div>`;
+const qp = (n, lo, hi, lv) => `<div class="qp"><button class="qbtn" data-step="-1">${ic('minus')}${lo}</button><span class="lv">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span><button class="qbtn" data-step="1">${ic('plus')}${hi}</button></div>`;
+const swc = (label, n, tone) => `<button class="card swc" data-sw role="switch" aria-checked="true">${hero('i-' + n, tone, 72).replace(/^<div/, '<span').replace(/<\/div>$/, '</span>')}<span class="t"><b>${label}</b><span></span></span><i class="sw" aria-hidden="true"></i></button>`;
+
+// ───────── 화면 ─────────
+// 문구 원칙 (ux_writing_guidelines.md): 해요체 · 한 화면 핵심 한 가지 · 다음에 일어날 일을 미리 알려 주기 ·
+// 버튼에는 결과를 쓰기(확인 · 다음 대신) · 강요 대신 권유 · 한자어 명사 나열 대신 풀어 쓰기 · 소리 내어 읽기 쉬운 말
+const SC = [];
+// o: {seq: 얼굴 표정 순서, auto: 저절로 넘어갈 화면, after: 몇 ms 뒤}
+const S = (id, st, html, note, cls = '', o = {}) => SC.push({id, st, html, note, cls, o});
+// 그림 (안정식당 결): 여백이 넉넉한 소개 · 끝 · 빈 화면의 가장자리에만, 화면 밖으로 걸쳐서.
+// 글자 · 버튼 · 얼굴과 24px 넘게 떨어뜨리고 컴포넌트 뒤에는 두지 않는다. 조각: [그림, x, y, 너비, 회전, 색]
+// 도형 구성: 글자 · 버튼 · 얼굴과 떨어진 모서리에만, 화면 밖으로 걸쳐서 (레퍼런스: 얇은 원 선 + 주황 별 + 라일락 팔각 + 버터 톱니)
+const K = {
+  skyTL: [], skyTR: [], corner: [], shapesRM: [], home: [],
+  landBL: [],
+};
+const gfx = (...kits) => scene(...kits.flat());
+
+// 흐름 1. 처음 설정
+// 시작 화면(D-10): 이음 로고가 손으로 쓰듯 그려진 뒤 브랜드 문장이 떠오른다(레퍼런스: 애플 hello · This is Card).
+// 로고 PNG(투명)를 펜이 꺾이는 곳마다 한 조각씩 나눴다(kit/img/logo-e · u1 ~ u3 · m1 ~ m3.png). 한 장에 두면 굵은 붓(마스크)이 지나갈 때
+// 옆 조각까지 미리 드러나서(V를 내려올 때 올라갈 팔이, m의 첫 고리를 그릴 때 둘째 고리 밑동이 먼저 보이던 오류) 각 조각은 자기 경로로만 드러난다.
+// 경로는 실제 획 가운데를 따라 잡은 것. 꺾이는 끝은 먼저 닿는 조각 몫, m 위의 교차는 먼저 지나가는 첫 고리 몫.
+// 순서: 주황 e를 한 번에(막대 → 고리, 막대 끝에서 꼬리가 함께 뻗어 같이 끝남) → u(갈고리 → 꺾어 그릇 → 꺾어 내림) → m(V 왼팔 → 꺾어 첫 고리 → 아래에서 꺾어 둘째 고리). 꺾일 때마다 펜이 멈췄다 나간다
+const LGP = {
+  e1: 'M73 295L101 291C103 291 110 290 114 289C119 289 123 289 127 289C131 289 135 289 139 289C144 289 149 289 153 289C158 290 162 290 166 290C171 289 175 289 180 289C185 289 190 289 194 289C198 289 203 289 207 289C211 288 215 287 218 284C220 281 219 275 219 271C219 266 218 262 218 258C217 254 217 250 216 245C215 241 215 237 214 232C212 228 211 224 209 220C207 216 206 213 203 209C201 205 198 201 195 198C193 195 190 192 186 190C183 187 180 185 176 182C173 180 169 178 165 176C161 174 157 173 153 171C149 170 144 169 140 168C135 167 130 167 126 167C122 167 118 167 114 167C110 167 106 168 102 169C98 170 94 171 90 172C86 174 83 175 79 177C76 179 72 181 69 184C65 186 62 188 59 191C56 194 53 197 51 200C48 203 45 206 43 209C41 212 39 216 37 219C35 223 33 227 31 230C30 234 29 238 27 242C26 246 25 250 24 254C24 258 23 262 22 266C22 270 21 274 21 278C21 282 21 286 21 290C21 294 21 298 21 302C21 306 22 310 23 314C23 318 24 322 25 326C26 330 27 334 28 338C29 342 31 346 32 349C34 353 36 357 38 360C40 364 43 367 45 371C48 374 50 377 53 380C56 383 59 386 62 388C66 391 69 393 73 395C76 398 80 400 83 401C87 403 91 405 95 406C99 407 103 408 107 409C111 410 115 411 119 412C123 412 128 413 132 413C136 413 140 413 144 413C148 413 152 413 156 412C160 412 164 411 168 410C173 410 177 409 181 408C185 407 189 406 193 404C197 403 202 401 206 399C209 397 212 394 215 391C217 388 221 383 222 381L238 358',
+  e2: 'M226 283C228 283 234 284 238 284C243 284 248 285 252 285C257 285 261 284 265 284C270 283 274 282 278 282C282 281 286 281 290 280C294 280 299 279 304 278C308 277 313 276 317 276C322 275 325 274 329 273C333 272 337 272 341 271C345 270 349 269 353 268C357 267 361 266 365 265C368 264 372 263 376 261C380 260 385 259 390 257C394 256 399 254 403 253C407 251 410 250 414 249C418 247 421 246 425 244C429 242 433 240 437 239C441 237 445 235 449 233C454 231 458 228 462 226C466 224 470 221 473 219C477 217 481 214 484 212C488 209 492 206 495 204C499 201 502 198 506 195C509 193 512 190 515 187C518 184 522 181 525 178C528 175 532 171 533 169C535 167 534 168 534 168L553 147',
+  u1: 'M82 86L110 86C112 86 119 87 123 86C127 86 131 86 135 86C140 86 144 85 148 84C152 83 156 82 160 81C164 80 169 79 173 78C178 76 182 75 186 73C191 72 195 70 199 68C203 66 208 65 212 63C216 61 221 59 224 57C228 56 232 54 235 52C239 50 242 49 246 46C250 44 254 42 258 39C261 36 264 34 267 30C270 27 276 19 278 17C280 14 279 16 279 16L297 -5',
+  u2: 'M285 8L279 16C278 18 273 23 270 27C267 30 265 33 263 36C260 40 258 44 256 47C254 51 253 55 251 59C250 62 248 66 247 70C245 74 244 78 243 83C242 87 241 92 241 96C240 101 240 105 240 110C241 114 241 119 242 123C243 128 244 131 245 135C247 139 249 144 251 148C253 152 255 156 258 159C260 163 263 167 266 170C269 173 272 176 276 179C279 181 283 184 286 186C290 188 294 190 298 191C302 193 306 194 310 195C314 196 318 197 322 197C327 197 331 197 335 197C340 196 344 195 348 194C353 193 357 191 361 190C365 188 369 186 373 183C376 181 380 178 384 175C387 172 391 169 394 166C397 162 400 159 402 155C405 151 407 147 409 143C411 139 413 135 414 130C416 126 417 121 418 117C419 113 419 108 420 103C420 99 420 94 420 90C421 85 421 81 420 76C420 71 420 66 420 62C419 58 419 54 418 50C417 46 416 41 415 37C413 33 411 28 409 24C406 20 403 15 401 13C400 11 401 12 401 12L386 -11',
+  u3: 'M396 3L401 12C402 14 405 19 407 23C409 26 411 30 414 33C416 37 419 40 422 43C425 46 428 48 431 51C434 54 438 58 441 61C444 64 448 67 451 70C455 74 458 77 461 80C465 83 468 86 471 89C475 92 478 95 481 97C484 100 487 102 490 105C493 107 497 110 498 111L520 128',
+  m1: 'M281 329L290 356C291 358 292 364 294 368C295 372 296 376 298 380C300 383 302 388 305 392C307 396 309 399 311 403C313 407 315 411 317 415C319 418 322 422 324 426C327 430 329 433 332 437C334 441 337 445 339 449C341 452 343 456 344 460C345 464 346 468 346 472C346 476 345 480 345 482L343 510',
+  m2: 'M343 492L345 482C346 480 347 474 348 469C349 465 350 461 351 457C352 453 353 449 354 445C354 441 355 436 356 432C356 427 357 423 357 419C358 414 358 410 359 406C360 402 361 397 363 393C364 389 366 384 367 380C369 376 371 373 373 369C375 365 377 361 380 357C382 354 385 350 388 347C391 343 393 341 397 338C400 335 403 332 406 329C409 327 413 324 417 322C421 319 424 317 428 315C432 313 436 311 440 310C444 308 448 306 453 305C457 304 462 303 466 303C470 302 475 302 479 303C483 303 487 304 491 305C495 307 499 308 503 310C507 312 510 315 513 318C517 320 519 324 522 328C524 331 526 335 528 340C530 344 531 349 532 353C533 358 534 362 534 367C534 371 534 376 534 380C534 384 533 389 533 393C532 397 531 401 530 406C528 410 527 414 525 418C523 422 521 427 519 431C516 435 514 439 511 442C508 446 505 449 502 453C498 456 495 459 491 462C487 464 483 467 480 469C476 471 472 473 468 476C464 478 460 480 456 482C452 484 449 487 444 489C440 492 432 496 429 497C426 499 428 498 428 498L403 511',
+  m3: 'M427 508L428 498C428 496 429 489 430 485C431 481 432 478 433 473C434 469 435 464 436 460C437 456 437 452 438 448C438 443 439 439 439 435C440 431 440 426 441 422C442 418 442 413 443 409C444 405 446 401 447 396C448 392 450 388 452 384C453 380 455 375 457 371C459 367 461 364 464 360C466 356 469 353 472 349C474 346 477 342 480 339C483 336 487 333 490 330C493 327 496 324 500 322C503 319 507 317 511 315C515 313 519 311 523 309C527 308 531 306 536 305C540 304 544 304 549 303C553 303 557 302 562 302C566 302 571 303 575 304C579 305 584 307 588 309C592 311 595 314 599 317C602 320 604 323 607 326C609 330 611 334 613 338C615 342 616 346 617 350C618 355 619 359 620 364C620 368 620 372 620 377C620 381 620 385 619 389C618 393 618 398 616 402C615 406 614 410 612 415C611 419 609 423 606 427C604 431 602 435 599 439C597 443 594 446 591 449C588 453 584 456 581 458C577 461 574 464 571 467C568 469 563 473 562 474L540 491'};
+const lgW = k => `<path class="w ${k}" pathLength="1" d="${LGP[k]}"/>`;
+const lgM = (id, ks) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="646" height="509">${ks.map(lgW).join('')}</mask>`;
+const lgI = (f, id, cls = '') => `<image class="${cls}" href="${IMG}logo-${f}.png" width="646" height="509" mask="url(#${id})"/>`;
+const LGB = ['u1', 'u2', 'u3', 'm1', 'm2', 'm3'];
+const LOGO = `<svg class="logo" viewBox="0 0 646 509" role="img" aria-label="이음"><defs>${lgM('lgE', ['e1', 'e2'])}${LGB.map(k => lgM('lg' + k, [k])).join('')}</defs>${LGB.map(k => lgI(k, 'lg' + k, 'lg-um')).join('')}${lgI('e', 'lgE')}</svg>`;
+S('D-10', null, `<h1 class="sr">이음</h1><main class="splash-stage"><div class="lockup">${LOGO}<p class="slogan">Between Every Hand, EUM</p></div></main>`, '키트를 처음 켜면 나오는 시작 화면. 로고가 손으로 쓰듯 그려지고(주황 e → u → m, 2.7초, 꺾일 때마다 펜이 멈췄다 나감), 로고는 그 자리에 둔 채 아래에 브랜드 문장이 떠오른 뒤 4초쯤 머물다 저절로 처음 설정으로 넘어가요', 'splash', {auto: 'D-11', after: 6800});
+S('D-11', null, center(iface('hello', '', 'hello:2200,wink:1300,smile:2000') + H('안녕하세요, 저는 이음이에요') + P('하고 싶은 말을 가족과 선생님께 전해 드릴게요.')) +
+  act('', btn('시작하기', {k: 'brand', ic: 'right', end: 1, go: 'D-12:기다리는 중', cls: 'spot'})) + bubble('여기를 눌러 주세요', 'right:310px;bottom:44px', 'ar-r'),
+  '키트를 열고 처음 켜면 나와요. 흩어진 구슬이 모여 이음의 눈이 되고, 인사 → 찡긋 → 웃음으로 이어져요. 처음 누를 곳은 주황 빛 테두리와 말풍선으로');
+S('D-12', '기다리는 중', tb(steps(1)) + split(`<div class="qr" role="button" tabindex="0" aria-label="QR 코드" data-go="D-12:이어졌어요">${qr()}</div>`, H('가족에게 이 그림을\n찍어 달라고 해 주세요') + P('가족 휴대폰의 이음 앱으로 찍으면\n바로 이어져요.')) +
+  act(prev('D-11'), `<span class="chip calm"><span class="spin"></span>기다리고 있어요</span>`), '찍는 사람은 가족이라, 어르신께는 부탁하는 말로. 프로토에서는 QR을 누르면 넘어가요');
+S('D-12', '이어졌어요', tb(steps(1)) + gfx(K.skyTR) +
+  center(okFace('j', 160) + H('지은 님과 이어졌어요') + P('이제 지은 님도 이음 소식을 함께 봐요.')) + act(prev('D-11'), next('D-13', '부를 이름 정하기')), '버튼에 다음 할 일을 적어요');
+S('D-13', null, tb(steps(2)) + center(H('어떻게 불러 드릴까요?') + tiles([
+  {label: '어머님', xl: 1, then: '‘어머님’으로 할게요', go: 'D-14'},
+  {label: '할머니', xl: 1, then: '‘할머니’로 할게요', go: 'D-14'},
+  {label: '순자 님', xl: 1, then: '‘순자 님’으로 할게요', go: 'D-14'}], 'tall')) + act(prev('D-12:이어졌어요'), need('D-14')),
+  '가족이 앱(F-12)에 적은 이름 셋. 말로 대답해도 돼요. 고르면 오른쪽 아래 버튼 글자가 고른 것으로 바뀌어요');
+S('D-14', null, tb(steps(3)) + gfx(K.skyTR) +
+  center(okFace('j', 160) + H('딸 지은 님이 함께해요') + P('다른 가족도 언제든 더할 수 있어요.')) + act(prev('D-13'), next('D-15:사진', '보낼 것 정하기')),
+  '가족이 앱(F-13)에서 더하면 바로 떠요. 한 번에 한 사람씩');
+const Q15 = [['사진', 'picture', '사진을', '보내'], ['목소리', 'voice', '목소리를', '보내'], ['아픈 얘기', 'health', '아픈 얘기를', '전하']];
+Q15.forEach(([st, m, obj, v], i) => {
+  const to = i < 2 ? `D-15:${Q15[i + 1][0]}` : 'D-15:가족';
+  S('D-15', st, tb(steps(4)) + center(H(`${obj}\n가족에게 ${v}기 전에 물어볼까요?`) + tiles([
+    {on: 1, tag: '추천', vis: hero('i-hand', 'orange', 88), label: '네,\n물어봐 주세요', then: '이렇게 할게요', go: to},
+    {vis: hero('i-send', 'blue', 88), label: `아니요,\n바로 ${v === '보내' ? '보내' : '전해'} 주세요`, then: '이렇게 할게요', go: to}], 'row')) +
+    act(prev(i ? `D-15:${Q15[i - 1][0]}` : 'D-14'), need(to, '이렇게 할게요')),
+    i ? '' : '사진 · 목소리 · 아픈 얘기를 한 화면에 하나씩 물어요. 기본은 “물어봐 주세요”라서 그냥 넘어가도 안전해요');
+});
+S('D-15', '가족', tb(steps(4)) + center(H(`선생님께 우리 가족을\n미리 알려 드릴까요?`) + tiles([
+  {vis: hero('i-family', 'orange', 88), label: '네,\n알려 주세요', then: '이렇게 할게요', go: 'D-15:정리'},
+  {vis: hero('i-lock', 'blue', 88), label: '아니요,\n제가 말할게요', then: '이렇게 할게요', go: 'D-15:정리'}], 'row')) +
+  act(prev('D-15:아픈 얘기'), need('D-15:정리')),
+  '지은 님이 앱에 그린 가족 관계도(F-13)를 선생님께 보여 드릴지 어머님이 정해요. 고르기 전에는 넘어가지 않아요. ‘아니요’면 선생님 앱(C-32)에 관계도가 보이지 않아요');
+S('D-15', '정리', tb(steps(4)) + center(H('이렇게 정했어요') + tiles([...Q15.map(([w, m], i) => ({vis: hero(m, ['yellow', 'blue', 'pink'][i], 88), label: w, sub: '먼저 물어요'})), {vis: hero('people', 'green', 88), label: '가족', sub: '알려 드려요'}], 'info')) +
+  act(prev('D-15:가족'), next('D-17', '좋아요')), '나중에 바꾸고 싶으면 이음에게 말하면 돼요');
+S('D-17', '고르기', tb(steps(5)) + center(H('선생님과 처음에 뭘 해 볼까요?') + tiles([
+  {vis: hero('walk', 'green', 104), label: '산책', then: '‘산책’으로 할게요', go: 'D-18:안내'},
+  {vis: hero('shop', 'orange', 104), label: '장보기', then: '‘장보기’로 할게요', go: 'D-18:안내'},
+  {vis: hero('hospital', 'blue', 104), label: '병원 가기', then: '‘병원 가기’로 할게요', go: 'D-18:안내'},
+  {vis: hero('dish', 'yellow', 104), label: '반찬', then: '‘반찬’으로 할게요', go: 'D-18:안내'},
+  {vis: `<div class="hero">${ic('mic')}</div>`, label: '직접\n말하기', go: 'D-17:말하기'}], 'voice')) +
+  act(prev('D-15:정리'), need('D-18:안내')), '컷 2. 그라데이션 타일 넷 중 어르신이 직접 눌러요. 고르면 검은 테두리와 체크. 넷에 없으면 마지막 ‘직접 말하기’(유리 타일 + 마이크)로 하고 싶은 걸 말해요');
+S('D-17', '말하기', tb(steps(5), rec('듣고 있어요')) + split(iface('listen', 'mid', 'listen:2200,curious:1400,listen:1800'), H('하고 싶은 걸\n말씀해 주세요') + `<div class="heard">${wave(26, 1)}<p>화분에 꽃 심기<i class="caret"></i></p></div>`) +
+  act(prev('D-17:고르기'), btn('다 말했어요', {k: 'brand', ic: 'check', go: 'D-17:들었어요'})), '말하는 대로 아래에 글이 바로 떠요. 이음은 들으며 가끔 궁금한 눈을 해요');
+S('D-17', '들었어요', tb(steps(5)) + center(H('이렇게 들었어요') + quote('화분에 꽃 심기')) +
+  act(btn('다시 말하기', {ic: 'mic', go: 'D-17:말하기'}), btn('‘꽃 심기’로 할게요', {k: 'brand', ic: 'right', end: 1, go: 'D-18:안내'})), '들은 말을 글로 보여 주고, 버튼에 정해질 활동 이름을 적어요');
+const row3 = j => `<div class="row3">${pb('n', {label: '선생님', sub: '곧 정해져요', cls: 'empty'})}${j}${pb('c')}</div>`;
+S('D-18', '안내', tb(steps(6)) + center(H('사진을 눌러 그 사람에게 말해요') + row3(pb('j', {go: 'D-18:눌러 봄', cls: 'spot', tap: 1}))) + act(prev('D-17'), need('D-18:눌러 봄', '지은 사진을 눌러 보세요')),
+  '홈의 사진 버튼을 한 번 직접 눌러 보며 배워요. 선생님 자리는 정해지면 채워져요');
+S('D-18', '눌러 봄', tb(steps(6)) + center(H('맞아요, 이렇게 누르시면 돼요') + row3(pb('j', {cls: 'on', sub: '바로 말이 가요'}))) + act(prev('D-18:안내'), next('D-19:찾는 중', '목걸이 이어 주기')),
+  '누른 사람에게 바로 말이 간다는 것만 알려요');
+S('D-19', '찾는 중', tb(steps(7)) + split(`<div class="neck-stage a" role="button" tabindex="0" aria-label="목걸이" data-go="D-19:이어졌어요" data-film><img src="${IMG}necklace.png" alt=""></div>`, H('목걸이를\n이음 가까이 대 주세요') + P('가까이 대면 저절로 이어져요.')) +
+  act(prev('D-18:눌러 봄'), `<span class="chip calm"><span class="spin"></span>목걸이를 찾고 있어요</span>`), '목걸이는 3D 렌더 사진(배경 없이). 누르면 카메라가 목걸이로 다가가며 정면으로 돌아서고(영상), 그 장면 그대로 다음 화면으로 이어져요');
+S('D-19', '이어졌어요', tb(steps(7)) + split(`<div class="neck-stage b"><img src="${IMG}necklace-front.png" alt="목걸이"><b class="badge-ok">${ic('check')}</b></div>`,
+  H('목걸이가 이어졌어요') + `<div class="card info-card">${hero('i-light', 'yellow', 88)}<p><b>불이 켜져 있으면</b><br>이야기를 듣고 있어요.</p></div>`) + act(prev('D-19:찾는 중'), next('D-20', '준비 마치기')),
+  '녹음 중 불빛의 뜻을 한 번만 짧게');
+S('D-20', null, gfx(K.landBL) +
+  center(iface('sparkle', 'mid', 'sparkle:2200,glad:2000,love:1800') + H('준비를 모두 마쳤어요') + `<div class="plan"><span class="tm">${num('10:00')}</span><div><span class="when">화요일 오전 · 첫 방문</span><span class="what">${MINI('walk')}선생님이 산책하러 와요</span></div></div>`) + act('', toHome()),
+  '끝 화면은 첫 방문 날을 얇은 숫자로 크게. 이음의 눈 안에서 금빛 고리가 퍼지고(신나요) → 빛이 가로로 스치는 웃는 눈(뿌듯해요) → 분홍빛 두근(고마워요)으로 이어져요');
+
+// 홈
+// 시각 카드: 옆 그라데이션 카드 + 위 왼쪽 라벨 + 얇은 숫자 (레퍼런스: 혈당 위젯 · RonDesignLab ‘Biological age’)
+const tcard = (tone, label, time, sub) => `<div class="tcard" data-tone="${tone}"><span class="lb">${label}</span><span class="tm">${num(time)}</span><span class="sub">${sub}</span></div>`;
+// 홈 v7: 왼쪽은 얇은 숫자 시계, 오른쪽은 넓은 이음 카드 + 타일 2 × 2 (레퍼런스: 혈당 위젯 묶음의 모양과 12px 간격)
+// 날씨 (레퍼런스: 둥근 탁상시계의 해 · 구름). 여러 색 그래픽 8가지: kit/sign-icons.js W
+const W8 = {sun: '맑음', partly: '구름 조금', cloudy: '흐림', rain: '비', snow: '눈', storm: '천둥번개', fog: '안개', night: '맑은 밤'};
+const wx = (k, t) => `<div class="wx-row"><svg class="wx" role="img" aria-label="${W8[k]}"><use href="#w-${k}"/></svg><span>${t}</span><span class="wx-t">${W8[k]}</span></div>`;
+const ptile = (p, label, sub, go) => `<button class="pt ${p}" data-go="${go}">${face(p, 56)}<span><b>${label}</b><small>${sub}</small></span></button>`;
+const home = ({news, soon, net}) => {
+  const left = `<div class="hm-l"><div class="hm-top"><button class="set" data-go="D-71:모아 보기">${ic('gear')}설정</button>${net ? chip('인터넷이 잠깐 끊겼어요', 'alert', 'warn') : ''}</div>
+    <div class="clock">${wx(...(news ? ['cloudy', '5°'] : soon ? ['rain', '4°'] : net ? ['snow', '−1°'] : ['partly', '6°']))}<div class="tmbox"><span class="tm">${num(soon ? '10:00' : '19:30')}</span><div class="date"><span>11월 ${soon ? '26일 목요일' : '25일 수요일'}</span></div></div></div></div>`;
+  const right = news
+    ? `<div class="nt ph-card" style="--op:50% 22%"><img src="${IMG}jieun.jpg" alt="지은 님 사진"><div class="glass"><div class="who"><div><span class="tag">새 소식</span><b>지은</b></div></div><p class="h2">목소리를 보냈어요</p><div class="pair">${btn('나중에', {go: HOME, cls: 'fill'})}${btn('듣기', {k: 'brand', ic: 'play', go: 'D-24:듣는 중', cls: 'fill'})}</div></div></div>`
+    : soon
+      ? `<div class="nt ph-card soon" style="--op:50% 30%"><img src="${IMG}youngsook.jpg" alt="이영숙 선생님 사진"><div class="glass"><div class="who"><div><span class="tag">곧 와요</span><b>이영숙 선생님</b></div></div><div class="cnt">${num('30')}<span>분 뒤에 오세요</span></div>${btn('알겠어요', {k: 'brand', ic: 'check', go: 'D-31', cls: 'fill'})}</div></div>`
+      : `<button class="pt wide" data-go="D-40"><span><b>이음에게</b><small>부르거나 눌러 주세요</small></span>${iface('idle', 'sm', 'idle:4200,lookL:1200,idle:2600,lookR:1200')}</button>`
+        + `<button class="pt time" data-go="D-22"><span class="lb">다음 방문</span><span><small>내일 오전</small><b>${num('10:30')}</b></span></button>`
+        + ptile('t', '선생님', '이영숙', 'D-51:선생님') + ptile('j', '지은', '딸', 'D-51:지은') + ptile('c', '센터', '돌봄 센터', 'D-51:센터');
+  return `<div class="hm">${left}<div class="hm-grid">${right}</div></div>`;
+};
+S('D-21', '새 소식 없음', home({}), '하루 대부분 켜져 있는 화면. 왼쪽은 날씨(구름 조금) · 얇은 숫자 시계(24시간) · 날짜(레퍼런스: 둥근 탁상시계), 오른쪽은 리퀴드 글래스 카드 묶음(12px 간격, 뒤 그라데이션이 비쳐요). 맨 위 넓은 카드에서 이음의 눈이 숨 쉬고 두리번거리고, 누르면 화면 전체가 얼굴이 돼요. 다음 방문은 주황 타일, 사람은 사진', 'home');
+S('D-21', '새 소식 있음', home({news: 1}), '날씨는 흐림. 새 소식이 오면 타일 자리에 보낸 사람 사진이 크게 뜨고, 그 위 유리 판에 소식과 버튼만. ‘나중에’를 누르면 타일 넷으로 돌아가요', 'home');
+S('D-21', '방문 30분 전', home({soon: 1}), '날씨는 비. 선생님 오기 30분 전에는 오른쪽이 선생님 사진 카드로 바뀌고, 유리 판에 남은 시간을 크게 세요 (D-23)', 'home');
+S('D-21', '인터넷 끊김', home({net: 1}), '날씨는 눈. 시계와 타일은 그대로 쓰고, 보낼 말은 모아 뒀다가 보내요 (D-03)', 'home');
+S('D-22', null, gfx(K.corner) + split(tcard('orange', '내일 오전', '10:30', '이영숙 선생님 · 색칠 공부'), H('내일 오전 10시 30분에\n이영숙 선생님이 와요') + P('함께 색칠 공부를 할 거예요.')) + act(HOMEBTN, ''), '홈의 ‘다음 방문’ 타일을 누르면 나와요');
+S('D-24', '듣는 중', `<img class="bgimg" src="${IMG}jieun.jpg" alt="" style="--op:50% 30%;--tf:scale(1.3) translateX(-11%)">` + `<main class="body bgbody"><div class="glass panel">${H('지은 님 목소리를\n들려 드릴게요')}${wave(30, 1)}<div class="prog light"><i class="run5"></i></div></div></main>` +
+  act(btn('그만 듣기', {ic: 'x', go: HOME}), ''), '보낸 사람 사진이 화면을 채우고, 글은 오른쪽 리퀴드 글래스 판 위에. 다 들으면 저절로 글로 보여 줘요 (프로토는 5초)', 'bgph');
+S('D-24', '다 들음', split(face('j', 240, 'ring'), '<h1 class="sr">지은 님 목소리를 다 들었어요</h1>' + quote('엄마, 이번 주말에 갈게요.\n맛있는 거 사 갈게요.', `<div class="row">${btn('한 번 더 듣기', {ic: 'replay', cls: 'sm', go: 'D-24:듣는 중'})}</div>`)) +
+  act(HOMEBTN, btn('목소리로 답장하기', {k: 'brand', ic: 'mic', go: 'D-51:지은'})), '들은 말을 글로도 남겨요. 답장은 바로 목소리로 (문장은 임시)');
+
+// 방문하는 날
+S('D-31', '평소', gfx(K.skyTL) +
+  center(face('t', 200, 'ring') + H('이영숙 선생님이 오셨어요')) + act(HOMEBTN, next('D-32', '오늘 할 일 보기')), '선생님이 앱(C-24)에서 도착을 누르면 떠요');
+S('D-31', '함께 온 날', gfx(K.skyTL) +
+  center(`<div class="duo">${face('t', 144, 'ring')}${face('s', 144, 'ring')}</div>` + H('오늘은 두 선생님이\n함께 오셨어요') + P('다음 달부터 박세희 선생님이 와요.')) + act(HOMEBTN, next('D-32', '오늘 할 일 보기')),
+  '교체 전 마지막 방문 날(11월 28일). 새 선생님과의 첫 만남을 익숙한 선생님과 함께 시작해요');
+S('D-32', null, split(photo(340, 256, '', '', 'cam-live.jpg'), H('오늘은 색칠 공부를\n함께 해요') + P('하는 동안 사진을 찍어 둘까요?')) +
+  act(btn('사진 없이 할게요', {go: 'D-33:카메라 꺼짐'}), btn('사진 찍으며 시작하기', {k: 'brand', ic: 'camera', go: 'D-33:기록 중'})), '사진을 찍을지 어르신이 먼저 정해요. 감시처럼 느끼지 않게, 권유하는 말로');
+// 카메라 (레퍼런스: 아이폰 카메라. 기기는 가로 화면 탁상 로봇이라 그대로 옮기지 않았다):
+// 화면 전체가 카메라가 보는 모습(cam-live.jpg, Higgsfield) · 가운데 초점 모서리 · 위아래 살짝 어둡게 · 아래 가운데 셔터, 그 왼쪽에 방금 찍은 사진(누르면 D-34에서 앞 · 다음 사진).
+// 버튼은 늘 같은 자리: 왼쪽 아래 멈추기, 오른쪽 아래 다 했어요. 찍는 동안 4.2초마다 한 장씩 저절로 찍힌다(번쩍 · 셔터 눌림 · 초점 모서리가 조여짐 · 썸네일이 새 사진으로)
+const CAM = `<div class="cam" aria-hidden="true"><img class="cam-view" src="${IMG}cam-live.jpg" alt=""><i class="cam-shade"></i><span class="cam-focus"><i></i><i></i><i></i><i></i></span><i class="cam-flash"></i></div>`;
+// 찍는 방식 (애플 카메라의 모드 줄): 셔터 위에 ‘타임랩스 · 사진’. 고른 것이 셔터 바로 위 가운데에 오고(주황), 바꾸면 줄이 옆으로 밀린다.
+// 타임랩스: 색칠하는 동안을 한 편으로 담아 몇 초짜리로 줄인다. 셔터는 빨간 네모(마치기) + 둘레 눈금이 천천히 돈다, 오른쪽 위에 담은 시간
+const camModes = m => `<div class="cam-modes" role="group" aria-label="찍는 방식">${[['tl', '타임랩스', 'D-33:타임랩스'], ['photo', '사진', 'D-33:기록 중']].map(([k, l, go]) => k === m ? `<button class="on" aria-pressed="true">${l}</button>` : `<button data-go="${go}">${l}</button>`).join('')}</div>`;
+const camCtl = (m = 'photo') => `<div class="cam-ctl">${camModes(m)}<button class="cam-thumb" data-go="D-34:보기" data-gi="last" aria-label="찍은 사진 보기"><img src="${IMG}shot-3.jpg" alt=""></button>${m === 'tl' ? `<button class="cam-shutter tl" data-go="D-34:타임랩스" aria-label="타임랩스 마치기"><i></i></button>` : '<button class="cam-shutter" data-snap aria-label="지금 한 장 찍기"><i></i></button>'}</div>`;
+const camAct = (l, r, m) => `<footer class="act">${l}${r}${camCtl(m)}</footer>`;
+S('D-33', '기록 중', tb(rec('찍고 있어요')) + CAM + H('색칠하시는 동안\n사진을 찍어 둘게요').replace('class="h1"', 'class="h1 sr"') + '<main class="cam-space"></main>' +
+  camAct(btn('잠깐 멈추기', {ic: 'pause', go: 'D-33:멈춤'}), btn('다 했어요', {k: 'brand', ic: 'check', go: 'D-34:보기', attr: 'data-gi="0"'})),
+  '화면 전체가 카메라가 보는 모습(아이폰 카메라 결). 가운데 아래 셔터를 누르면 바로 한 장, 그냥 두면 4.2초마다 저절로 찍혀요. 셔터 왼쪽 작은 사진을 누르면 찍은 사진을 앞 · 다음으로 넘겨 봐요. 찍는 동안 왼쪽 위 빨간 표시, 멈추기는 늘 같은 자리', 'cam-s');
+S('D-33', '멈춤', tb(chip('멈췄어요', 'pause')) + CAM + `<div class="cam-pause"><span class="cam-pause-ic">${ic('pause')}</span>${H('지금은 사진을\n찍지 않아요')}</div>` + '<main class="cam-space"></main>' +
+  camAct(btn('다 했어요', {ic: 'check', go: 'D-34:보기', attr: 'data-gi="0"'}), btn('다시 찍기', {k: 'brand', ic: 'camera', go: 'D-33:기록 중'})), '카메라 모습은 그대로 두고 흐린 막만 덮어요. 다시 누를 때까지 아무것도 찍지 않아요(셔터도 쉬어요)', 'cam-s');
+S('D-33', '타임랩스', tb(rec('타임랩스로 담고 있어요'), `<span class="chip cam-time" aria-label="담은 시간">${num('12:30')}</span>`) + CAM + H('색칠하시는 모습을\n타임랩스로 담고 있어요').replace('class="h1"', 'class="h1 sr"') + '<main class="cam-space"></main>' +
+  camAct(btn('잠깐 멈추기', {ic: 'pause', go: 'D-33:멈춤'}), btn('다 했어요', {k: 'brand', ic: 'check', go: 'D-34:타임랩스'}), 'tl'),
+  '셔터 위 ‘타임랩스’를 고르면 색칠하는 동안을 한 편으로 담아요. 셔터는 빨간 네모(누르면 마침) + 둘레 눈금이 돌고, 오른쪽 위에 담은 시간이 흘러요. 끝나면 50분이 6초짜리 영상이 돼요(Higgsfield 영상)', 'cam-s');
+S('D-33', '카메라 꺼짐', tb(chip('카메라가 꺼져 있어요', 'eyeoff')) + split(R3('camera'), H('오늘은 사진을\n찍지 않아요')) +
+  act('', btn('다 했어요', {k: 'brand', ic: 'check', go: 'D-36'})), '사진 없이 하기를 골랐거나 설정에서 카메라를 껐을 때');
+const gallery = `<main class="gal"><button class="lbl" data-gal="-1"><span class="arrow">${ic('left')}</span>앞 사진</button>${photo(520, 312, '', '', 'shot-1.jpg')}<button class="lbl" data-gal="1"><span class="arrow">${ic('right')}</span>다음 사진</button></main>`;
+const galAct = act(btn('이 사진 지우기', {ic: 'trash', go: 'D-34:지울까요'}), btn('다 봤어요', {k: 'brand', ic: 'check', go: 'D-36'}));
+S('D-34', '타임랩스', tb(chip('색칠 공부 50분을 6초에 담았어요', 'video')) + '<h1 class="sr">색칠 공부 50분을 6초에 담았어요</h1>' +
+  `<main class="tlv"><figure class="photo"><video data-tl src="${IMG}timelapse.mp4" poster="${IMG}timelapse-end.jpg" muted loop playsinline preload="none"></video></figure></main>` +
+  act(btn('찍은 사진 보기', {ic: 'camera', go: 'D-34:보기', attr: 'data-gi="0"'}), btn('다 봤어요', {k: 'brand', ic: 'check', go: 'D-36'})),
+  '타임랩스를 마치면 바로 보여 줘요. 같은 자리에 둔 카메라로 담아서 그림이 칠해지고 창밖 빛이 저녁으로 바뀌는 것이 한눈에 보여요(Higgsfield 영상, 처음 · 끝 장면을 카메라 모습에 맞춰 만듦). 되풀이해서 나오고, 움직임 줄이기면 다 칠한 장면에서 멈춰 있어요');
+S('D-34', '보기', tb(chip('<span class="gal-n">사진 4장 중 첫 번째</span>')) + '<h1 class="sr">오늘 찍은 사진</h1>' + gallery + galAct, '색칠하는 동안 찍은 네 장(Higgsfield). 큰 버튼으로 한 장씩 넘기면 사진이 옆으로 밀려나고 다음 사진이 들어와요. 처음 · 마지막에서는 그쪽 버튼이 쉬어요. ‘1 / 4’ 같은 분수 대신 말로');
+S('D-34', '지울까요', tb(chip('<span class="gal-n">사진 4장 중 첫 번째</span>')) + gallery + galAct + dialog('이 사진을 지울까요?', '지우면 다시 볼 수 없어요.', btn('그대로 두기', {go: 'D-34:보기', cls: 'fill'}), btn('지우기', {k: 'crit', ic: 'trash', go: 'D-34:보기', cls: 'fill'})), '지우는 일은 한 번 더 물어요. 뒤 화면은 흐린 유리 막 뒤로');
+S('D-36', null, tb(chip('선생님과 나눈 이야기', 'chat')) + center(H('오늘 선생님께 이렇게 말씀하셨어요') + quote('요즘 왼쪽 무릎이\n좀 쑤셔')) +
+  act(btn('우리끼리 둘게요', {ic: 'lock', go: 'D-35'}), btn('가족에게 전해 줘요', {k: 'brand', ic: 'send', go: 'D-35'})),
+  '방문 중 목걸이가 들은 말 가운데 가족이 걱정할 만한 것만 하나씩 물어요. 고르지 않고 지나가면 ‘우리끼리’로 남아요. 고른 대로 선생님 앱 C-43 · C-45와 가족 이야기 F-22에 반영돼요');
+S('D-35', null, gfx(K.landBL, K.skyTR) +
+  center(face('t', 180, 'ring') + H('오늘 함께해서 즐거웠어요') + P('금요일 오전 10시 30분에 다시 만나요.')) + act('', toHome()), '방문을 마치며 마음을 나누고, 다음 만남 하나만');
+
+// 교감 모드 (D-40): 기기를 쓰지 않을 때 늘 떠 있는 기본 화면. 화면 전체가 이음 얼굴이고 오직 이야기 나누기만 한다. 누르면 홈
+S('D-40', null, `<div class="mood" aria-hidden="true"><i></i><i></i><i></i></div>${iface('idle', 'full')}<div class="cmp-top">${rec('듣고 있어요')}</div>` +
+  `<div class="cmp-talk" aria-live="polite"><p class="you"></p><p class="ieum"></p></div><p class="cmp-hint">화면을 누르면 홈으로 가요</p>`,
+  '기기를 쓰지 않을 때 늘 떠 있는 화면. 혼자 두리번거리고 반짝이를 쫓고 구석에서 빼꼼 내다보다가, 오래 조용하면 잠들었다가 두 눈이 흐린 빛으로 풀려 바탕을 떠돌아요(‘가만히 두기’로 바로 보기). 손이 오가거나 부르면 빛이 모여 다시 눈이 돼요. 말을 걸면 마음에 맞는 표정 · 자리 · 바탕 빛으로 반응해요. 누르면 홈, 문지르면 쓰다듬기',
+  'cmp');
+
+const sent = (st, p, t, sub, note, g) => S('D-44', st, gfx(g) + center(okFace(p, 180) + H(t) + C(sub)) + act('', toHome()), note);
+sent('지은', 'j', '지은 님께 보냈어요', '지은 님이 들으면 알려 드릴게요.', '지은 앱에는 F-25 엄마 목소리로 가요', K.skyTL);
+sent('선생님', 't', '선생님께 보냈어요', '가족에게는 보내지 않았어요.', '선생님 앱 C-52로 가요. 가족 브리핑에는 안 들어가요', K.landBL);
+sent('센터', 'c', '센터에 보냈어요', '센터에서 확인하면 알려 드릴게요.', '센터로 가요', K.skyTL);
+S('D-44', '전송 대기', tb(chip('인터넷이 잠깐 끊겼어요', 'alert', 'warn')) + center(waitFace('j', 144) + H('인터넷이 다시 이어지면\n바로 보낼게요') + C('지은 님께 보낼 말은 잘 모아 뒀어요.')) + act('', toHome()), '무슨 일인지 + 이음이 알아서 할 일 (D-03)');
+
+// 사진 눌러 말하기 (몸통 버튼 대신)
+const talk = (st, p, t, go) => S('D-51', st, tb(rec('듣고 있어요')) + split(`<div class="pulse">${face(p, 240)}</div>`, H(t) + wave(30, 1)) +
+  act(btn('그만하기', {ic: 'x', go: HOME}), btn('다 말했어요', {k: 'brand', ic: 'check', go})), '컷 7. 홈의 사진을 누르면 바로 들어요. 누른 사람 얼굴을 크게');
+talk('선생님', 't', '선생님께 하실 말씀을\n편하게 하세요', 'D-52:처음 물음');
+talk('지은', 'j', '지은 님께 하실 말씀을\n편하게 하세요', 'D-44:지은');
+talk('센터', 'c', '센터에 하실 말씀을\n편하게 하세요', 'D-44:센터');
+S('D-52', '처음 물음', center(H('내일 선생님 오시는 시간을\n바꿀까요?') + `<div class="timechg"><div class="tbox old"><small>지금</small><b><span class="ap">오전</span>${num('10:30')}</b></div>${ic('right')}<div class="tbox new"><small>바꾸면</small><b><span class="ap">오후</span>${num('2:00')}</b></div></div>`) +
+  act(btn('시간은 그대로 둘게요', {go: 'D-44:선생님'}), btn('네, 바꿔 주세요', {k: 'brand', ic: 'check', go: 'D-53'})), '일정 얘기를 알아들으면 바뀌는 시간을 나란히 보여 줘요. 그대로 두어도 하신 말은 선생님께 가요');
+S('D-52', '다시 물음', split(face('t', 220, 'ring'), H('선생님이 오후 3시는\n어떠신지 물어요') + `<div class="timechg"><div class="tbox new"><small>내일</small><b><span class="ap">오후</span>${num('3:00')}</b></div></div>`) +
+  act(btn('다시 말하기', {ic: 'mic', go: 'D-51:선생님'}), btn('네, 좋아요', {k: 'brand', ic: 'check', go: 'D-54:오후 3시'})), '선생님이 앱(C-22)에서 다른 시간을 고르면 이렇게 다시 물어요');
+S('D-53', null, gfx(K.skyTR) + center(`<div role="button" tabindex="0" aria-label="선생님 확인 (프로토)" data-go="D-54:오후 2시">${waitFace('t', 180)}</div>` + H('선생님께 알렸어요') + P('선생님이 확인하면 바로 알려 드릴게요.')) + act('', toHome()), '선생님이 확인하면 D-54로 바뀌어요. 프로토에서는 얼굴을 누르면 넘어가요');
+const ok54 = (st, t) => S('D-54', st, tb(chip('선생님이 확인했어요', 'check', 'ok')) + split(okFace('t', 220), H(t) + `<div style="margin-top:28px">${btn('선생님 목소리 듣기', {ic: 'play', cls: 'sm', attr: 'data-listen'})}</div>`) + act('', toHome()), '확정된 시간과 선생님의 짧은 목소리 답. 가족 앱에도 F-42가 가요');
+ok54('오후 2시', '내일 오후 2시에\n선생님이 와요');
+ok54('오후 3시', '내일 오후 3시에\n선생님이 와요');
+
+// 선생님이 바뀔 때
+S('D-61', null, gfx(K.corner) + split(face('s', 240, 'ring'), H('12월 2일부터\n박세희 선생님이 와요') + P('산책을 좋아하는 선생님이에요.')) + act('', toHome()),
+  '교체 2주 전. 좋아하는 것은 박세희 선생님이 앱에 적은 내용 (임시)');
+S('D-62', null, split(icFace('t', 240, 'letter'), H('이영숙 선생님이\n영상 편지를 보냈어요')) +
+  act(btn('나중에 볼게요', {ic: 'clock', go: HOME}), btn('지금 보기', {k: 'brand', ic: 'play', go: 'D-63:재생 중'})), '교체 첫날 아침, 이전 선생님 얼굴로 먼저 열어요');
+const vid = (over, bar) => `<div class="vid"><img src="${IMG}youngsook.jpg" alt=""><span class="vid-tag">${ic('play')}이영숙 선생님의 영상 편지</span>${over}</div><div class="vbar">${bar}</div>`;
+S('D-63', '재생 중', vid('<p class="vsub">어르신, 박세희 선생님도<br>산책을 참 좋아한대요.</p>', `<div class="prog"><i class="run"></i></div>${btn('잠깐 멈추기', {ic: 'pause', go: 'D-63:멈춤'})}`),
+  '컷 11. 자막은 늘 켜 둬요. 프로토에서는 12초 뒤 “다 봤을 때”로 넘어가요', 'full');
+S('D-63', '멈춤', vid(`<div class="vdone">${H('잠깐 멈췄어요')}${P('‘이어서 보기’를 누르면 다시 나와요.')}</div>`, `<div class="prog"><i class="half"></i></div>${HOMEBTN}${btn('이어서 보기', {k: 'brand', ic: 'play', go: 'D-63:재생 중'})}`), '멈춘 자리와 이어 보기만', 'full');
+S('D-63', '다 봤을 때', vid(`<div class="vdone">${H('영상 편지를 다 봤어요')}${P('다음 주 화요일에 박세희 선생님이 와요.')}</div>`, `<div class="prog"><i class="full"></i></div>${HOMEBTN}${btn('다시 보기', {k: 'brand', ic: 'replay', go: 'D-63:재생 중'})}`), '다시 보기를 크게', 'full');
+S('D-64', null, gfx(K.skyTL) +
+  center(`<div class="swap">${face('t', 120, 'old')}${ic('right')}${face('s', 180, 'ring')}</div>` + H('선생님 사진이 바뀌었어요') + P('이제 이 사진을 누르면\n박세희 선생님께 말이 가요.')) +
+  act('', btn('알겠어요', {k: 'brand', ic: 'check', go: HOME})), '새 선생님 첫 방문 뒤 홈의 선생님 사진이 바뀐 걸 알려요');
+
+// 설정과 도움
+S('D-71', '모아 보기', tb('', btn('언어 · Language', {ic: 'globe', go: 'D-74'})) + center(H('무엇을 바꿀까요?') + tiles([
+  {vis: hero('i-speaker', 'orange', 104), label: '소리 크기', go: 'D-71:소리'}, {vis: hero('i-sun', 'yellow', 104), label: '화면 밝기', go: 'D-71:밝기'},
+  {vis: hero('i-text', 'blue', 104), label: '글자 크기', go: 'D-75'},
+  {vis: hero('i-camera', 'purple', 104), label: '카메라와\n마이크', go: 'D-72'}, {vis: hero('i-phone', 'green', 104), label: '도움 받기', go: 'D-73:묻기'}])) +
+  act(HOMEBTN, ''), '홈 왼쪽 위 ‘설정’으로 들어와요. 한 번에 하나씩 바꾸게 나눴어요');
+S('D-71', '소리', center(H('소리를 얼마나 크게 할까요?') + qp('speaker', '작게', '크게', 3)) + act(prev('D-71:모아 보기'), btn('이대로 할게요', {k: 'brand', ic: 'check', go: 'D-71:모아 보기'})), '누를 때마다 이음이 그 크기로 “이 정도예요” 하고 말해요');
+S('D-71', '밝기', center(H('화면을 얼마나 밝게 할까요?') + qp('sun', '어둡게', '밝게', 4)) + act(prev('D-71:모아 보기'), btn('이대로 할게요', {k: 'brand', ic: 'check', go: 'D-71:모아 보기'})), '');
+S('D-72', null, center(H('카메라와 마이크') + `<div class="sw-grid">${swc('카메라', 'camera', 'purple')}${swc('마이크', 'mic', 'orange')}</div>` + `<p class="cap" style="margin-top:16px">꺼 두면 이음이 보지도 듣지도 않아요.</p>`) +
+  act(prev('D-71:모아 보기'), toHome()), '켜짐 · 꺼짐을 글자로도 보여 줘요. 끄면 기기 렌즈도 가려져요');
+S('D-73', '묻기', center(face('c', 180, 'ring') + H('센터에 전화를 부탁할까요?') + P('부탁하면 센터 선생님이 전화를 드려요.')) +
+  act(btn('괜찮아요', {ic: 'x', go: 'D-71:모아 보기'}), btn('네, 부탁해요', {k: 'brand', ic: 'phone', go: 'D-73:요청함'})), '');
+S('D-73', '요청함', gfx(K.landBL) +
+  center(okFace('c', 180) + H('센터에 알렸어요') + P('곧 전화가 와요. 전화기를 가까이 두세요.')) + act('', toHome()), '');
+// 글자 크기: 작은 글씨는 두지 않고 기본부터 커지는 쪽만. 고르는 즉시 모든 화면의 글자가 커지고 그림 자리 · 간격이 함께 맞춰진다
+const fsTile = (k, label, px) => `<button class="tile fs-pick" data-fs="${k}"><span class="fs-sample" style="font-size:${px}px">가</span><span class="lbl">${label}</span><b class="ok">${ic('check')}</b></button>`;
+S('D-75', null, center(H('글자를 얼마나 크게 볼까요?') + P('고르면 바로 바뀌어요.') + `<div class="tiles">${fsTile(1, '기본', 40)}${fsTile(2, '크게', 46)}${fsTile(3, '아주 크게', 52)}</div>`) +
+  act(prev('D-71:모아 보기'), btn('이대로 할게요', {k: 'brand', ic: 'check', go: 'D-71:모아 보기'})), '작은 글씨는 두지 않고 기본부터 커지는 쪽만(기본 · 크게 1.12배 · 아주 크게 1.24배). 고르는 즉시 모든 화면 글자가 커지고, 그림 자리 · 간격이 함께 맞춰져 겹치지 않아요');
+// 언어: 고르는 즉시 화면 글이 그 말로 바뀐다. 이름표는 늘 두 말로 (어느 말을 쓰는 분도 찾을 수 있게)
+const langTile = (l, label, sub) => `<button class="tile" data-lang="${l}" lang="${l}"><span class="lbl xl">${label}</span><span class="sub">${sub}</span><b class="ok">${ic('check')}</b></button>`;
+S('D-74', null, center(H('어떤 말로 볼까요?') + P('고르면 바로 바뀌어요.') + `<div class="tiles">${langTile('ko', '한국어', 'Korean')}${langTile('en', 'English', '영어')}</div>`) +
+  act(prev('D-71:모아 보기'), btn('이대로 할게요', {k: 'brand', ic: 'check', go: 'D-71:모아 보기'})), '설정 위 ‘언어 · Language’로 들어와요. 고르는 즉시 모든 화면 글이 바뀌고, 글꼴은 같아요(큰 제목 온고딕, 나머지 Pretendard)');
+
+// ───────── 이름표 · 흐름 ─────────
+const INFO = {
+  'D-10': ['시작 화면'], 'D-11': ['환영'], 'D-12': ['가족 앱 연결'], 'D-13': ['부르는 이름'], 'D-14': ['가족 등록'], 'D-15': ['무엇을 누구에게', 1], 
+  'D-17': ['첫 활동 고르기', 1], 'D-18': ['사진 버튼 알아보기'], 'D-19': ['목걸이 연결'], 'D-20': ['준비 끝'], 'D-21': ['홈', 1], 'D-22': ['다음 방문'],
+  'D-24': ['새 소식'], 'D-31': ['선생님 왔어요'], 'D-32': ['오늘 할 일'], 'D-33': ['함께 기록 중', 1], 'D-34': ['남긴 사진 보기'], 'D-35': ['오늘 고마웠어요'], 'D-36': ['우리끼리 · 전해 줘', 1],
+  'D-40': ['교감 모드', 1], 'D-44': ['보냈어요'],
+  'D-51': ['말해 주세요', 1], 'D-52': ['일정 바꿀까요'], 'D-53': ['알렸어요'], 'D-54': ['선생님이 확인했어요'], 'D-61': ['새 선생님 미리 만나기'],
+  'D-62': ['영상 편지가 왔어요'], 'D-63': ['영상 편지', 1], 'D-64': ['홈 사진 바뀜'], 'D-71': ['설정'], 'D-72': ['카메라 · 마이크'], 'D-73': ['도움 요청'], 'D-74': ['언어'], 'D-75': ['글자 크기'],
+};
+const FLOWS = [
+  ['0. 교감 모드 (기본 화면)', 'D-40', '쓰지 않을 때 늘 떠 있는 이음 얼굴. 아래 칸에 적거나 마이크로 말하면 이음이 표정 · 자리 · 바탕 빛으로 반응해요. 화면을 누르면 홈, 문지르면 쓰다듬기.'],
+  ['1. 처음 설정 (온보딩)', 'D-10', '키트를 열고 처음 켜면 시작돼요. 왼쪽 위에 몇 번째인지 보여요.'],
+  ['2. 선생님 오는 날', 'D-21:방문 30분 전', '‘알겠어요’를 누르면 선생님 도착으로 이어져요. 사진을 남길지 어르신이 먼저 정하고, 끝에는 나눈 이야기를 가족에게 전할지 정해요.'],
+  ['3. 사진 눌러 일정 바꾸기', HOME, '홈의 선생님 사진을 눌러요. 몸통 버튼이 하던 일을 화면 사진이 해요.'],
+  ['4. 가족 소식 듣기', 'D-21:새 소식 있음', '오른쪽 새 소식의 ‘듣기’를 눌러요.'],
+  ['5. 선생님이 바뀔 때', 'D-61', '교체 2주 전 소개 → 두 선생님이 함께 온 날(D-31) → 첫날 아침 영상 편지(D-62) → 홈 사진 바뀜(D-64). 화면 목록에서 이어서 열어요.'],
+  ['6. 설정과 도움', 'D-71:모아 보기', '홈 왼쪽 위 ‘설정’으로 들어와요. 위 ‘언어 · Language’에서 한국어 / English를 골라요.'],
+];
+
+// ───────── 그리기 · 움직이기 ─────────
+const $ = (q, el = document) => el.querySelector(q);
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const scr = $('#scr'), col = $('.col');
+// 말 (한국어 · English) · 밝기 (라이트 · 다크). 고른 것은 이 브라우저에만 기억한다
+const pref = (k, d) => { try { return localStorage.getItem('ieum-' + k) || d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem('ieum-' + k, v); } catch (e) {} };
+let LANG = pref('lang', 'ko'), THEME = pref('theme', 'light'), FS = +pref('fs', '1') || 1;
+window.IEUM_LABEL = k => (LANG === 'en' && window.IEUM_EN && IEUM_EN[k]) || k;
+// 영어로 바꾸기: 글자와 줄바꿈만 있는 요소는 통째로(줄바꿈 자리도 영어 문장에 맞게), 섞인 글은 글 조각 단위로, 그리고 data-then · data-wait · aria-label · alt
+function translate(root, dict) {
+  const done = new Set(), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  root.querySelectorAll('*').forEach(el => { const ns = [...el.childNodes];
+    if (!ns.length || !ns.every(n => n.nodeType === 3 || n.nodeName === 'BR')) return;
+    ns.forEach(n => done.add(n));
+    const k = ns.map(n => n.nodeType === 3 ? n.data : '\n').join('').replace(/[ \t]+\n/g, '\n').trim();
+    if (dict[k] != null) el.innerHTML = esc(dict[k]).replace(/\n/g, '<br>'); });
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), rest = []; let n;
+  while ((n = tw.nextNode())) if (!done.has(n)) rest.push(n);
+  rest.forEach(n => { const k = n.data.trim(); if (k && dict[k] != null) n.data = n.data.replace(k, dict[k]); });
+  root.querySelectorAll('[data-then],[data-wait],[aria-label],[alt]').forEach(el => ['data-then', 'data-wait', 'aria-label', 'alt'].forEach(a => { const v = el.getAttribute(a); if (v && dict[v] != null) el.setAttribute(a, dict[v]); }));
+}
+function render() {
+  scr.innerHTML = `<div class="sr" id="sr" role="status" aria-live="polite"></div><div class="bgl" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>` + SC.map(s => `<section class="s ${s.cls}" data-id="${s.id}" ${s.st ? `data-st="${s.st}"` : ''} ${s.o.seq ? `data-seq="${s.o.seq}"` : ''} ${s.o.auto ? `data-auto="${s.o.auto}" data-after="${s.o.after || 3000}"` : ''}>${s.html}</section>`).join('');
+  // 가운데 배치에 그림(얼굴 · 사람 · 그림 자리)이 맨 앞에 있으면: 글은 왼쪽 한 묶음, 그림은 오른쪽 (줄 높이가 그림에 끌려 벌어지지 않게)
+  $$('.body.center', scr).forEach(b => { const v = b.firstElementChild;
+    if (!v || !v.matches('.hero,.av,.av-wrap,.pulse,.swap,.duo,.iface,.r3,div[data-go]')) return;
+    const vis = document.createElement('div'), txt = document.createElement('div'); vis.className = 'vis'; txt.className = 'txt';
+    vis.append(v); txt.append(...b.children); b.className = 'body split'; b.append(vis, txt); });
+  // 처음 설정(D-10 ~ D-20)은 흰 바탕에 은은한 빛, 그 뒤로는 결 있는 그라데이션 사진
+  $$('.s', scr).forEach(s => { if (/^D-(1\d|20)$/.test(s.dataset.id)) s.classList.add('ob'); });
+  scr.lang = LANG; scr.dataset.theme = THEME; scr.dataset.fs = FS;
+  $$('[data-fs]', scr).forEach(x => x.classList.toggle('on', +x.dataset.fs === FS));
+  if (LANG === 'en' && window.IEUM_EN) translate(scr, IEUM_EN);
+  $$('[data-lang]', scr).forEach(x => x.classList.toggle('on', x.dataset.lang === LANG));
+}
+render();
+function setFs(k) { FS = k; keep('fs', k); scr.dataset.fs = k; $$('[data-fs]', scr).forEach(x => x.classList.toggle('on', +x.dataset.fs === k)); const sel = $('#fsSel'); if (sel) sel.value = k; }
+function setLang(l) { if (l === LANG) return; LANG = l; keep('lang', l); const at = cur; render(); if (stopFace) stopFace(); stopFace = null; cur = null; show(at || HOME, false); $('#langSel').value = l; }
+function setTheme(t) { THEME = t; keep('theme', t); scr.dataset.theme = t; $('#darkTog').checked = t === 'dark'; }
+let cur = null, stopFace = null, autoT = 0; const hist = [];
+
+function resetPicks(el) {
+  $$('[data-pick]', el).forEach(x => x.classList.toggle('on', x.hasAttribute('data-def')));
+  $$('[data-need]', el).forEach(b => { const d = $('[data-pick][data-def][data-then]', el);
+    b.classList.toggle('ready', !!d); $('span', b).textContent = d ? d.dataset.then : b.dataset.wait; if (d) b.dataset.go = d.dataset.to; });
+  $$('[data-sw]', el).forEach(x => { x.classList.remove('off'); x.setAttribute('aria-checked', 'true'); });
+}
+// 화면이 어느 쪽에서 들어올지: 앞으로 가면 오른쪽, ‘이전’이면 왼쪽, 홈은 제자리,
+// 같은 화면의 상태만 바뀌면 짧게, 대화상자가 열리고 닫힐 때는 바닥 화면을 움직이지 않는다.
+// 화면 밖(왼쪽 목록 · 상태 버튼)에서 건너뛸 때는 방향 없이 짧게
+const keyOf = el => el.dataset.st ? `${el.dataset.id}:${el.dataset.st}` : el.dataset.id;
+function dirFor(fromEl, toEl, how) {
+  if (!fromEl) return 'none';
+  if (fromEl.dataset.id === toEl.dataset.id) return $('.scrim', fromEl) || $('.scrim', toEl) ? 'none' : 'same';
+  if (how === 'jump') return 'same';
+  if (toEl.dataset.id === 'D-21') return 'home';
+  return how === 'back' ? 'back' : 'fwd';
+}
+// ───────── 화면 전환 (Apple Designing Fluid Interfaces 기준) ─────────
+// 1) 두 화면에 똑같이 있는 것(같은 글 · 같은 자리의 버튼, 단계 표시, 목걸이 무대)은 움직이지 않고 그 자리에 남는다
+// 2) 나머지는 떠나는 것이 먼저 0.14초 만에 빠지고, 그다음 들어오는 것이 임계 감쇠 스프링(0.5초)으로 40ms씩 차례로 들어온다. 두 화면의 글이 겹치는 순간은 없다
+// 3) 앞으로 가면 오른쪽에서 들어와 왼쪽으로 나가고, 뒤로 가면 거울처럼 반대. 그림은 흐림 · 크기와 함께 '자리 잡듯' 나타난다
+// 4) 앞으로 버튼은 검은 알약이 그대로 남은 채 글자만 바뀌고 폭이 스프링으로 늘거나 준다
+// 5) 진행 중에 또 누르면 지금 전환을 바로 끝내고 새로 시작한다(입력을 막지 않는다)
+const SPR = 'linear(0,.075 5%,.227 10%,.389 15%,.536 20%,.656 25%,.75 30%,.821 35%,.873 40%,.938 50%,.971 60%,.986 70%,.994 80%,1)';
+const UNIT = ':scope>.top>div>*,:scope>.body.center>*,:scope>.body.split>.vis,:scope>.body.split>.txt>*,:scope>.body.bgbody>*,:scope>.bgimg,:scope>.act>*,:scope>.hm>.hm-l>.hm-top>*,:scope>.hm>.hm-l>.clock>*,:scope>.hm>.hm-grid>*,:scope>.talkui>*,:scope>.gal>*,:scope>.vid,:scope>.vbar>*,:scope>.bubble,:scope>.splash-stage,:scope>.cam,:scope>.cam-pause,:scope>.tlv';
+const rank = n => n.closest('.top') ? 0 : n.matches('.vis,.bgimg,.vid,.cam,.tlv') ? 2 : n.closest('.act,.vbar') ? 3 : 1;
+const sig = n => n.tagName + '|' + [...n.classList].filter(c => !/^(on|ready|spot|nudge|playing)$/.test(c)).sort().join('.') + '|' + n.textContent.replace(/\s+/g, ' ').trim() + '|' + ((n.matches('img') ? n : $('img', n))?.getAttribute('src') || '');
+const near = (a, b) => Math.abs(a.left - b.left) < 2 && Math.abs(a.top - b.top) < 2 && Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2;
+let tx = null;
+function swap(from, el, dir) {
+  const quiet = calm.matches, anims = [], timers = [], A = (n, k, o) => { const a = n.animate(k, o); anims.push(a); return a; };
+  // 재기: 새 화면을 잠깐 보이지 않게 펼쳐 자리를 잰다
+  el.style.visibility = 'hidden'; el.classList.add('on');
+  const U = s => [...s.querySelectorAll(UNIT)].map(n => ({n, r: n.getBoundingClientRect(), s: sig(n)}));
+  const out = U(from), inn = U(el);
+  el.classList.remove('on'); el.style.visibility = '';
+  const keepOut = new Set(), keepIn = new Set(), morph = []; let grow = null;
+  for (const b of inn) {
+    // 사진(D-32)이 그대로 커져 카메라 화면이 된다: 사진은 떠나지 않고 남아 있다가, 카메라가 그 자리 · 그 크기에서 화면 전체로 펼쳐진다
+    if (b.n.matches('.cam')) { const v = out.find(o => o.n.matches('.vis') && $('.photo', o.n)); if (v) { keepOut.add(v.n); grow = {r: $('.photo', v.n).getBoundingClientRect(), n: b.n}; } }
+    const a = out.find(o => !keepOut.has(o.n) && o.s === b.s && near(o.r, b.r));
+    if (a) { keepOut.add(a.n); keepIn.add(b.n); continue; }
+    // 목걸이 영상이 끝난 장면 = 다음 화면의 정면 사진
+    if (b.n.matches('.vis') && $('.neck-stage.b', b.n)) { const v = out.find(o => o.n.matches('.vis') && $('.neck-stage.playing', o.n)); if (v) { keepOut.add(v.n); keepIn.add(b.n); continue; } }
+    // 버튼줄의 같은 자리 · 같은 종류 버튼: 알약은 남기고 글자만 바꾼다
+    if (b.n.matches('.act>.btn')) { const k = [...b.n.classList].find(c => /^b-/.test(c)), i = [...b.n.parentElement.children].indexOf(b.n);
+      const a2 = out.find(o => o.n.matches('.act>.btn') && o.n.classList.contains(k) && [...o.n.parentElement.children].indexOf(o.n) === i && Math.abs(o.r.top - b.r.top) < 2 && (i ? Math.abs(o.r.right - b.r.right) < 2 : Math.abs(o.r.left - b.r.left) < 2));
+      if (a2) { keepOut.add(a2.n); keepIn.add(b.n); a2.bg = getComputedStyle(a2.n).backgroundColor; const i0 = $('.ic', a2.n); a2.ib = i0 && getComputedStyle(i0).backgroundColor; morph.push([a2, b]); continue; } }
+  }
+  // 단계 표시: 알약은 그대로, 칸만 차오른다
+  const os = $(':scope>.top .steps', from), ns = $(':scope>.top .steps', el);
+  if (os && ns) { out.filter(o => o.n === os).forEach(o => keepOut.add(o.n)); inn.filter(o => o.n === ns).forEach(o => keepIn.add(o.n)); }
+  const X = quiet || from.classList.contains('splash') ? 0 : dir === 'fwd' ? 1 : dir === 'back' ? -1 : 0;
+  // 1) 떠나기: 0.14초, 가는 쪽으로 12px (모두 같이)
+  const leaving = out.filter(o => !keepOut.has(o.n));
+  const fromSplash = from.classList.contains('splash'), leaveT = quiet ? 100 : fromSplash ? 420 : 140;
+  leaving.forEach(o => A(o.n, fromSplash && !quiet ? [{opacity: 1, scale: 1, filter: 'blur(0)'}, {opacity: 0, scale: .97, filter: 'blur(6px)'}] : [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: `${-12 * X}px 0`}], {duration: leaveT, easing: fromSplash ? 'cubic-bezier(.4,0,.2,1)' : 'cubic-bezier(.4,0,1,1)', fill: 'forwards'}));
+  morph.forEach(([a]) => A(a.n, [{color: getComputedStyle(a.n).color}, {color: 'transparent'}], {duration: 120, easing: 'ease-out', fill: 'forwards'}));
+  const second = () => {
+    timers.forEach(clearTimeout);
+    // 누른 버튼이 사라지면 키보드 초점은 새 화면의 제목으로 (화면 읽기도 거기서 이어진다)
+    const moveFocus = from.contains(document.activeElement);
+    from.classList.remove('on'); el.classList.add('on');
+    if (moveFocus) { const h = $('h1, .h1', el); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } }
+    // 2) 들어오기: 임계 감쇠 스프링, 읽는 순서(위 → 글 → 그림 → 버튼)로 40ms씩
+    const coming = inn.filter(o => !keepIn.has(o.n)).sort((p, q) => rank(p.n) - rank(q.n));
+    coming.forEach((o, i) => {
+      const vis = o.n.matches('.vis,.bgimg,.vid'), delay = quiet ? 0 : Math.min(i, 5) * 40;
+      const k0 = {opacity: 0, translate: `${24 * X}px ${X ? 0 : 8}px`}, k1 = {opacity: 1, translate: '0 0'};
+      if (vis && !quiet) { k0.scale = .96; k0.filter = 'blur(8px)'; k1.scale = 1; k1.filter = 'blur(0)'; }
+      if (quiet) { delete k0.translate; delete k1.translate; }
+      if (grow && o.n === grow.n && !quiet) { const c = o.r, p = grow.r, s = p.height / c.height, img = $('.cam-view', o.n);
+        A(o.n, [{clipPath: `inset(${p.top - c.top}px ${c.right - p.right}px ${c.bottom - p.bottom}px ${p.left - c.left}px round 40px)`}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}], {duration: 620, easing: SPR, fill: 'backwards'});
+        A(img, [{translate: `${p.left + p.width / 2 - (c.left + c.width / 2)}px ${p.top + p.height / 2 - (c.top + c.height / 2)}px`, scale: s}, {translate: '0 0', scale: 1}], {duration: 620, easing: SPR, fill: 'backwards'});
+        $$('.cam-shade,.cam-focus', o.n).forEach(x => A(x, [{opacity: 0}, {opacity: 1}], {duration: 360, delay: 300, easing: 'ease-out', fill: 'backwards'}));
+        return; }
+      A(o.n, [k0, k1], {duration: quiet ? 200 : 500, delay, easing: quiet ? 'ease-out' : SPR, fill: 'backwards'});
+    });
+    morph.forEach(([a, b]) => { if (quiet) return;
+      // 알약 폭 · 색(검정 ↔ 고르기 전 회색)과 주황 원의 색도 같은 스프링으로 이어진다
+      A(b.n, [{width: a.r.width + 'px', backgroundColor: a.bg}, {width: b.r.width + 'px', backgroundColor: getComputedStyle(b.n).backgroundColor}], {duration: 500, easing: SPR});
+      const ic2 = $('.ic', b.n); if (ic2 && a.ib) A(ic2, [{backgroundColor: a.ib}, {backgroundColor: getComputedStyle(ic2).backgroundColor}], {duration: 500, easing: SPR});
+      A(b.n, [{color: 'transparent', filter: 'blur(0)'}, {color: getComputedStyle(b.n).color}], {duration: 260, delay: 60, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards'});
+      $$('.ic', b.n).forEach(ic => { if ((a.n.querySelector('use')?.getAttribute('href')) !== ic.querySelector('use')?.getAttribute('href')) A(ic, [{opacity: 0, scale: .8}, {opacity: 1, scale: 1}], {duration: 360, delay: 60, easing: SPR, fill: 'backwards'}); });
+    });
+    if (os && ns && !quiet) { const on = $$('.bar i', os).map(i => i.classList.contains('on')); $$('.bar i', ns).forEach((i, k) => { if (i.classList.contains('on') && !on[k]) A(i, [{scale: '0 1', opacity: .4}, {scale: '1 1', opacity: 1}], {duration: 500, delay: 80, easing: SPR, fill: 'backwards'}); }); }
+    timers.push(setTimeout(end, 900));
+  };
+  const end = () => { if (tx !== me) return; timers.forEach(clearTimeout); if (from.classList.contains('on')) { from.classList.remove('on'); el.classList.add('on'); } anims.forEach(a => a.cancel()); tx = null; };
+  const me = {end};
+  tx = me;
+  if (leaving.length || morph.length) timers.push(setTimeout(second, leaveT)); else second();
+}
+let closing = false, shutDone = false;
+// 카메라: 찍는 동안 4.2초마다 한 장. 썸네일은 방금 찍은 사진(넷째 장까지). 찍은 사진 보기: GI번째 사진, 넘길 때 옆으로 밀려나고 들어온다
+let camT = 0, camN = 3, GI = 0, tlS = 750; const SHOTS = 4, ORD = ['첫 번째', '두 번째', '세 번째', '네 번째'];
+function snap(el) { if (!el || el.dataset.st !== '기록 중') return; camN = Math.min(SHOTS, camN + 1); $$('.cam-thumb img', scr).forEach(i => i.src = `${IMG}shot-${camN}.jpg`); el.classList.remove('snap'); void el.offsetWidth; el.classList.add('snap'); }
+function camLive(el, from) { clearInterval(camT); el.classList.remove('snap'); $$('.cam-thumb img', el).forEach(i => i.src = `${IMG}shot-${camN}.jpg`);
+  // 모드 줄: 고른 것이 셔터 바로 위 가운데에 오게(글자 폭이 말 · 글자 크기마다 달라서 재어 맞춘다). 다른 모드에서 왔으면 그 자리에서 옆으로 밀려 온다
+  const row = $('.cam-modes', el);
+  if (row) { const hid = !el.classList.contains('on'); if (hid) { el.style.visibility = 'hidden'; el.classList.add('on'); }
+    const on = $('.on', row), x = `${-(on.offsetLeft + on.offsetWidth / 2)}px 0`, px = from && from !== el && $('.cam-modes', from)?.style.translate;
+    row.style.translate = x; if (hid) { el.classList.remove('on'); el.style.visibility = ''; }
+    if (px && px !== x && !calm.matches) row.animate([{translate: px}, {translate: x}], {duration: 520, delay: 120, easing: SPR, fill: 'backwards'}); }
+  // 타임랩스: 담은 시간이 1초씩 흐른다
+  if (el.dataset.st === '타임랩스') { const tk = () => { const n = $('.cam-time', el); if (n) n.innerHTML = num(`${Math.floor(tlS / 60)}:${String(tlS % 60).padStart(2, '0')}`); }; tk(); camT = setInterval(() => { tlS++; tk(); }, 1000); }
+  // 실제 카메라처럼 아주 조금 흔들리는 모습: 두 상태의 화면이 같은 순간을 보이도록 같은 시계에 맞춘다
+  $$('.cam-view', el).forEach(v => v.style.animationDelay = `-${(Date.now() / 1000) % 20}s`);
+  if (el.dataset.id === 'D-33' && el.dataset.st === '기록 중' && !calm.matches) camT = setInterval(() => snap(el), 4200); }
+function galPaint(el, dir = 0) { const g = $('.gal', el); if (!g) return; const fig = $('.photo', g), imgs = $$('img', fig), old = imgs.pop(), src = `${IMG}shot-${GI + 1}.jpg`;
+  const t = s => (LANG === 'en' && window.IEUM_EN && IEUM_EN[s] != null) ? IEUM_EN[s] : s;
+  $$('.gal-n', el).forEach(n => n.textContent = t(`사진 ${SHOTS}장 중 ${ORD[GI]}`));
+  $$('[data-gal]', g).forEach(b => b.setAttribute('aria-disabled', +b.dataset.gal < 0 ? GI === 0 : GI === SHOTS - 1));
+  // 빠르게 여러 번 눌러도 사진이 쌓이지 않게: 넘어가던 사진은 치우고 지금 사진에서 다시 시작
+  imgs.forEach(i => i.remove()); old.getAnimations().forEach(a => a.cancel());
+  if (!dir || calm.matches) { old.src = src; return; }
+  const nu = old.cloneNode(); nu.src = src; fig.append(nu);
+  const o = {duration: 520, easing: SPR};
+  old.animate([{translate: '0 0'}, {translate: `${-100 * dir}% 0`}], o).onfinish = () => old.remove();
+  nu.animate([{translate: `${100 * dir}% 0`}, {translate: '0 0'}], o); }
+function show(t, push = true, how = 'jump') {
+  const [id, st] = t.split(':');
+  const el = st ? $(`.s[data-id="${id}"][data-st="${st}"]`, scr) : $(`.s[data-id="${id}"]`, scr);
+  if (!el) return;
+  if (tx) tx.end();
+  const from = $('.s.on', scr);
+  // 대화상자가 닫힐 때: 막과 상자가 0.16초 만에 물러난 뒤 바뀐다(나타날 때 0.2초보다 짧게, 같은 ease-out)
+  const shut = from && from !== el && how !== 'jump' && !$('.dlg', el) && $('.dlg', from);
+  if (shut && !calm.matches && !shutDone) {
+    if (closing) return; closing = true;
+    const o = {duration: 160, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards'}, sc = $('.scrim', from);
+    sc.animate([{opacity: 1}, {opacity: 0}], o);
+    const go = () => { if (!closing) return; closing = false; shutDone = true; show(t, push, how); shutDone = false; sc.getAnimations().concat(shut.getAnimations()).forEach(a => a.cancel()); };
+    shut.animate([{opacity: 1, scale: 1}, {opacity: 0, scale: .97}], o).onfinish = go; setTimeout(go, 240); // 애니메이션이 멈춘 창(뒤에 있는 탭)에서도 막히지 않게
+    return;
+  }
+  if (push && cur) hist.push(cur);
+  scr.dataset.dir = dirFor(from, el, how);
+  resetPicks(el);
+  // 카메라 · 찍은 사진은 전환 전에 맞춰 둔다(같은 사진이면 제자리에 남도록)
+  camLive(el, from); galPaint(el);
+  // 타임랩스 영상: 그 화면에서만 처음부터 되풀이(움직임 줄이기면 다 칠한 장면에서 멈춤)
+  // 되감기 · 되풀이가 되도록 한 번 받아서 blob으로 튼다(구간 요청을 못 받는 서버에서도). file://처럼 받을 수 없으면 원래 주소 그대로
+  $$('video[data-tl]', scr).forEach(v => { if (!(el.contains(v) && !calm.matches)) { v.pause(); return; }
+    const go = () => { v.currentTime = 0; v.play().catch(() => {}); };
+    if (v.dataset.blob) return go(); v.dataset.blob = 1;
+    fetch(v.getAttribute('src')).then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); go(); }).catch(go); });
+  // 목록 · 상태 단추로 열 때와 대화상자가 열리고 닫힐 때는 바로 바꾼다(대화상자는 자기 움직임이 있다). 화면 안에서 넘어갈 때만 차례로 바꾼다
+  if (from && from !== el && how !== 'jump' && scr.dataset.dir !== 'none') swap(from, el, scr.dataset.dir);
+  else { $$('.s.on', scr).forEach(x => x.classList.remove('on')); el.classList.add('on'); }
+  $$('.neck-stage.playing', el).forEach(s => { s.classList.remove('playing'); $$('.film', s).forEach(v => v.remove()); });
+  $$('.run,.run5', el).forEach(i => { i.style.animation = 'none'; void i.offsetWidth; i.style.animation = ''; });
+  cur = keyOf(el);
+  // 교감 모드: 이음이 혼자 놀기 시작하고, 아래에 말 걸기 칸이 뜬다(입력 칸에 바로 초점)
+  const cmpOn = id === 'D-40'; CMP.on(cmpOn, el); tbx.hidden = !cmpOn;
+  if (cmpOn) tin.focus({preventScroll: true}); else if (rcg) rcg.stop();
+  // 얼굴: 화면 안의 얼굴을 표정 차례대로 움직인다(교감 모드 얼굴은 CMP가 움직인다)
+  if (stopFace) stopFace(); stopFace = null;
+  const fc = $('.iface[data-seq]', el); if (fc) stopFace = facePlay(fc, fc.dataset.seq);
+  // 저절로 넘어가기: 화면 안에서 이어 왔을 때만 (목록 · 상태 단추로 열면 그 자리에 머문다)
+  clearTimeout(autoT);
+  if (el.dataset.auto && (how !== 'jump' || el.classList.contains('splash'))) { const here = keyOf(el); autoT = setTimeout(() => { if (cur === here) show(el.dataset.auto, true, 'fwd'); }, +el.dataset.after); }
+  const [n, star] = INFO[id] || [''], rec = SC.find(s => s.id === id && (s.st || null) === (el.dataset.st || null));
+  $('.lbl', col).innerHTML = `${id} · ${n}${star ? '<span class="star">★</span>' : ''}${el.dataset.st ? ` <span style="font-weight:500;color:#666">· ${el.dataset.st}</span>` : ''}`;
+  $('.note', col).textContent = (rec && rec.note) || '';
+  const sts = SC.filter(s => s.id === id && s.st).map(s => s.st);
+  $('.states', col).innerHTML = sts.length > 1 ? sts.map(x => `<button data-go="${id}:${x}" class="${x === el.dataset.st ? 'on' : ''}">${x}</button>`).join('') : '';
+  $$('.lk').forEach(x => x.classList.toggle('on', x.dataset.go === id));
+  history.replaceState(null, '', '#' + encodeURIComponent(cur));
+  // 화면 읽기: 새 화면의 제목(또는 이음이 하는 말)을 알리고, 대화상자가 열리면 초점을 안전한 첫 버튼으로
+  const said = $('.dlg .h1', el) || $('h1, .h1, .heard p, .h2, .pt.wide b', el); $('#sr', scr).textContent = said ? said.textContent : '';
+  const dl = $('.dlg', el); if (dl) $('button', dl).focus({preventScroll: true});
+}
+
+// ───────── 교감 모드 (D-40) ─────────
+// 혼자 있을 때: 두리번 · 빼꼼 · 심심 · 찡긋을 돌다가, 30초쯤 아무도 없으면 졸다 잠든다(손이 오가거나 말을 걸면 깬다).
+// 말을 걸면(글 · 목소리): 들리는 대로 바로 받아 적고(듣는 눈) → 생각 → 마음에 맞는 표정 차례 + 대답. 바탕 빛은 표정을 따라 CSS가 바꾼다.
+// ponytail: 마음은 낱말 규칙으로 고른다. ‘안 외로워’ 같은 부정 · 섞인 마음은 놓친다. 실제 기기에서는 대화 모델이 대답과 함께 마음 이름을 돌려주면 이 표를 그대로 쓴다
+const FEEL = [
+  [/안 ?아파|안 ?아프|괜찮아|괜찮다|다 나았/, 'glad:2400,smile', '다행이에요.\n그 말씀 들으니 마음이 놓여요.'],
+  [/아파|아프|쑤셔|쑤시|결려|저려|어지러|기침/, 'wince:1600,worry:2000,reassure', '많이 불편하시죠.\n무리하지 마시고 잠깐 쉬어요.'],
+  [/무서|무섭|겁나|겁이|불안|떨려/, 'scared:2200,reassure', '괜찮아요, 어머님.\n제가 곁에 있어요.'],
+  [/외로|혼자|쓸쓸|적적|허전/, 'empathy:2200,comfort', '많이 적적하셨죠.\n제가 곁에서 말동무해 드릴게요.'],
+  [/보고 ?싶|그립|그리워|생각나/, 'miss:2800,empathy:2000,comfort', '보고 싶은 마음이 크시네요.\n지은 님도 어머님 생각 많이 하실 거예요.'],
+  [/화나|화가|화났|짜증|열 ?받|괘씸/, 'angry:2600,empathy:2000,comfort', '흥, 저까지 화가 나네요!\n무슨 일이 있으셨는지 들려주세요.'],
+  [/슬프|슬퍼|속상|눈물|울었|울고|우울|서운|서럽/, 'sad:2200,comfort', '마음이 많이 아프셨겠어요.\n제가 옆에서 다 들을게요.'],
+  [/안 ?좋|별로|힘들|힘드|지쳐|지친/, 'empathy:2200,comfort', '많이 힘드셨죠.\n오늘은 천천히 쉬어 가요.'],
+  [/사랑해|좋아해/, 'heart:2800,bashful:3600,love', '어머, 저도요!\n어머님을 아주 많이 좋아해요.'],
+  [/고마|고맙|예쁘|이쁘|착하|최고|똑똑|잘했|귀여/, 'bashful:4600,smile', '아이, 쑥스러워요.\n그렇게 말씀해 주셔서 고마워요.'],
+  [/감동|뭉클|찡하|울컥/, 'touched', '듣는 저도 마음이 뭉클해요.'],
+  [/ㅋㅋ|ㅎㅎ|하하|호호|재밌|재미있|웃기|웃겨/, 'laugh:3200,smile', '하하, 저도 덩달아 웃음이 나요!'],
+  [/좋아|좋다|행복|기뻐|기쁘|신나|신난|설레/, 'starry:2600,glad', '어머님이 기쁘시니\n저도 신이 나요!'],
+  [/졸려|졸리|잘게|자야|자러|피곤|잘 ?자/, 'sleepy:3000,sleep', '푹 쉬세요, 어머님.\n저도 조용히 곁에 있을게요.'],
+  [/심심|지루|할 ?게 ?없/, 'bored:2200,curious:1600,sparkle', '그럼 저랑 옛날이야기 해요.\n어머님 젊을 때 이야기가 궁금해요.'],
+  [/바보|미워|싫어|못생|멍청/, 'sulky:3800,wink:1200,smile', '흥, 삐졌어요.\n…농담이에요, 헤헤.'],
+  [/깜짝|놀랐|놀라|대박|진짜\?|정말\?/, 'wow:1500,fluster:2200,smile', '어머나, 정말요?\n저도 깜짝 놀랐어요!'],
+  [/모르겠|헷갈|어떡해|어떻게 해|어쩌지|큰일/, 'fluster:2000,think:1400,reassure', '천천히 같이 해 봐요.\n제가 하나씩 도와 드릴게요.'],
+  [/배고|밥|진지|먹었|먹을|점심|저녁/, 'curious:1800,smile', '진지는 맛있게 드셨어요?\n오늘은 뭐 드셨는지 궁금해요.'],
+  [/안녕|이음|반가|잘 ?있었/, 'hello:1800,smile', '네, 어머님!\n저 여기 있어요.'],
+];
+const FEEL_ELSE = [null, 'think:900,empathy:2200,smile', '그러셨군요.\n조금 더 이야기해 주세요.'];
+const CMP = (() => {
+  const IDLE = 'idle:3800,lookL:1400,idle:2000,chase:5400,starry:1800,idle:2400,lookR:1400,curious:2400,idle:2600,peek:5000,idle:2400,bored:3800,wink:900,idle:2600,smile:2200';
+  let el = null, face = null, mode = 'off', T = [], last = 0, lookT = 0, pet = null, gatherT = 0;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const clr = () => { T.forEach(clearTimeout); T = []; clearTimeout(lookT); };
+  const at = (ms, f) => T.push(setTimeout(f, ms));
+  // 흩어진 빛에서 다른 표정으로 갈 때: 떠돌던 자리를 지우고 .gather(1.6초 감속)로 모여 눈이 된다
+  const X = x => {
+    if (face.dataset.x === 'drift' && x !== 'drift') {
+      ['--dlx', '--dly', '--drx', '--dry'].forEach(k => face.style.removeProperty(k));
+      face.classList.add('gather'); clearTimeout(gatherT); gatherT = setTimeout(() => face.classList.remove('gather'), 1700);
+    }
+    faceTo(face, x);
+  };
+  // 표정 차례 'a:ms,b:ms,c': 하나씩 바꾸고 마지막 표정에 머문다. 차례가 끝나는 시각을 돌려준다
+  const run = (seq, t = 0) => { seq.split(',').forEach(s => { const [x, ms] = s.split(':'); at(t, () => X(x)); t += +ms || 0; }); return t; };
+  const quiet = () => { el.classList.remove('chatting', 'listening', 'replied'); face.classList.remove('talking'); };
+  const you = (t, live) => { $('.you', el).innerHTML = `${ic('mic')}<span>${esc(t)}</span>${live ? '<i class="caret"></i>' : ''}`; };
+  function idle() { mode = 'idle'; quiet(); at(run(IDLE), () => Date.now() - last > 28000 ? sleep() : idle()); }
+  // 잠들고(Z) 조금 지나면 두 눈이 크고 흐린 빛으로 풀려 바탕을 떠돈다(평소 모습). 손이 오가거나 말을 걸면 모여 눈이 된다
+  function sleep(d = 9000) { clr(); mode = 'sleep'; quiet(); at(run('sleepy:3400,sleep') + d, drift); }
+  function drift() { clr(); mode = 'drift'; quiet(); roam(); X('drift'); }
+  function roam() {
+    const r = (a, b) => Math.round(a + Math.random() * (b - a)) + '%';
+    [['--dlx', -150, 10], ['--dly', -60, 120], ['--drx', -10, 150], ['--dry', -60, 120]].forEach(([k, a, b]) => face.style.setProperty(k, r(a, b)));
+    at(7000, roam);
+  }
+  function wake() { const far = mode === 'drift'; clr(); mode = 'wake'; last = Date.now(); at(run(far ? 'idle:1500,hello:1800' : 'wow:800,hello:1600'), idle); }
+  // 데모: ‘가만히 두기’를 누르면 기다리지 않고 바로 졸다가 흩어진다
+  function rest() { if (mode === 'off') return; last = 0; sleep(2400); }
+  // 쓰는 · 말하는 동안: 들리는 대로 바로 받아 적는다. 말이 끊기고 9초 동안 아무것도 없으면 혼자 놀기로
+  function hear(t) {
+    if (mode === 'off') return;
+    clr(); last = Date.now();
+    if (mode !== 'listen') { mode = 'listen'; quiet(); X('listen'); el.classList.add('chatting', 'listening'); $('.ieum', el).textContent = ''; }
+    you(t, 1);
+    at(9000, () => { if (mode === 'listen') idle(); });
+  }
+  // 다 말했을 때: 생각 → 마음 표정 차례 + 대답. 대답을 다 읽을 만큼 머물다가 혼자 놀기로(잘 자라고 했으면 그대로 잔다)
+  function say(t) {
+    t = (t || '').trim(); if (mode === 'off' || !t) return;
+    clr(); last = Date.now(); mode = 'reply'; quiet();
+    el.classList.add('chatting'); you(t); $('.ieum', el).textContent = '';
+    const [, seq, ans] = FEEL.find(([re]) => re.test(t)) || FEEL_ELSE;
+    X('think'); const end = run(seq, 1000);
+    at(1100, () => speak(ans));
+    at(Math.max(end, 1100 + ans.length * 110) + 6000, () => { if (/sleep$/.test(seq)) { mode = 'sleep'; quiet(); at(9000, drift); } else idle(); });
+  }
+  // 이음 대답: 낱말마다 흐림이 걷히며 들어오고, 말하는 동안 얼굴이 음절마다 살짝 눌린다
+  function speak(ans) {
+    let i = 0;
+    $('.ieum', el).innerHTML = ans.split('\n').map(l => l.split(' ').map(w => `<span style="--i:${i++}">${esc(w)}</span>`).join(' ')).join('<br>');
+    el.classList.add('replied'); face.classList.add('talking');
+    at(ans.length * 110, () => face.classList.remove('talking'));
+  }
+  // 손: 눈을 콕 → 찔린 눈이 움찔 찌그러지고 얼굴이 반대쪽으로 출렁(6초 안에 자꾸 찌르면 깜짝 → 아야 → 삐짐)
+  //     눈을 잡아끌면 얼굴이 고무줄처럼 늘어지며 따라오고, 놓으면 통 튕기며 제자리로 · 빈 곳을 누르면 홈 · 문지르면 쓰다듬기
+  //     손이 화면 위를 오가면 그쪽을 본다(눈 위에 오면 동그랗게 뜨고 기다린다) · 자거나 흩어져 있을 때 누르거나 손이 오가면 깨기만 한다
+  const POKE = [['wow:700,smile', '앗, 깜짝이야!'], ['wince:1500,smile', '아야, 눈은 살살 만져 주세요.'], ['angry:1800,sulky:2400,wink:900,smile', '흥, 자꾸 찌르면 삐질 거예요!']];
+  let pokes = 0, pokeT = 0;
+  // 눈 자리 맞히기: 눈 상자(표정 변형 포함) 둘레 타원, 작아진 눈도 손가락 크기(반지름 48px)만큼은 잡힌다
+  const eyeAt = e => $$('.eye', face).find(i => { const r = i.getBoundingClientRect(), rx = Math.max(r.width / 2, 48), ry = Math.max(r.height / 2, 48);
+    return ((e.clientX - r.left - r.width / 2) / rx) ** 2 + ((e.clientY - r.top - r.height / 2) / ry) ** 2 <= 1; });
+  const react = (seq, line) => { $('.you', el).innerHTML = ''; el.classList.add('chatting'); const end = run(seq); speak(line); at(Math.max(end, line.length * 110) + 3800, idle); };
+  function poke(eye) {
+    clr(); last = Date.now(); mode = 'reply'; quiet();
+    clearTimeout(pokeT); pokeT = setTimeout(() => { pokes = 0; }, 6000);
+    const [seq, line] = POKE[Math.min(pokes++, POKE.length - 1)], s = eye.classList.contains('l') ? 1 : -1;
+    if (!calm.matches) {
+      eye.animate([{scale: '1'}, {scale: '1.16 .3', offset: .16}, {scale: '.9 1.14', offset: .42}, {scale: '1.04 .95', offset: .68}, {scale: '1'}], {duration: 720, easing: 'ease-out'});
+      $('.pair', face).animate([{translate: '0 0'}, {translate: `${s * 2.4}% .6%`, offset: .2}, {translate: `${-s * 1.4}% 0`, offset: .5}, {translate: `${s * .5}% 0`, offset: .75}, {translate: '0 0'}], {duration: 640, easing: 'ease-out'});
+    }
+    react(seq, line);
+  }
+  function down(e) { pet = {x: e.clientX, y: e.clientY, on: false, eye: mode === 'sleep' || mode === 'drift' ? null : eyeAt(e)}; }
+  function move(e) {
+    if (mode === 'off') return;
+    const r = el.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    if (pet && e.buttons) {
+      const dx = e.clientX - pet.x, dy = e.clientY - pet.y, d = Math.hypot(dx, dy);
+      if (pet.eye) {
+        if (!pet.on && d > 12) { pet.on = true; clr(); mode = 'grab'; quiet(); face.classList.add('held'); }
+        if (pet.on) {
+          const k = .42 / (1 + d / 420), p = $('.pair', face), z = dx < -60 ? 'lookL' : dx > 60 ? 'lookR' : 'wow';
+          p.style.translate = `${dx * k}px ${dy * k}px`; p.style.rotate = `calc(var(--tilt) + ${(dx * k * .05).toFixed(2)}deg)`;
+          if (face.dataset.x !== z) X(z);
+        }
+        return;
+      }
+      if (!pet.on && d > 36) { pet.on = true; clr(); mode = 'pet'; quiet(); X('pet'); }
+      if (pet.on) face.style.translate = `${(fx - .5) * 14}% ${(fy - .5) * 8}%`;
+      return;
+    }
+    if (mode === 'sleep' || mode === 'drift') return wake();
+    if (mode !== 'idle' && mode !== 'look') return;
+    if (mode === 'idle') { clr(); mode = 'look'; }
+    // 손이 눈 위에 오면 비켜 보지 않고 눈을 동그랗게 뜨고 기다린다(눈을 누르려는데 얼굴이 피해 가면 안 된다)
+    const z = eyeAt(e) ? 'wow' : fx < .34 ? 'lookL' : fx > .66 ? 'lookR' : 'idle'; if (face.dataset.x !== z) X(z);
+    clearTimeout(lookT); lookT = setTimeout(() => { if (mode === 'look') idle(); }, 2600);
+  }
+  function up() {
+    if (!pet || pet.on !== true) return;
+    pet.on = 'done'; last = Date.now(); mode = 'reply'; quiet();
+    if (pet.eye) { const p = $('.pair', face); face.classList.remove('held'); p.style.translate = p.style.rotate = ''; react('fluster:1300,smile', '어지러워요, 헤헤.'); return; }
+    face.style.translate = ''; react('love', '헤헤, 간지러워요.');
+  }
+  // 누르면: 빈 곳이면 깜짝 반기고 홈으로, 눈이면 콕 찔린 반응 (쓰다듬기 · 잡아끌기 끝에 손을 뗀 것은 누른 것이 아니다)
+  function tap() {
+    const p = pet; pet = null;
+    if (p && p.on) return;
+    if (mode === 'sleep' || mode === 'drift') return wake();
+    if (p && p.eye) return poke(p.eye);
+    clr(); X('wow'); at(380, () => show(HOME, true, 'fwd'));
+  }
+  // 화면에 들어올 때: 흩어진 빛(바로, 전환 없이)에서 모여 눈이 된 뒤 인사하고 혼자 놀기 시작. 나갈 때는 모두 멈춘다
+  function on(yes, sec) {
+    if (!yes) { if (mode !== 'off') { clr(); mode = 'off'; } return; }
+    el = sec; face = $('.iface', el); clr(); pet = null; pokes = 0; face.style.translate = ''; face.classList.remove('held'); $('.pair', face).style.cssText = ''; quiet(); last = Date.now();
+    face.classList.add('snap'); roam(); X('drift'); face.offsetWidth; face.classList.remove('snap');
+    mode = 'wake'; at(run('idle:1700,hello:1700', 700), idle);
+  }
+  return {on, hear, say, tap, down, move, up, rest};
+})();
+// 프로토타입 칸 (D-40에서만): 글로 적거나 마이크로 말해 이음에게 말 걸기. 쓰는 동안 글이 기기 화면에 바로 뜬다
+const TRIES = ['오늘 좀 외로워', '무릎이 쑤셔', '이음아 고마워', '지은이 보고 싶다', '아 짜증 나', '너무 웃기다 ㅋㅋ', '바보야', '졸려'];
+$('.col-f .note').insertAdjacentHTML('afterend', `<form class="talkbox" hidden><div class="tb-row"><button type="button" class="mic" aria-label="마이크로 말하기">${ic('mic')}</button><input name="t" placeholder="이음에게 말해 보세요 (적는 대로 화면에 떠요)" autocomplete="off" enterkeyhint="send" aria-label="이음에게 할 말"><button class="send">보내기</button></div>` +
+  `<div class="tries">${TRIES.map(t => `<button type="button">${t}</button>`).join('')}<button type="button" class="rest">가만히 두기</button></div><p class="mic-msg" role="status"></p></form>`);
+const tbx = $('.talkbox'), tin = $('input', tbx), micB = $('.mic', tbx), micMsg = $('.mic-msg', tbx);
+tin.addEventListener('input', () => CMP.hear(tin.value));
+tbx.addEventListener('submit', e => { e.preventDefault(); CMP.say(tin.value); tin.value = ''; });
+// 보기 문장: 말하는 것처럼 한 글자씩 화면에 뜬 뒤 보낸다
+let typeT = 0;
+$('.tries', tbx).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; clearInterval(typeT); if (b.matches('.rest')) return CMP.rest(); const s = b.textContent; let n = 0;
+  typeT = setInterval(() => { tin.value = s.slice(0, ++n); CMP.hear(tin.value); if (n >= s.length) { clearInterval(typeT); typeT = setTimeout(() => { CMP.say(s); tin.value = ''; }, 450); } }, 90); });
+// 마이크: 크롬의 음성 인식(ko-KR)으로 말하는 동안 글이 바로 뜨고, 말이 끝나면 보낸다. 안 되면 글로 적도록 알려 준다
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition; let rcg = null;
+micB.addEventListener('click', () => {
+  if (rcg) return rcg.stop();
+  micMsg.textContent = '';
+  if (!SRec) { micMsg.textContent = '이 브라우저에서는 마이크로 말하기를 쓸 수 없어요. 크롬에서 열거나 글로 적어 보세요.'; tin.focus(); return; }
+  let heard = ''; rcg = new SRec(); rcg.lang = 'ko-KR'; rcg.interimResults = true;
+  rcg.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(''); tin.value = heard; CMP.hear(heard); };
+  rcg.onerror = e => { micMsg.textContent = /not-allowed/.test(e.error) ? '마이크를 쓸 수 없어요(권한이 꺼져 있거나, 공유 페이지에서는 막혀 있어요). 글로 적어 보세요.' : e.error === 'no-speech' ? '잘 들리지 않았어요. 다시 눌러 말해 보세요.' : '말로 하기가 잠깐 안 돼요. 글로 적어 보세요.'; };
+  rcg.onend = () => { micB.classList.remove('on'); rcg = null; if (heard.trim()) { CMP.say(heard); tin.value = ''; } };
+  try { rcg.start(); micB.classList.add('on'); CMP.hear(''); } catch (err) { rcg = null; micMsg.textContent = '말로 하기가 잠깐 안 돼요. 글로 적어 보세요.'; }
+});
+scr.addEventListener('pointerdown', e => { if (e.target.closest('.s.cmp.on')) CMP.down(e); });
+scr.addEventListener('pointermove', e => { if (e.target.closest('.s.cmp.on')) CMP.move(e); });
+addEventListener('pointerup', () => CMP.up());
+
+// 버튼 글자가 ‘하나를 골라 주세요’ → ‘‘산책’으로 할게요’로 바뀔 때, 두 글자가 겹쳐 보이지 않게 살짝 흐렸다가 또렷하게 (WAAPI)
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function swapLabel(b, text) {
+  const sp = $('span', b); if (sp.textContent === text) return;
+  sp.textContent = text;
+  sp.animate(calm.matches ? [{opacity: .4}, {opacity: 1}] : [{filter: 'blur(3px)', opacity: .3}, {filter: 'blur(0)', opacity: 1}],
+    {duration: 220, easing: 'cubic-bezier(.23,1,.32,1)'});
+}
+// SEED pressed-scale: 눌리면 세로 2px만큼 줄어든다. 기준 길이 = max(높이, 폭 ÷ 4, 24), 배율 = (기준 - 2) ÷ 기준
+document.addEventListener('pointerdown', e => { const el = e.target.closest('button,[data-go],[data-pick],[data-sw],[data-tog]'); if (!el) return;
+  const b = Math.max(el.offsetHeight, el.offsetWidth / 4, 24); el.style.setProperty('--ps', ((b - 2) / b).toFixed(4)); }, true);
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-back]')) { if (hist.length) show(hist.pop(), false, 'back'); return; }
+  if (t.closest('.s.cmp.on')) { CMP.tap(); return; }
+  const ls = t.closest('[data-listen]'); if (ls) { ls.classList.add('speaking'); setTimeout(() => ls.classList.remove('speaking'), 2400); return; }
+  const sw = t.closest('[data-sw]'); if (sw) { sw.setAttribute('aria-checked', !sw.classList.toggle('off')); return; }
+  const sq = t.closest('[data-step]'); if (sq) { const lv = $('.lv', sq.parentElement), on = $$('i.on', lv).length + +sq.dataset.step; $$('i', lv).forEach((i, k) => i.classList.toggle('on', k < Math.max(1, Math.min(5, on)))); return; }
+  const lg = t.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
+  const fz = t.closest('#scr [data-fs]'); if (fz) { setFs(+fz.dataset.fs); return; }
+  if (t.closest('[data-snap]')) { snap(t.closest('.s')); return; }
+  const gl = t.closest('[data-gal]'); if (gl) { if (gl.getAttribute('aria-disabled') === 'true') return; GI = Math.max(0, Math.min(SHOTS - 1, GI + +gl.dataset.gal)); galPaint(gl.closest('.s'), +gl.dataset.gal); return; }
+  const pk = t.closest('[data-pick]');
+  if (pk) { $$('[data-pick]', pk.parentElement).forEach(x => x.classList.toggle('on', x === pk));
+    const nb = $('[data-need]', pk.closest('.s')); if (nb && pk.dataset.then) { nb.classList.add('ready'); swapLabel(nb, pk.dataset.then); nb.dataset.go = pk.dataset.to; } return; }
+  const g = t.closest('[data-go]');
+  if (g) {
+    if (g.hasAttribute('data-need') && !g.classList.contains('ready')) { const grp = $('.tiles, .row3', g.closest('.s')); if (grp) { grp.classList.remove('nudge'); void grp.offsetWidth; grp.classList.add('nudge'); } return; }
+    if (g.classList.contains('flow')) $$('.flow').forEach(x => x.classList.toggle('on', x === g));
+    if (g.dataset.gi) GI = g.dataset.gi === 'last' ? camN - 1 : +g.dataset.gi;
+    if (g.hasAttribute('data-film') && !calm.matches) { playFilm(g, () => show(g.dataset.go, true, 'fwd')); return; }
+    show(g.dataset.go, true, !g.closest('#scr') ? 'jump' : g.dataset.dir || 'fwd'); return;
+  }
+  if (t.closest('#scr')) { scr.classList.add('flash'); setTimeout(() => scr.classList.remove('flash'), 700); }
+});
+document.addEventListener('keydown', e => {
+  const r = e.target.closest && e.target.closest('[role=button]:not(button)');
+  if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); return; }
+  if (e.key === 'Escape') { const d = $('.s.on .dlg', scr); if (d) $('button', d).click(); }
+  // 교감 모드에서는 어디서 자판을 눌러도 말 걸기 칸으로 (한글 입력 중이면 key가 Process)
+  if (cur === 'D-40' && e.target !== tin && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === 'Process') && !e.target.closest('input,select,textarea')) tin.focus();
+});
+scr.addEventListener('animationend', e => {
+  if (e.animationName === 'prog' && cur === 'D-63:재생 중') show('D-63:다 봤을 때');
+  if (e.animationName === 'prog' && cur === 'D-24:듣는 중') show('D-24:다 들음');
+});
+
+$('#flows').innerHTML = FLOWS.map(([n, g, h]) => `<button class="flow" data-go="${g}">${n}</button><p class="flow-hint">${h}</p>`).join('');
+const groups = [['처음 설정', /^D-1/], ['홈 · 방문', /^D-(2|3)/], ['말하기 · 보내기', /^D-(4|5)/], ['교체 · 설정', /^D-(6|7)/]];
+$('#list').innerHTML = groups.map(([g, re]) => `<div class="grp">${g}</div>` + Object.keys(INFO).filter(id => re.test(id)).map(id => `<button class="lk" data-go="${id}"><b>${id}</b>${INFO[id][0]}${INFO[id][1] ? ' ★' : ''}</button>`).join('')).join('');
+$('#hintTog').addEventListener('change', e => document.body.classList.toggle('hint', e.target.checked));
+$('#langSel').value = LANG; $('#langSel').addEventListener('change', e => setLang(e.target.value));
+$('#fsSel').value = FS; $('#fsSel').addEventListener('change', e => setFs(+e.target.value));
+$('#darkTog').checked = THEME === 'dark'; $('#darkTog').addEventListener('change', e => setTheme(e.target.checked ? 'dark' : 'light'));
+
+const stage = $('#stage'), wrap = $('#wrap');
+function fit() { stage.style.zoom = 1; stage.style.zoom = Math.min((wrap.clientWidth - 8) / stage.offsetWidth, (wrap.clientHeight - 8) / stage.offsetHeight, 1.4); }
+addEventListener('resize', fit);
+const h0 = decodeURIComponent(location.hash.slice(1)).split('|')[0];
+show(h0 && h0.startsWith('D-') ? h0 : 'D-40', false);
+fit();
+</script>
+<script src="embed.js"></script>
+</body>
+</html>

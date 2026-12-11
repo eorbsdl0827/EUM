@@ -1,0 +1,8 @@
+/* 이음 웹사이트에 프로토타입을 끼워 넣을 때만 쓰는 스타일: 화면 하나만 꽉 차게 보여 준다 */
+html.embed,html.embed body{height:100%;margin:0;overflow:hidden;background:transparent}
+.embed .side,.embed .meta,.embed .col-h,.embed .col-f{display:none!important}
+.embed .proto{display:block!important;height:100%!important}
+.embed .stage-wrap{width:100%;height:100%;display:flex!important;align-items:center;justify-content:center;overflow:hidden}
+.embed .stage{zoom:var(--fit,1)!important;padding:0!important;gap:0!important;margin:0!important}
+.embed-app .ph{border-radius:0!important;box-shadow:none!important}
+.embed-home .scr{border-radius:0!important;box-shadow:none!important}
